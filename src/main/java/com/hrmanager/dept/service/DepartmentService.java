@@ -1,5 +1,6 @@
 package com.hrmanager.dept.service;
 
+import com.hrmanager.dept.dto.DepartmentNode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hrmanager.common.BusinessException;
@@ -31,31 +32,30 @@ public class DepartmentService {
                 .orderByAsc(SysDepartment::getCode));
     }
 
-    public List<Map<String, Object>> tree() {
+    public List<DepartmentNode> tree() {
         List<SysDepartment> all = list();
-        Map<Long, Map<String, Object>> nodes = new LinkedHashMap<>();
+        Map<Long, DepartmentNode> nodes = new LinkedHashMap<>();
         for (SysDepartment department : all) {
-            Map<String, Object> node = new LinkedHashMap<>();
-            node.put("id", department.getId());
-            node.put("code", department.getCode());
-            node.put("name", department.getName());
-            node.put("parentId", department.getParentId());
-            node.put("level", department.getLevel());
-            node.put("sort", department.getSort());
-            node.put("children", new ArrayList<>());
+            DepartmentNode node = new DepartmentNode();
+            node.setId(department.getId());
+            node.setCode(department.getCode());
+            node.setName(department.getName());
+            node.setParentId(department.getParentId());
+            node.setLevel(department.getLevel());
+            node.setSort(department.getSort());
             nodes.put(department.getId(), node);
         }
-        List<Map<String, Object>> roots = new ArrayList<>();
+        List<DepartmentNode> roots = new ArrayList<>();
         for (SysDepartment department : all) {
-            Map<String, Object> node = nodes.get(department.getId());
+            DepartmentNode node = nodes.get(department.getId());
             if (department.getParentId() == null) {
                 roots.add(node);
             } else {
-                Map<String, Object> parent = nodes.get(department.getParentId());
+                DepartmentNode parent = nodes.get(department.getParentId());
                 if (parent == null) {
                     roots.add(node);
                 } else {
-                    ((List<Map<String, Object>>) parent.get("children")).add(node);
+                    parent.getChildren().add(node);
                 }
             }
         }

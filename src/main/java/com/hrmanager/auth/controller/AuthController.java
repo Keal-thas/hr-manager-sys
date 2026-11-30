@@ -1,5 +1,13 @@
 package com.hrmanager.auth.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import com.hrmanager.auth.dto.ChangePasswordRequest;
+import com.hrmanager.auth.dto.CurrentUser;
+import com.hrmanager.auth.dto.LoginRequest;
+import com.hrmanager.auth.dto.LoginResult;
+import com.hrmanager.user.dto.UserBrief;
 import com.hrmanager.auth.service.AuthService;
 import com.hrmanager.common.ApiResponse;
 import com.hrmanager.common.LoginUser;
@@ -15,8 +23,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
-import java.util.Map;
 
+@Tag(name = "认证", description = "登录, 退出和密码")
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
@@ -24,21 +32,20 @@ public class AuthController {
 
     private final AuthService authService;
 
+    @Operation(summary = "登录", description = "成功后写入会话 Cookie. 连续 5 次密码错误锁定 15 分钟.")
+    @SecurityRequirements
     @PostMapping("/login")
-    public ApiResponse<Map<String, Object>> login(@RequestBody Map<String, Object> body, HttpServletRequest request) {
-        String employeeNo = Req.str(body, "employeeNo");
-        String password = Req.str(body, "password");
-        Map<String, Object> result = authService.login(employeeNo, password);
-        @SuppressWarnings("unchecked")
-        Map<String, Object> user = (Map<String, Object>) result.get("user");
+    public ApiResponse<LoginResult> login(@RequestBody LoginRequest body, HttpServletRequest request) {
+        LoginResult result = authService.login(Req.trim(body.getEmployeeNo()), Req.trim(body.getPassword()));
+        UserBrief user = result.getUser();
         LoginUser loginUser = new LoginUser(
-                ((Number) user.get("id")).longValue(),
-                (String) user.get("employeeNo"),
-                (String) user.get("name"),
-                user.get("departmentId") == null ? null : ((Number) user.get("departmentId")).longValue(),
-                (String) result.get("roleCode"),
-                (java.util.Set<String>) result.get("permissions"),
-                Boolean.TRUE.equals(result.get("mustChangePassword"))
+                user.getId(),
+                user.getEmployeeNo(),
+                user.getName(),
+                user.getDepartmentId(),
+                result.getRoleCode(),
+                result.getPermissions(),
+                result.isMustChangePassword()
         );
         HttpSession session = request.getSession(true);
         request.changeSessionId();
@@ -46,6 +53,8 @@ public class AuthController {
         return ApiResponse.ok(result);
     }
 
+    @Operation(summary = "退出登录")
+    @SecurityRequirements
     @PostMapping("/logout")
     public ApiResponse<Void> logout(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
@@ -55,15 +64,17 @@ public class AuthController {
         return ApiResponse.ok();
     }
 
+    @Operation(summary = "当前用户信息")
     @GetMapping("/me")
-    public ApiResponse<Map<String, Object>> me(HttpServletRequest request) {
+    public ApiResponse<CurrentUser> me(HttpServletRequest request) {
         return ApiResponse.ok(authService.me(SessionUtil.current(request)));
     }
 
+    @Operation(summary = "修改本人密码", description = "新密码不能与原密码或初始密码相同.")
     @PostMapping("/change-password")
-    public ApiResponse<Void> changePassword(@RequestBody Map<String, Object> body, HttpServletRequest request) {
+    public ApiResponse<Void> changePassword(@RequestBody ChangePasswordRequest body, HttpServletRequest request) {
         LoginUser loginUser = SessionUtil.current(request);
-        authService.changePassword(loginUser.getId(), Req.str(body, "oldPassword"), Req.str(body, "newPassword"));
+        authService.changePassword(loginUser.getId(), Req.trim(body.getOldPassword()), Req.trim(body.getNewPassword()));
         loginUser.setMustChangePassword(false);
         request.getSession(true).setAttribute(SessionKeys.LOGIN_USER, loginUser);
         return ApiResponse.ok();

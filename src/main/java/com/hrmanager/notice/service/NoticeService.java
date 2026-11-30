@@ -1,5 +1,7 @@
 package com.hrmanager.notice.service;
 
+import com.hrmanager.notice.dto.PublishNoticeRequest;
+import com.hrmanager.notice.dto.PublishNoticeResult;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -23,9 +25,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -39,11 +39,11 @@ public class NoticeService {
     private final MessageService messageService;
 
     @Transactional
-    public Map<String, Object> publish(Map<String, Object> body, Long publisherId) {
-        String title = Req.str(body, "title");
-        String content = Req.str(body, "content");
-        String targetType = Req.str(body, "targetType", "ALL");
-        String targetIds = Req.str(body, "targetIds");
+    public PublishNoticeResult publish(PublishNoticeRequest body, Long publisherId) {
+        String title = Req.trim(body.getTitle());
+        String content = Req.trim(body.getContent());
+        String targetType = StringUtils.hasText(body.getTargetType()) ? body.getTargetType().trim() : "ALL";
+        String targetIds = Req.trim(body.getTargetIds());
         if (!StringUtils.hasText(title)) {
             throw new BusinessException("通知标题不能为空");
         }
@@ -72,7 +72,7 @@ public class NoticeService {
         for (SysUser user : users) {
             messageService.send(user.getId(), "NOTICE", title, content, notice.getId());
         }
-        if (Req.bool(body, "saveAsTemplate")) {
+        if (body.isSaveAsTemplate()) {
             NoticeTemplate template = new NoticeTemplate();
             template.setTitle(title);
             template.setContent(content);
@@ -80,9 +80,9 @@ public class NoticeService {
             template.setCreatedAt(LocalDateTime.now());
             templateMapper.insert(template);
         }
-        Map<String, Object> result = new HashMap<>();
-        result.put("id", notice.getId());
-        result.put("targetCount", users.size());
+        PublishNoticeResult result = new PublishNoticeResult();
+        result.setId(notice.getId());
+        result.setTargetCount(users.size());
         return result;
     }
 

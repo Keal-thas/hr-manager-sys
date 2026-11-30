@@ -77,6 +77,10 @@ http://localhost:8080/swagger-ui.html
 http://localhost:8080/v3/api-docs
 ```
 
+文档为 OpenAPI 3, 由 springdoc 根据代码生成, YAML 版本在 `/v3/api-docs.yaml`. 生产环境默认关闭.
+
+在 Swagger UI 里先调用登录接口, 之后浏览器自动携带会话 Cookie. 新增接口时补 `@Operation` 说明, 出入参用类型化的类, 字段加 `@Schema`.
+
 监控:
 
 ```text

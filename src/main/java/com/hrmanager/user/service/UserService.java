@@ -1,5 +1,6 @@
 package com.hrmanager.user.service;
 
+import com.hrmanager.user.dto.UserDetail;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -18,8 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -33,7 +32,7 @@ public class UserService {
     private final SysRoleMapper roleMapper;
     private final PasswordEncoder passwordEncoder;
 
-    public PageResult<Map<String, Object>> page(int page, int size, String keyword, Long departmentId, Long roleId, String status) {
+    public PageResult<UserDetail> page(int page, int size, String keyword, Long departmentId, Long roleId, String status) {
         LambdaQueryWrapper<SysUser> wrapper = Wrappers.lambdaQuery();
         if (StringUtils.hasText(keyword)) {
             wrapper.and(q -> q.like(SysUser::getEmployeeNo, keyword)
@@ -56,7 +55,7 @@ public class UserService {
                 .collect(Collectors.toMap(SysDepartment::getId, SysDepartment::getName, (a, b) -> a));
         Map<Long, String> roleNames = roleMapper.selectList(null).stream()
                 .collect(Collectors.toMap(SysRole::getId, SysRole::getName, (a, b) -> a));
-        List<Map<String, Object>> records = result.getRecords().stream()
+        List<UserDetail> records = result.getRecords().stream()
                 .map(u -> view(u, deptNames, roleNames))
                 .collect(Collectors.toList());
         return new PageResult<>(records, result.getTotal(), result.getCurrent(), result.getSize());
@@ -70,7 +69,7 @@ public class UserService {
         return user;
     }
 
-    public Map<String, Object> view(Long id) {
+    public UserDetail view(Long id) {
         Map<Long, String> deptNames = departmentMapper.selectList(null).stream()
                 .collect(Collectors.toMap(SysDepartment::getId, SysDepartment::getName, (a, b) -> a));
         Map<Long, String> roleNames = roleMapper.selectList(null).stream()
@@ -78,7 +77,7 @@ public class UserService {
         return view(get(id), deptNames, roleNames);
     }
 
-    public Map<String, Object> view(SysUser user) {
+    public UserDetail view(SysUser user) {
         Map<Long, String> deptNames = departmentMapper.selectList(null).stream()
                 .collect(Collectors.toMap(SysDepartment::getId, SysDepartment::getName, (a, b) -> a));
         Map<Long, String> roleNames = roleMapper.selectList(null).stream()
@@ -86,21 +85,21 @@ public class UserService {
         return view(user, deptNames, roleNames);
     }
 
-    private Map<String, Object> view(SysUser user, Map<Long, String> deptNames, Map<Long, String> roleNames) {
-        Map<String, Object> item = new HashMap<>();
-        item.put("id", user.getId());
-        item.put("employeeNo", user.getEmployeeNo());
-        item.put("name", user.getName());
-        item.put("phone", user.getPhone());
-        item.put("email", user.getEmail());
-        item.put("wecomUserId", user.getWecomUserId());
-        item.put("departmentId", user.getDepartmentId());
-        item.put("departmentName", deptNames.get(user.getDepartmentId()));
-        item.put("roleId", user.getRoleId());
-        item.put("roleName", roleNames.get(user.getRoleId()));
-        item.put("status", user.getStatus());
-        item.put("mustChangePassword", user.getMustChangePassword());
-        item.put("createdAt", user.getCreatedAt());
+    private UserDetail view(SysUser user, Map<Long, String> deptNames, Map<Long, String> roleNames) {
+        UserDetail item = new UserDetail();
+        item.setId(user.getId());
+        item.setEmployeeNo(user.getEmployeeNo());
+        item.setName(user.getName());
+        item.setPhone(user.getPhone());
+        item.setEmail(user.getEmail());
+        item.setWecomUserId(user.getWecomUserId());
+        item.setDepartmentId(user.getDepartmentId());
+        item.setDepartmentName(deptNames.get(user.getDepartmentId()));
+        item.setRoleId(user.getRoleId());
+        item.setRoleName(roleNames.get(user.getRoleId()));
+        item.setStatus(user.getStatus());
+        item.setMustChangePassword(user.getMustChangePassword());
+        item.setCreatedAt(user.getCreatedAt());
         return item;
     }
 

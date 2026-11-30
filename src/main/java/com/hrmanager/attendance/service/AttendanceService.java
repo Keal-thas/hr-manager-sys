@@ -1,5 +1,9 @@
 package com.hrmanager.attendance.service;
 
+import com.hrmanager.attendance.dto.BatchView;
+import com.hrmanager.attendance.dto.PenaltyView;
+import com.hrmanager.attendance.dto.RecordDetail;
+import com.hrmanager.attendance.dto.RecordSummary;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -49,7 +53,7 @@ public class AttendanceService {
     private final DepartmentService departmentService;
     private final MessageService messageService;
 
-    public PageResult<Map<String, Object>> pageBatches(int page, int size, Integer year, Integer month) {
+    public PageResult<BatchView> pageBatches(int page, int size, Integer year, Integer month) {
         LambdaQueryWrapper<AttendanceBatch> wrapper = Wrappers.<AttendanceBatch>lambdaQuery()
                 .orderByDesc(AttendanceBatch::getBatchYear)
                 .orderByDesc(AttendanceBatch::getBatchMonth);
@@ -60,31 +64,31 @@ public class AttendanceService {
             wrapper.eq(AttendanceBatch::getBatchMonth, month);
         }
         Page<AttendanceBatch> result = batchMapper.selectPage(new Page<>(page, size), wrapper);
-        List<Map<String, Object>> records = result.getRecords().stream()
+        List<BatchView> records = result.getRecords().stream()
                 .map(this::batchView)
                 .collect(Collectors.toList());
         return new PageResult<>(records, result.getTotal(), result.getCurrent(), result.getSize());
     }
 
-    public Map<String, Object> batchView(AttendanceBatch batch) {
-        Map<String, Object> item = new HashMap<>();
-        item.put("id", batch.getId());
-        item.put("batchYear", batch.getBatchYear());
-        item.put("batchMonth", batch.getBatchMonth());
-        item.put("status", batch.getStatus());
-        item.put("uploadMode", batch.getUploadMode());
-        item.put("latest", batch.getLatest());
-        item.put("createdAt", batch.getCreatedAt());
-        item.put("publishedAt", batch.getPublishedAt());
-        item.put("recordCount", recordMapper.selectCount(Wrappers.<AttendanceRecord>lambdaQuery()
+    public BatchView batchView(AttendanceBatch batch) {
+        BatchView item = new BatchView();
+        item.setId(batch.getId());
+        item.setBatchYear(batch.getBatchYear());
+        item.setBatchMonth(batch.getBatchMonth());
+        item.setStatus(batch.getStatus());
+        item.setUploadMode(batch.getUploadMode());
+        item.setLatest(batch.getLatest());
+        item.setCreatedAt(batch.getCreatedAt());
+        item.setPublishedAt(batch.getPublishedAt());
+        item.setRecordCount(recordMapper.selectCount(Wrappers.<AttendanceRecord>lambdaQuery()
                 .eq(AttendanceRecord::getBatchId, batch.getId())));
-        item.put("confirmedCount", recordMapper.selectCount(Wrappers.<AttendanceRecord>lambdaQuery()
+        item.setConfirmedCount(recordMapper.selectCount(Wrappers.<AttendanceRecord>lambdaQuery()
                 .eq(AttendanceRecord::getBatchId, batch.getId())
                 .eq(AttendanceRecord::getStatus, "CONFIRMED")));
-        item.put("readCount", recordMapper.selectCount(Wrappers.<AttendanceRecord>lambdaQuery()
+        item.setReadCount(recordMapper.selectCount(Wrappers.<AttendanceRecord>lambdaQuery()
                 .eq(AttendanceRecord::getBatchId, batch.getId())
                 .eq(AttendanceRecord::getStatus, "READ")));
-        item.put("unreadCount", recordMapper.selectCount(Wrappers.<AttendanceRecord>lambdaQuery()
+        item.setUnreadCount(recordMapper.selectCount(Wrappers.<AttendanceRecord>lambdaQuery()
                 .eq(AttendanceRecord::getBatchId, batch.getId())
                 .eq(AttendanceRecord::getStatus, "UNREAD")));
         return item;
@@ -148,7 +152,7 @@ public class AttendanceService {
     }
 
     @Transactional
-    public Map<String, Object> upload(int year, int month, String mode, MultipartFile file, Long userId) {
+    public BatchView upload(int year, int month, String mode, MultipartFile file, Long userId) {
         if (year < 2000 || year > 2100) {
             throw new BusinessException("考勤年份不合法");
         }
@@ -269,7 +273,7 @@ public class AttendanceService {
         return batchView(batch);
     }
 
-    public PageResult<Map<String, Object>> pageRecords(Long batchId, int page, int size, String keyword, String status) {
+    public PageResult<RecordSummary> pageRecords(Long batchId, int page, int size, String keyword, String status) {
         LambdaQueryWrapper<AttendanceRecord> wrapper = Wrappers.<AttendanceRecord>lambdaQuery()
                 .eq(AttendanceRecord::getBatchId, batchId)
                 .orderByAsc(AttendanceRecord::getEmployeeNo);
@@ -281,26 +285,30 @@ public class AttendanceService {
             wrapper.eq(AttendanceRecord::getStatus, status);
         }
         Page<AttendanceRecord> result = recordMapper.selectPage(new Page<>(page, size), wrapper);
-        List<Map<String, Object>> records = result.getRecords().stream()
+        List<RecordSummary> records = result.getRecords().stream()
                 .map(this::recordListView)
                 .collect(Collectors.toList());
         return new PageResult<>(records, result.getTotal(), result.getCurrent(), result.getSize());
     }
 
-    private Map<String, Object> recordListView(AttendanceRecord record) {
-        Map<String, Object> item = new HashMap<>();
-        item.put("id", record.getId());
-        item.put("batchId", record.getBatchId());
-        item.put("employeeNo", record.getEmployeeNo());
-        item.put("name", record.getName());
-        item.put("departmentName", record.getDepartmentName());
-        item.put("status", record.getStatus());
-        item.put("signatureTime", record.getSignatureTime());
-        item.put("agree", record.getAgree());
+    private RecordSummary recordListView(AttendanceRecord record) {
+        RecordSummary item = new RecordSummary();
+        fillSummary(item, record);
         return item;
     }
 
-    public Map<String, Object> recordDetail(Long id) {
+    private void fillSummary(RecordSummary item, AttendanceRecord record) {
+        item.setId(record.getId());
+        item.setBatchId(record.getBatchId());
+        item.setEmployeeNo(record.getEmployeeNo());
+        item.setName(record.getName());
+        item.setDepartmentName(record.getDepartmentName());
+        item.setStatus(record.getStatus());
+        item.setSignatureTime(record.getSignatureTime());
+        item.setAgree(record.getAgree());
+    }
+
+    public RecordDetail recordDetail(Long id) {
         AttendanceRecord record = recordMapper.selectById(id);
         if (record == null) {
             throw new BusinessException("考勤明细不存在");
@@ -310,7 +318,7 @@ public class AttendanceService {
     }
 
     @Transactional
-    public Map<String, Object> offlineSignature(Long recordId, MultipartFile file) {
+    public RecordDetail offlineSignature(Long recordId, MultipartFile file) {
         AttendanceRecord record = recordMapper.selectById(recordId);
         if (record == null) {
             throw new BusinessException("考勤明细不存在");
@@ -450,7 +458,7 @@ public class AttendanceService {
         return rows.size();
     }
 
-    public PageResult<Map<String, Object>> pagePenalties(Long batchId, int page, int size, String keyword) {
+    public PageResult<PenaltyView> pagePenalties(Long batchId, int page, int size, String keyword) {
         LambdaQueryWrapper<AttendancePenalty> wrapper = Wrappers.<AttendancePenalty>lambdaQuery()
                 .eq(AttendancePenalty::getBatchId, batchId)
                 .orderByAsc(AttendancePenalty::getCode);
@@ -460,32 +468,32 @@ public class AttendanceService {
                     .or().like(AttendancePenalty::getCode, keyword));
         }
         Page<AttendancePenalty> result = penaltyMapper.selectPage(new Page<>(page, size), wrapper);
-        List<Map<String, Object>> records = result.getRecords().stream()
+        List<PenaltyView> records = result.getRecords().stream()
                 .map(this::penaltyView)
                 .collect(Collectors.toList());
         return new PageResult<>(records, result.getTotal(), result.getCurrent(), result.getSize());
     }
 
-    private Map<String, Object> penaltyView(AttendancePenalty penalty) {
-        Map<String, Object> item = new HashMap<>();
-        item.put("id", penalty.getId());
-        item.put("batchId", penalty.getBatchId());
-        item.put("importType", penalty.getImportType());
-        item.put("code", penalty.getCode());
-        item.put("employeeNo", penalty.getEmployeeNo());
-        item.put("name", penalty.getName());
-        item.put("departmentName", penalty.getDepartmentName());
-        item.put("createdAt", penalty.getCreatedAt());
-        item.put("data", excelService.fromJson(penalty.getDataJson()));
+    private PenaltyView penaltyView(AttendancePenalty penalty) {
+        PenaltyView item = new PenaltyView();
+        item.setId(penalty.getId());
+        item.setBatchId(penalty.getBatchId());
+        item.setImportType(penalty.getImportType());
+        item.setCode(penalty.getCode());
+        item.setEmployeeNo(penalty.getEmployeeNo());
+        item.setName(penalty.getName());
+        item.setDepartmentName(penalty.getDepartmentName());
+        item.setCreatedAt(penalty.getCreatedAt());
+        item.setData(excelService.fromJson(penalty.getDataJson()));
         return item;
     }
 
-    private List<Map<String, Object>> penaltyViews(Long batchId, String employeeNo) {
+    private List<PenaltyView> penaltyViews(Long batchId, String employeeNo) {
         List<AttendancePenalty> penalties = penaltyMapper.selectList(Wrappers.<AttendancePenalty>lambdaQuery()
                 .eq(AttendancePenalty::getBatchId, batchId)
                 .eq(AttendancePenalty::getEmployeeNo, employeeNo)
                 .orderByAsc(AttendancePenalty::getCode));
-        List<Map<String, Object>> result = new ArrayList<>();
+        List<PenaltyView> result = new ArrayList<>();
         for (AttendancePenalty penalty : penalties) {
             result.add(penaltyView(penalty));
         }
@@ -508,7 +516,7 @@ public class AttendanceService {
         return excelService.penaltyTemplate();
     }
 
-    public Map<String, Object> myCurrent(Long userId, Integer year, Integer month) {
+    public RecordDetail myCurrent(Long userId, Integer year, Integer month) {
         AttendanceBatch batch;
         if (year != null && month != null) {
             batch = findByYearMonth(year, month);
@@ -529,7 +537,7 @@ public class AttendanceService {
     }
 
     @Transactional
-    public Map<String, Object> myDetail(Long batchId, Long userId) {
+    public RecordDetail myDetail(Long batchId, Long userId) {
         AttendanceBatch batch = getBatch(batchId);
         AttendanceRecord record = recordMapper.selectOne(Wrappers.<AttendanceRecord>lambdaQuery()
                 .eq(AttendanceRecord::getBatchId, batchId)
@@ -546,13 +554,13 @@ public class AttendanceService {
         return recordView(record, batch, true);
     }
 
-    public PageResult<Map<String, Object>> myHistory(Long userId, int page, int size) {
+    public PageResult<RecordDetail> myHistory(Long userId, int page, int size) {
         Page<AttendanceRecord> result = recordMapper.selectPage(new Page<>(page, size),
                 Wrappers.<AttendanceRecord>lambdaQuery()
                         .eq(AttendanceRecord::getUserId, userId)
                         .orderByDesc(AttendanceRecord::getCreatedAt)
                         .orderByDesc(AttendanceRecord::getId));
-        List<Map<String, Object>> records = new ArrayList<>();
+        List<RecordDetail> records = new ArrayList<>();
         for (AttendanceRecord record : result.getRecords()) {
             AttendanceBatch batch = batchMapper.selectById(record.getBatchId());
             if (batch != null) {
@@ -563,7 +571,7 @@ public class AttendanceService {
     }
 
     @Transactional
-    public Map<String, Object> confirm(Long batchId, Long userId, String signatureImage, boolean agree) {
+    public RecordDetail confirm(Long batchId, Long userId, String signatureImage, boolean agree) {
         if (!agree) {
             throw new BusinessException("请阅读并同意考勤内容");
         }
@@ -589,22 +597,15 @@ public class AttendanceService {
         return recordView(record, batch, true);
     }
 
-    private Map<String, Object> recordView(AttendanceRecord record, AttendanceBatch batch, boolean includeSignature) {
-        Map<String, Object> item = new HashMap<>();
-        item.put("id", record.getId());
-        item.put("batchId", record.getBatchId());
-        item.put("batchYear", batch.getBatchYear());
-        item.put("batchMonth", batch.getBatchMonth());
-        item.put("employeeNo", record.getEmployeeNo());
-        item.put("name", record.getName());
-        item.put("departmentName", record.getDepartmentName());
-        item.put("status", record.getStatus());
-        item.put("signatureTime", record.getSignatureTime());
-        item.put("agree", record.getAgree());
-        item.put("data", excelService.fromJson(record.getDataJson()));
-        item.put("penalties", penaltyViews(record.getBatchId(), record.getEmployeeNo()));
+    private RecordDetail recordView(AttendanceRecord record, AttendanceBatch batch, boolean includeSignature) {
+        RecordDetail item = new RecordDetail();
+        fillSummary(item, record);
+        item.setBatchYear(batch.getBatchYear());
+        item.setBatchMonth(batch.getBatchMonth());
+        item.setData(excelService.fromJson(record.getDataJson()));
+        item.setPenalties(penaltyViews(record.getBatchId(), record.getEmployeeNo()));
         if (includeSignature) {
-            item.put("signatureImage", record.getSignatureImage());
+            item.setSignatureImage(record.getSignatureImage());
         }
         return item;
     }

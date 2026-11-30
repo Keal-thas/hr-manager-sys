@@ -1,5 +1,9 @@
 package com.hrmanager.auth.service;
 
+import com.hrmanager.auth.dto.CurrentUser;
+import com.hrmanager.auth.dto.LoginResult;
+import com.hrmanager.common.Menus;
+import com.hrmanager.user.dto.UserBrief;
 import com.hrmanager.common.BusinessException;
 import com.hrmanager.common.LoginUser;
 import com.hrmanager.dept.entity.SysDepartment;
@@ -16,8 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Set;
 
 @Service
@@ -31,7 +33,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
 
     @Transactional
-    public Map<String, Object> login(String employeeNo, String password) {
+    public LoginResult login(String employeeNo, String password) {
         if (!StringUtils.hasText(employeeNo) || !StringUtils.hasText(password)) {
             throw new BusinessException("请输入工号和密码");
         }
@@ -65,12 +67,12 @@ public class AuthService {
         user.setLockedUntil(null);
         userMapper.updateById(user);
         LoginUser loginUser = buildLoginUser(user);
-        Map<String, Object> result = new HashMap<>();
-        result.put("user", view(user));
-        result.put("roleCode", loginUser.getRoleCode());
-        result.put("permissions", loginUser.getPermissions());
-        result.put("mustChangePassword", loginUser.isMustChangePassword());
-        result.put("menus", com.hrmanager.common.Menus.forPermissions(loginUser.getPermissions()));
+        LoginResult result = new LoginResult();
+        result.setUser(view(user));
+        result.setRoleCode(loginUser.getRoleCode());
+        result.setPermissions(loginUser.getPermissions());
+        result.setMustChangePassword(loginUser.isMustChangePassword());
+        result.setMenus(Menus.forPermissions(loginUser.getPermissions()));
         return result;
     }
 
@@ -82,16 +84,16 @@ public class AuthService {
                 permissions, Boolean.TRUE.equals(user.getMustChangePassword()));
     }
 
-    public Map<String, Object> me(LoginUser loginUser) {
+    public CurrentUser me(LoginUser loginUser) {
         SysUser user = userMapper.selectById(loginUser.getId());
         if (user == null) {
             throw new BusinessException(401, "用户不存在");
         }
-        Map<String, Object> result = new HashMap<>();
-        result.put("user", view(user));
-        result.put("permissions", roleService.permissions(user));
-        result.put("mustChangePassword", Boolean.TRUE.equals(user.getMustChangePassword()));
-        result.put("menus", com.hrmanager.common.Menus.forPermissions(roleService.permissions(user)));
+        CurrentUser result = new CurrentUser();
+        result.setUser(view(user));
+        result.setPermissions(roleService.permissions(user));
+        result.setMustChangePassword(Boolean.TRUE.equals(user.getMustChangePassword()));
+        result.setMenus(Menus.forPermissions(roleService.permissions(user)));
         return result;
     }
 
@@ -157,20 +159,20 @@ public class AuthService {
         }
     }
 
-    public Map<String, Object> view(SysUser user) {
-        Map<String, Object> item = new HashMap<>();
-        item.put("id", user.getId());
-        item.put("employeeNo", user.getEmployeeNo());
-        item.put("name", user.getName());
-        item.put("phone", user.getPhone());
-        item.put("email", user.getEmail());
-        item.put("departmentId", user.getDepartmentId());
+    public UserBrief view(SysUser user) {
+        UserBrief item = new UserBrief();
+        item.setId(user.getId());
+        item.setEmployeeNo(user.getEmployeeNo());
+        item.setName(user.getName());
+        item.setPhone(user.getPhone());
+        item.setEmail(user.getEmail());
+        item.setDepartmentId(user.getDepartmentId());
         SysDepartment department = user.getDepartmentId() == null ? null : departmentMapper.selectById(user.getDepartmentId());
-        item.put("departmentName", department == null ? null : department.getName());
-        item.put("roleId", user.getRoleId());
-        item.put("roleName", roleService.roleName(user.getRoleId()));
-        item.put("status", user.getStatus());
-        item.put("mustChangePassword", user.getMustChangePassword());
+        item.setDepartmentName(department == null ? null : department.getName());
+        item.setRoleId(user.getRoleId());
+        item.setRoleName(roleService.roleName(user.getRoleId()));
+        item.setStatus(user.getStatus());
+        item.setMustChangePassword(user.getMustChangePassword());
         return item;
     }
 }

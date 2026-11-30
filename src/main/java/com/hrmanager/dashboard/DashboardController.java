@@ -1,5 +1,7 @@
 package com.hrmanager.dashboard;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hrmanager.attendance.service.AttendanceService;
 import com.hrmanager.common.ApiResponse;
@@ -19,9 +21,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletRequest;
-import java.util.HashMap;
-import java.util.Map;
 
+@Tag(name = "首页", description = "首页概览")
 @RestController
 @RequestMapping("/api/dashboard")
 @RequiredArgsConstructor
@@ -34,19 +35,20 @@ public class DashboardController {
     private final MessageService messageService;
     private final AttendanceService attendanceService;
 
+    @Operation(summary = "首页概览数据")
     @GetMapping
-    public ApiResponse<Map<String, Object>> dashboard(HttpServletRequest request) {
+    public ApiResponse<DashboardView> dashboard(HttpServletRequest request) {
         LoginUser loginUser = SessionUtil.current(request);
-        Map<String, Object> result = new HashMap<>();
-        result.put("userCount", userMapper.selectCount(Wrappers.<SysUser>lambdaQuery().eq(SysUser::getStatus, "ACTIVE")));
-        result.put("departmentCount", departmentMapper.selectCount(Wrappers.<SysDepartment>lambdaQuery()
+        DashboardView result = new DashboardView();
+        result.setUserCount(userMapper.selectCount(Wrappers.<SysUser>lambdaQuery().eq(SysUser::getStatus, "ACTIVE")));
+        result.setDepartmentCount(departmentMapper.selectCount(Wrappers.<SysDepartment>lambdaQuery()
                 .eq(SysDepartment::getStatus, "ACTIVE")));
-        result.put("roleCount", roleMapper.selectCount(Wrappers.<SysRole>lambdaQuery().eq(SysRole::getStatus, "ACTIVE")));
-        result.put("noticeCount", noticeMapper.selectCount(null));
-        result.put("unreadCount", messageService.unreadCount(loginUser.getId()));
-        result.put("latestBatch", attendanceService.latestBatch() == null ? null
+        result.setRoleCount(roleMapper.selectCount(Wrappers.<SysRole>lambdaQuery().eq(SysRole::getStatus, "ACTIVE")));
+        result.setNoticeCount(noticeMapper.selectCount(null));
+        result.setUnreadCount(messageService.unreadCount(loginUser.getId()));
+        result.setLatestBatch(attendanceService.latestBatch() == null ? null
                 : attendanceService.batchView(attendanceService.latestBatch()));
-        result.put("myAttendance", attendanceService.myCurrent(loginUser.getId(), null, null));
+        result.setMyAttendance(attendanceService.myCurrent(loginUser.getId(), null, null));
         return ApiResponse.ok(result);
     }
 }
