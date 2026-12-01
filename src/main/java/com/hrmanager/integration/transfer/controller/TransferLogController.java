@@ -42,7 +42,7 @@ public class TransferLogController {
             @Parameter(description = "动作", schema = @Schema(allowableValues = {"IMPORT", "EXPORT", "DOWNLOAD"}))
             @RequestParam(required = false) String action,
             @Parameter(description = "业务类型",
-                    schema = @Schema(allowableValues = {"ATTENDANCE", "PENALTY", "OFFLINE_SIGNATURE"}))
+                    schema = @Schema(allowableValues = {"ATTENDANCE", "PENALTY", "OFFLINE_SIGNATURE", "NOTICE_RECIPIENT"}))
             @RequestParam(required = false) String bizType,
             @Parameter(description = "是否成功")
             @RequestParam(required = false) Boolean success,

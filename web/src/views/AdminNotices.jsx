@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Alert, Button, Card, Checkbox, Form, Input, Modal, Select, Space, Table, Tag, message
+  Alert, Button, Card, Checkbox, Form, Input, Modal, Select, Space, Table, Tag, Upload, message
 } from 'antd';
 import api from '../api';
 
@@ -55,11 +55,29 @@ export default function AdminNotices({ tab }) {
       ...values,
       targetIds: Array.isArray(values.targetIds) ? values.targetIds.join(',') : values.targetIds
     };
-    const result = await api.post('/admin/notices', payload);
-    message.success(`通知已发布，目标 ${result.targetCount} 人`);
-    setPublishOpen(false);
-    publishForm.resetFields();
-    loadNotices(1, noticeSize);
+    Modal.confirm({
+      title: '是否发布通知',
+      okText: '确定',
+      cancelText: '取消',
+      onOk: async () => {
+        const result = await api.post('/admin/notices', payload);
+        message.success(`通知已发布，目标 ${result.targetCount} 人`);
+        setPublishOpen(false);
+        publishForm.resetFields();
+        loadNotices(1, noticeSize);
+      }
+    });
+  };
+
+  // 导入的名单与手工选择合并, 不重复
+  const importRecipients = async (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const imported = await api.post('/admin/notices/recipients/import', formData);
+    setUsers((old) => [...old, ...imported.filter((item) => !old.some((user) => user.id === item.id))]);
+    const selected = publishForm.getFieldValue('targetIds') || [];
+    publishForm.setFieldsValue({ targetIds: [...new Set([...selected, ...imported.map((item) => item.id)])] });
+    message.success(`已导入 ${imported.length} 人`);
   };
 
   const openTemplate = (record) => {
@@ -236,7 +254,9 @@ export default function AdminNotices({ tab }) {
             <Input.TextArea rows={6} maxLength={10000} showCount />
           </Form.Item>
           <Form.Item name="targetType" label="发送范围" rules={[{ required: true }]}>
-            <Select options={[
+            <Select
+              onChange={() => publishForm.setFieldsValue({ targetIds: [] })}
+              options={[
               { value: 'ALL', label: '全员发送' },
               { value: 'DEPT', label: '按部门发送' },
               { value: 'USER', label: '指定员工发送' }
@@ -246,6 +266,23 @@ export default function AdminNotices({ tab }) {
             <Form.Item name="targetIds" label={targetType === 'DEPT' ? '选择部门' : '选择员工'} rules={[{ required: true }]}>
               <Select mode="multiple" showSearch optionFilterProp="label" options={targetOptions()} />
             </Form.Item>
+          ) : null}
+          {targetType === 'USER' ? (
+            <Space style={{ marginBottom: 16 }}>
+              <Upload
+                accept=".xlsx,.xls"
+                showUploadList={false}
+                beforeUpload={(file) => {
+                  importRecipients(file).catch(() => {});
+                  return false;
+                }}
+              >
+                <Button data-testid="notice-recipients-import">批量导入</Button>
+              </Upload>
+              <Button type="link" onClick={() => window.open('/api/admin/notices/recipients/template', '_blank')}>
+                下载名单模板
+              </Button>
+            </Space>
           ) : null}
           <Form.Item name="saveAsTemplate" label="同时存为模板" valuePropName="checked">
             <Checkbox>保存为模板</Checkbox>

@@ -28,6 +28,7 @@ test.describe('管理员流程', () => {
     await modal.getByLabel('标题').fill(title);
     await modal.getByLabel('内容').fill('这是一条由 Playwright 发布的端到端测试通知。');
     await modal.getByTestId('notice-publish-submit').click();
+    await page.locator('.ant-modal-confirm').getByRole('button', { name: /确\s*定/ }).click();
 
     await expectMessage(page, '通知已发布');
     await expect(page.getByText(title)).toBeVisible();

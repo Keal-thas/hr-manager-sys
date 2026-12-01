@@ -4,5 +4,6 @@ package com.hrmanager.integration.transfer.service;
 public enum TransferBizType {
     ATTENDANCE,
     PENALTY,
-    OFFLINE_SIGNATURE
+    OFFLINE_SIGNATURE,
+    NOTICE_RECIPIENT
 }

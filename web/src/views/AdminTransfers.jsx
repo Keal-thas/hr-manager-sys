@@ -3,7 +3,7 @@ import { Button, Card, Input, Select, Space, Table, Tag, Tooltip } from 'antd';
 import api from '../api';
 
 const actionText = { IMPORT: '导入', EXPORT: '导出', DOWNLOAD: '下载原文件' };
-const bizText = { ATTENDANCE: '考勤清单', PENALTY: '考勤异常清单', OFFLINE_SIGNATURE: '线下签字' };
+const bizText = { ATTENDANCE: '考勤清单', PENALTY: '考勤异常清单', OFFLINE_SIGNATURE: '线下签字', NOTICE_RECIPIENT: '通知名单' };
 const toOptions = (map) => Object.entries(map).map(([value, label]) => ({ value, label }));
 
 const formatSize = (bytes) => {

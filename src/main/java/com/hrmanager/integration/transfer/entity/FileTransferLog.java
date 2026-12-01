@@ -21,7 +21,7 @@ public class FileTransferLog {
     @Schema(description = "动作", allowableValues = {"IMPORT", "EXPORT", "DOWNLOAD"})
     private String action;
 
-    @Schema(description = "业务类型", allowableValues = {"ATTENDANCE", "PENALTY", "OFFLINE_SIGNATURE"})
+    @Schema(description = "业务类型", allowableValues = {"ATTENDANCE", "PENALTY", "OFFLINE_SIGNATURE", "NOTICE_RECIPIENT"})
     private String bizType;
 
     @Schema(description = "业务 ID: 考勤批次, 线下签字时为考勤明细")

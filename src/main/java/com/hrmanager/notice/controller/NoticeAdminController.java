@@ -6,6 +6,15 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import com.hrmanager.notice.dto.PublishNoticeRequest;
 import com.hrmanager.notice.dto.PublishNoticeResult;
+import com.hrmanager.notice.dto.Recipient;
+import com.hrmanager.notice.service.RecipientImportService;
+import com.hrmanager.integration.transfer.service.TransferBizType;
+import com.hrmanager.integration.transfer.service.TransferLogService;
+import io.swagger.v3.oas.annotations.media.Content;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
 import com.hrmanager.common.ApiResponse;
 import com.hrmanager.common.PageResult;
 import com.hrmanager.common.SessionUtil;
@@ -30,6 +39,8 @@ import java.util.List;
 public class NoticeAdminController {
 
     private final NoticeService noticeService;
+    private final RecipientImportService recipientImportService;
+    private final TransferLogService transferLogService;
 
     @Operation(summary = "通知列表")
     @GetMapping("/notices")
@@ -53,6 +64,32 @@ public class NoticeAdminController {
     @PostMapping("/notices")
     public ApiResponse<PublishNoticeResult> publish(@RequestBody PublishNoticeRequest body, HttpServletRequest request) {
         return ApiResponse.ok(noticeService.publish(body, SessionUtil.current(request).getId()));
+    }
+
+    @Operation(summary = "下载指定人员导入模板")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "xlsx 文件",
+            content = @Content(mediaType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    schema = @Schema(type = "string", format = "binary")))
+    @GetMapping("/notices/recipients/template")
+    public ResponseEntity<byte[]> recipientTemplate() {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"notice-recipients-template.xlsx\"")
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .body(recipientImportService.template());
+    }
+
+    @Operation(summary = "导入指定人员名单",
+            description = "只解析名单并返回匹配到的在用员工, 不发送通知. 任一工号匹配不到则整批失败.")
+    @PostMapping("/notices/recipients/import")
+    public ApiResponse<List<Recipient>> importRecipients(
+            @Parameter(description = "上传文件")
+            @RequestParam("file") MultipartFile file,
+            HttpServletRequest request) {
+        return ApiResponse.ok(transferLogService.recordImport(SessionUtil.current(request),
+                TransferBizType.NOTICE_RECIPIENT, null, "通知指定人员名单", file,
+                () -> recipientImportService.parse(file),
+                (recipients, entry) -> entry.setRowCount(recipients.size())));
     }
 
     @Operation(summary = "通知模板列表")
