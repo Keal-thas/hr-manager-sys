@@ -306,6 +306,7 @@ public class AttendanceService {
         item.setStatus(record.getStatus());
         item.setSignatureTime(record.getSignatureTime());
         item.setAgree(record.getAgree());
+        item.setData(excelService.fromJson(record.getDataJson()));
     }
 
     public RecordDetail recordDetail(Long id) {
@@ -602,7 +603,6 @@ public class AttendanceService {
         fillSummary(item, record);
         item.setBatchYear(batch.getBatchYear());
         item.setBatchMonth(batch.getBatchMonth());
-        item.setData(excelService.fromJson(record.getDataJson()));
         item.setPenalties(penaltyViews(record.getBatchId(), record.getEmployeeNo()));
         if (includeSignature) {
             item.setSignatureImage(recordMapper.selectSignatureImage(record.getId()));

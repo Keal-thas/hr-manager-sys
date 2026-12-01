@@ -3,6 +3,7 @@ import {
   Alert, Button, Card, Checkbox, Descriptions, Empty, InputNumber, Modal, Select, Space, Table, Tag, message
 } from 'antd';
 import api from '../api';
+import { fieldRows, tableColumn, useAttendanceColumns } from '../attendanceColumns';
 
 const statusColor = {
   UNREAD: 'default',
@@ -30,6 +31,7 @@ export default function MyAttendance() {
   const [hasInk, setHasInk] = useState(false);
   const canvasRef = useRef(null);
   const drawing = useRef(false);
+  const columns = useAttendanceColumns();
 
   const load = async (y = year, m = month) => {
     setLoading(true);
@@ -49,9 +51,7 @@ export default function MyAttendance() {
     load(year, month);
   }, []);
 
-  const dataRows = current?.data
-    ? Object.entries(current.data).map(([key, value]) => ({ key, field: key, value }))
-    : [];
+  const dataRows = current ? fieldRows(columns.attendance, current) : [];
 
   const openSign = async () => {
     if (current && current.status !== 'CONFIRMED') {
@@ -131,11 +131,7 @@ export default function MyAttendance() {
     }
   };
 
-  const penaltyRows = (current?.penalties || []).map((item) => ({
-    ...item,
-    ...(item.data || {}),
-    key: item.id
-  }));
+  const penaltyRows = current?.penalties || [];
 
   return (
     <div data-testid="my-attendance-page">
@@ -179,7 +175,7 @@ export default function MyAttendance() {
             pagination={false}
             dataSource={dataRows}
             columns={[
-              { title: '字段', dataIndex: 'field', width: 260 },
+              { title: '字段', dataIndex: 'field', width: 360 },
               { title: '值', dataIndex: 'value' }
             ]}
           />
@@ -187,20 +183,12 @@ export default function MyAttendance() {
             <>
               <div className="muted" style={{ marginTop: 16, marginBottom: 8 }}>处罚明细</div>
               <Table
+                rowKey="id"
                 size="small"
                 pagination={false}
                 dataSource={penaltyRows}
-                scroll={{ x: 1200 }}
-                columns={[
-                  { title: '编号', dataIndex: 'code', width: 150 },
-                  { title: '开单日期', dataIndex: '开单日期', width: 120 },
-                  { title: '执行月份', dataIndex: '执行月份', width: 110 },
-                  { title: '惩罚种类', dataIndex: '惩罚种类' },
-                  { title: '处罚等级', dataIndex: '处罚等级' },
-                  { title: '处罚层级', dataIndex: '处罚层级' },
-                  { title: '原因', dataIndex: '原因' },
-                  { title: '绩效奖点数', dataIndex: '绩效奖点数', width: 120 }
-                ]}
+                scroll={{ x: 'max-content' }}
+                columns={columns.penalty.map((column) => tableColumn(column))}
               />
             </>
           ) : null}

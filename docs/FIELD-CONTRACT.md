@@ -9,6 +9,8 @@
 
 本文只定义字段语义和标签, 不决定存储形态. 当前实现使用 `data_json`, 是否继续使用或改为拆列尚未决策; 标签和字段清单不受影响. CSV 的 `entity/key` 只反映当前落点.
 
+页面和 Excel 模板的列名, 代号与顺序统一定义在后端 `AttendanceColumns`, 前端通过 `GET /api/attendance/columns` 读取.
+
 快照用 `rule=快照` + `freeze=Y`, 不设独立标签.
 
 ## 1. 主标签 (7)

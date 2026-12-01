@@ -6,7 +6,6 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.util.List;
-import java.util.Map;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -18,9 +17,6 @@ public class RecordDetail extends RecordSummary {
 
     @Schema(description = "考勤月份")
     private Integer batchMonth;
-
-    @Schema(description = "考勤数据, 键为 Excel 模板的中文表头, 见 docs/FIELD-CONTRACT.md")
-    private Map<String, Object> data;
 
     @Schema(description = "本人该批次的异常处罚明细")
     private List<PenaltyView> penalties;

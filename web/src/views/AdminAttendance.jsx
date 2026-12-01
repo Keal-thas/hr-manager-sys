@@ -5,6 +5,7 @@ import {
 } from 'antd';
 import { DownloadOutlined, UploadOutlined } from '@ant-design/icons';
 import api from '../api';
+import { columnLabel, fieldRows, tableColumn, useAttendanceColumns } from '../attendanceColumns';
 
 const statusColor = {
   UNREAD: 'default',
@@ -23,6 +24,7 @@ const defaultYear = today.getMonth() === 0 ? today.getFullYear() - 1 : today.get
 const defaultMonth = today.getMonth() === 0 ? 12 : today.getMonth();
 
 export default function AdminAttendance() {
+  const columns = useAttendanceColumns();
   const [batches, setBatches] = useState([]);
   const [batchPage, setBatchPage] = useState(1);
   const [batchSize, setBatchSize] = useState(10);
@@ -264,20 +266,18 @@ export default function AdminAttendance() {
             }
           }}
           columns={[
-            { title: '年份', dataIndex: 'batchYear', width: 90 },
-            { title: '月份', dataIndex: 'batchMonth', width: 90 },
+            { title: '序号', width: 70, render: (_, row, index) => (batchPage - 1) * batchSize + index + 1 },
+            { title: '考勤年份', dataIndex: 'batchYear', width: 100 },
             {
-              title: '状态',
-              dataIndex: 'status',
+              title: '考勤月份',
+              dataIndex: 'batchMonth',
               width: 120,
-              render: (v, row) => <Space><Tag color="green">{v}</Tag>{row.latest ? <Tag color="blue">最新</Tag> : null}</Space>
+              render: (v, row) => <Space>{v}{row.latest ? <Tag color="blue">最新</Tag> : null}</Space>
             },
-            { title: '总人数', dataIndex: 'recordCount', width: 90 },
-            { title: '已确认', dataIndex: 'confirmedCount', width: 90 },
-            { title: '已阅读', dataIndex: 'readCount', width: 90 },
-            { title: '未读', dataIndex: 'unreadCount', width: 80 },
-            { title: '上传方式', dataIndex: 'uploadMode', width: 110 },
-            { title: '创建时间', dataIndex: 'createdAt', width: 180 },
+            { title: '上传人数', dataIndex: 'recordCount', width: 100 },
+            { title: '已确认人数', dataIndex: 'confirmedCount', width: 100 },
+            { title: '阅读未确认人数', dataIndex: 'readCount', width: 130 },
+            { title: '未阅读人数', dataIndex: 'unreadCount', width: 100 },
             {
               title: '操作',
               render: (_, row) => (
@@ -303,7 +303,7 @@ export default function AdminAttendance() {
         open={recordsOpen}
         onCancel={() => setRecordsOpen(false)}
         footer={null}
-        width={1100}
+        width="95vw"
       >
         <Space style={{ marginBottom: 12 }}>
           <Select
@@ -347,19 +347,39 @@ export default function AdminAttendance() {
               loadRecords(p, s, recordStatus, recordKeyword);
             }
           }}
+          scroll={{ x: 'max-content' }}
           columns={[
-            { title: '工号', dataIndex: 'employeeNo', width: 110 },
-            { title: '姓名', dataIndex: 'name', width: 120 },
-            { title: '部门', dataIndex: 'departmentName', width: 160 },
+            { title: '考勤年份', width: 90, fixed: 'left', render: () => recordBatch?.batchYear },
+            { title: '考勤月份', width: 90, fixed: 'left', render: () => recordBatch?.batchMonth },
+            ...columns.attendance
+              .filter((column) => !['员工本人签字确认', '说明'].includes(column.key))
+              .map((column) => ({
+                ...tableColumn(column),
+                fixed: ['工号', '姓名'].includes(column.key) ? 'left' : undefined
+              })),
+            ...columns.attendance
+              .filter((column) => column.key === '员工本人签字确认')
+              .map((column) => ({
+                key: column.key,
+                title: columnLabel(column),
+                width: 240,
+                render: (_, row) => (
+                  <Button size="small" disabled={row.status !== 'CONFIRMED'} onClick={() => openDetail(row.id)}>
+                    查看签字
+                  </Button>
+                )
+              })),
             {
               title: '状态',
               dataIndex: 'status',
-              width: 110,
+              width: 100,
               render: (v) => <Tag color={statusColor[v] || 'default'}>{statusText[v] || v}</Tag>
             },
-            { title: '确认时间', dataIndex: 'signatureTime', width: 180 },
+            ...columns.attendance.filter((column) => column.key === '说明').map((column) => tableColumn(column, 200)),
             {
               title: '操作',
+              width: 120,
+              fixed: 'right',
               render: (_, row) => (
                 <Space>
                   <Button size="small" onClick={() => openDetail(row.id)}>详情</Button>
@@ -395,9 +415,9 @@ export default function AdminAttendance() {
               style={{ marginTop: 12 }}
               size="small"
               pagination={false}
-              dataSource={Object.entries(detail.data || {}).map(([key, value]) => ({ key, field: key, value }))}
+              dataSource={fieldRows(columns.attendance, detail)}
               columns={[
-                { title: '字段', dataIndex: 'field', width: 260 },
+                { title: '字段', dataIndex: 'field', width: 360 },
                 { title: '值', dataIndex: 'value' }
               ]}
             />
@@ -457,21 +477,8 @@ export default function AdminAttendance() {
               loadPenalties(penaltyBatch, p, s);
             }
           }}
-          scroll={{ x: 1400 }}
-          columns={[
-            { title: '编号', dataIndex: 'code', width: 150 },
-            { title: '工号', dataIndex: 'employeeNo', width: 110 },
-            { title: '姓名', dataIndex: 'name', width: 120 },
-            { title: '部门', dataIndex: 'departmentName', width: 160 },
-            { title: '导入方式', dataIndex: 'importType', width: 100 },
-            { title: '开单日期', width: 120, render: (_, row) => row.data?.['开单日期'] },
-            { title: '执行月份', width: 110, render: (_, row) => row.data?.['执行月份'] },
-            { title: '惩罚种类', render: (_, row) => row.data?.['惩罚种类'] },
-            { title: '处罚等级', render: (_, row) => row.data?.['处罚等级'] },
-            { title: '处罚层级', render: (_, row) => row.data?.['处罚层级'] },
-            { title: '原因', render: (_, row) => row.data?.['原因'] },
-            { title: '绩效奖点数', width: 120, render: (_, row) => row.data?.['绩效奖点数'] }
-          ]}
+          scroll={{ x: 'max-content' }}
+          columns={columns.penalty.map((column) => tableColumn(column))}
         />
       </Modal>
 

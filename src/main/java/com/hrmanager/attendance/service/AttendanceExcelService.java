@@ -2,6 +2,7 @@ package com.hrmanager.attendance.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hrmanager.attendance.dto.AttendanceColumn;
 import com.hrmanager.attendance.dto.AttendanceRow;
 import com.hrmanager.attendance.dto.PenaltyRow;
 import com.hrmanager.attendance.entity.AttendanceRecord;
@@ -17,8 +18,10 @@ import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -45,17 +48,10 @@ public class AttendanceExcelService {
 
     private final ObjectMapper objectMapper;
 
-    public static final String[] HEADERS = {
-            "工号", "姓名", "部门", "计资方式", "工作日缺勤天数", "加点小时数", "加班小时数",
-            "法定节假日加班小时", "计资类型变化/计件时应出勤天数", "实际出勤天数", "高温天数",
-            "病假天数", "工伤假天数", "福利假天数合计-FL", "福利假天数备注",
-            "入厂之前或离职之后当月工作日天数", "与加班冲抵后的缺勤天数+FL天数+DA",
-            "应出勤天数", "已调休天数", "本月年休天数", "当月加班调休小时数", "旷工天数",
-            "迟到10分钟含以内", "早退10分钟含以内", "迟到10-30分钟含", "早退10-30分钟含",
-            "迟到30分钟以上", "早退30分钟以上", "个人原因打卡/签到异常次数",
-            "下浮绩效点数(一级)", "减少表现奖分数(一级)", "下浮绩效点数(其他)",
-            "减少表现奖分数(其他)", "员工本人签字确认", "说明"
-    };
+    /** 考勤数据的存储键, 顺序同模板. */
+    public static final String[] HEADERS = AttendanceColumns.ATTENDANCE.stream()
+            .map(AttendanceColumn::getKey)
+            .toArray(String[]::new);
 
     private static final Set<String> REQUIRED = new HashSet<>(Arrays.asList(
             "工号", "姓名", "部门", "计资方式", "工作日缺勤天数", "加点小时数", "加班小时数",
@@ -76,6 +72,13 @@ public class AttendanceExcelService {
     private static final String[] PENALTY_HEADERS = {
             "导入方式", "编号", "工号", "姓名", "部门", "开单日期", "执行月份", "惩罚种类",
             "处罚等级", "处罚层级", "文件制度", "条例条款", "原因", "建议事业部", "建议人",
+            "无绩效奖或表现奖月数", "绩效奖点数"
+    };
+
+    /** 处罚模板表头, 带 * 的必填. */
+    private static final String[] PENALTY_TEMPLATE_HEADERS = {
+            "导入方式*", "编号", "员工工号*", "姓名*", "部门", "开单日期", "执行月份", "惩罚种类",
+            "处罚等级*", "处罚层级", "文件制度*", "条例条款*", "原因*", "建议事业部", "建议人",
             "无绩效奖或表现奖月数", "绩效奖点数"
     };
 
@@ -214,7 +217,7 @@ public class AttendanceExcelService {
     public byte[] template() {
         try (XSSFWorkbook workbook = new XSSFWorkbook()) {
             Sheet sheet = workbook.createSheet("考勤清单");
-            writeHeader(workbook, sheet, HEADERS);
+            writeAttendanceHeader(workbook, sheet);
             for (int i = 0; i < HEADERS.length; i++) {
                 sheet.setColumnWidth(i, i == 0 ? 12 * 256 : 18 * 256);
             }
@@ -227,7 +230,7 @@ public class AttendanceExcelService {
     public byte[] penaltyTemplate() {
         try (XSSFWorkbook workbook = new XSSFWorkbook()) {
             Sheet sheet = workbook.createSheet("考勤异常清单");
-            writeHeader(workbook, sheet, PENALTY_HEADERS);
+            writeHeader(workbook, sheet, PENALTY_TEMPLATE_HEADERS);
             for (int i = 0; i < PENALTY_HEADERS.length; i++) {
                 sheet.setColumnWidth(i, 18 * 256);
             }
@@ -240,8 +243,8 @@ public class AttendanceExcelService {
     public byte[] export(List<AttendanceRecord> records) {
         try (XSSFWorkbook workbook = new XSSFWorkbook()) {
             Sheet sheet = workbook.createSheet("考勤清单");
-            writeHeader(workbook, sheet, HEADERS);
-            int rowIndex = 1;
+            writeAttendanceHeader(workbook, sheet);
+            int rowIndex = 2;
             for (AttendanceRecord record : records) {
                 Row row = sheet.createRow(rowIndex++);
                 Map<String, Object> data = fromJson(record.getDataJson());
@@ -272,7 +275,48 @@ public class AttendanceExcelService {
         return out.toByteArray();
     }
 
+    /** 两行表头: 首行列名, 次行代号或分组, 版式同需求附件. */
+    private void writeAttendanceHeader(Workbook workbook, Sheet sheet) {
+        CellStyle style = headerStyle(workbook);
+        List<AttendanceColumn> columns = AttendanceColumns.ATTENDANCE;
+        Row titles = sheet.createRow(0);
+        Row codes = sheet.createRow(1);
+        for (int i = 0; i < columns.size(); i++) {
+            AttendanceColumn column = columns.get(i);
+            String sub = column.getCode() != null ? column.getCode() : column.getGroup();
+            boolean sameTitle = i > 0 && column.getCode() != null
+                    && column.getTitle().equals(columns.get(i - 1).getTitle());
+            boolean sameGroup = i > 0 && column.getGroup() != null
+                    && column.getGroup().equals(columns.get(i - 1).getGroup());
+            headerCell(titles, i, sameTitle ? "" : column.getTitle(), style);
+            headerCell(codes, i, sameGroup || sub == null ? "" : sub, style);
+            if (sameTitle) {
+                sheet.addMergedRegion(new CellRangeAddress(0, 0, i - 1, i));
+            }
+            if (sameGroup) {
+                sheet.addMergedRegion(new CellRangeAddress(1, 1, i - 1, i));
+            }
+            if (sub == null) {
+                sheet.addMergedRegion(new CellRangeAddress(0, 1, i, i));
+            }
+        }
+    }
+
     private void writeHeader(Workbook workbook, Sheet sheet, String[] headers) {
+        CellStyle style = headerStyle(workbook);
+        Row row = sheet.createRow(0);
+        for (int i = 0; i < headers.length; i++) {
+            headerCell(row, i, headers[i], style);
+        }
+    }
+
+    private void headerCell(Row row, int index, String value, CellStyle style) {
+        Cell cell = row.createCell(index);
+        cell.setCellValue(value);
+        cell.setCellStyle(style);
+    }
+
+    private CellStyle headerStyle(Workbook workbook) {
         CellStyle style = workbook.createCellStyle();
         Font font = workbook.createFont();
         font.setBold(true);
@@ -281,12 +325,9 @@ public class AttendanceExcelService {
         style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
         style.setBorderBottom(BorderStyle.THIN);
         style.setAlignment(HorizontalAlignment.CENTER);
-        Row row = sheet.createRow(0);
-        for (int i = 0; i < headers.length; i++) {
-            Cell cell = row.createCell(i);
-            cell.setCellValue(headers[i]);
-            cell.setCellStyle(style);
-        }
+        style.setVerticalAlignment(VerticalAlignment.CENTER);
+        style.setWrapText(true);
+        return style;
     }
 
     private Map<String, String> readRow(Row row, Map<String, Integer> columns, DataFormatter formatter) {
@@ -321,6 +362,9 @@ public class AttendanceExcelService {
                     continue;
                 }
                 String header = normalize(formatter.formatCellValue(cell));
+                if (!StringUtils.hasText(header) && isRemarkColumn(sheet.getRow(r + 1), c, formatter)) {
+                    header = "备注";
+                }
                 if (!StringUtils.hasText(header)) {
                     continue;
                 }
@@ -346,6 +390,14 @@ public class AttendanceExcelService {
             }
         }
         return bestRow < 0 ? null : new HeaderInfo(bestRow, bestColumns);
+    }
+
+    /** 需求模板里备注列与前一列共用合并的列名, 只在次行标注"备注". */
+    private boolean isRemarkColumn(Row next, int column, DataFormatter formatter) {
+        if (next == null || next.getCell(column) == null) {
+            return false;
+        }
+        return "备注".equals(normalize(formatter.formatCellValue(next.getCell(column))));
     }
 
     private String normalize(String value) {

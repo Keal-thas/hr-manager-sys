@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 @Data
 @Schema(description = "考勤明细概要")
@@ -32,4 +33,7 @@ public class RecordSummary {
 
     @Schema(description = "是否同意考勤内容")
     private Boolean agree;
+
+    @Schema(description = "考勤数据, 键见考勤列定义接口")
+    private Map<String, Object> data;
 }
