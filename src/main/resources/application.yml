@@ -34,6 +34,12 @@ spring:
       max-request-size: 10MB
   jackson:
     time-zone: Asia/Shanghai
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          # 每次向服务器校验, 避免浏览器继续显示旧版页面
+          no-cache: true
 
 springdoc:
   swagger-ui:
@@ -79,15 +85,15 @@ logging:
     com.hrmanager: info
 
 app:
+  seed:
+    # 批量模拟数据, 仅本地演示使用
+    demo: false
   wecom:
     enabled: ${WECOM_ENABLED:false}
     corp-id: ${WECOM_CORP_ID:}
     agent-id: ${WECOM_AGENT_ID:}
     secret: ${WECOM_SECRET:}
     base-url: https://qyapi.weixin.qq.com
-  seed:
-    # 批量模拟数据, 仅本地演示使用
-    demo: false
     connect-timeout-ms: 3000
     read-timeout-ms: 5000
     use-employee-no-fallback: true
