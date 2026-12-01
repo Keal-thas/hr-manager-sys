@@ -27,7 +27,7 @@
 | integration | 企业微信 client, token 缓存, 异步推送, 发送日志; 对象存储; 导入导出记录 |
 | dashboard | 首页聚合统计 |
 | common | ApiResponse, 异常, 拦截器, 菜单 |
-| config | DataInitializer, MyBatis Plus, PasswordEncoder |
+| config | DataInitializer, DemoDataInitializer, MyBatis Plus, PasswordEncoder |
 
 ## 关键流程
 
@@ -45,6 +45,7 @@
 
 - Flyway 迁移是 schema 唯一来源: `db/migration/mysql`.
 - 无物理外键, 由应用层保证一致性.
+- 文件内容不入库: 签名和导入原文件在对象存储, 表里只存键.
 - 站内消息和考勤提醒共用一个 `sys_message` 收件箱, 用类型区分.
 - 业务字段和约束见 [DATA-SCOPE.md](DATA-SCOPE.md) 和 [FIELD-CONTRACT.md](FIELD-CONTRACT.md).
 

@@ -124,6 +124,10 @@ src/test/java/com/hrmanager/support/MonitoringApiTests.java
   /actuator/prometheus 暴露 HTTP, JVM, 进程指标, 不含业务指标
   /actuator/metrics 目录可读
 
+src/test/java/com/hrmanager/integration/transfer/FileTransferApiTests.java
+  名单导入的记录和原文件回下载, 失败原因留存
+  导入导出记录需要权限, 人事不能重置管理员密码
+
 src/test/java/com/hrmanager/integration/wecom/WeComClientTest.java
   token 获取和缓存
   发送文本

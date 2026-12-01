@@ -13,6 +13,7 @@
 - MyBatis Plus 3.5.18.1
 - Druid 1.2.28 (连接池)
 - MySQL 8 (所有环境)
+- S3 协议对象存储 (本地用 pgsty/silo), AWS SDK for Java 2
 - React 19 + Vite 8 + Ant Design 6
 - Vitest (前端单元测试)
 - Playwright (浏览器 E2E)

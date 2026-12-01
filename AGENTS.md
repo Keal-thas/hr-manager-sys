@@ -39,6 +39,7 @@ This file is mandatory for AI agents working in this repository.
 - Spring Boot 2.7.x, MyBatis Plus 3.5.x.
 - React 19, Vite 8, Ant Design 6.
 - MySQL 8 for all environments.
+- Files (uploaded originals, signatures) go to S3 object storage through `integration/storage/FileStorage`; tests use the real service. The database stores keys only.
 - Keep API responses in the `ApiResponse` shape `{code, message, data}`.
 - HTTP methods: GET and POST only. No PUT, DELETE or PATCH. IDs go in query parameters (`?id=`), never in the path; see ADR-014 in `docs/DECISIONS.md`.
 - Keep existing module boundaries: `auth`, `user`, `dept`, `role`, `attendance`, `notice`, `integration`, `dashboard`, `common`, `config`.

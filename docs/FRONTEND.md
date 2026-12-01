@@ -26,11 +26,14 @@ web/
     App.jsx                 会话, 菜单, 视图切换, 初始密码弹窗
     api.js                  Axios 实例和统一响应处理
     theme.js                AntD 设计 token
+    labels.js               编码值的界面文字, 时间格式
+    attendanceColumns.js    考勤和处罚列定义 (来自后端)
     styles.css              全局设计变量, 布局和响应式
     layouts/
       AppLayout.jsx         侧栏, 顶部栏, 内容区
     components/
       ErrorBoundary.jsx     页面级错误兜底
+      CodeTag.jsx           按 labels.js 显示状态标签
     views/
       Login.jsx             登录页
       Dashboard.jsx         首页统计
@@ -40,6 +43,7 @@ web/
       AdminAttendance.jsx   考勤管理
       AdminNotices.jsx      通知发布, 通知模板
       AdminSystem.jsx       部门, 角色, 用户
+      AdminTransfers.jsx    导入导出记录
   e2e/
     01-auth.spec.js
     02-employee-attendance.spec.js
@@ -58,7 +62,7 @@ App
     Content
       ErrorBoundary
         Dashboard | MyAttendance | MyMessages | Profile
-        AdminAttendance | AdminNotices | AdminSystem
+        AdminAttendance | AdminNotices | AdminSystem | AdminTransfers
   初始密码 Modal                mustChangePassword 时强制弹出
 ```
 
@@ -68,10 +72,10 @@ App
 
 ### 3.1 考勤与消息页面要点
 
-- 我的考勤: 年/月只读并带查询按钮; 打开签字前标记已阅读; 有处罚时展示处罚明细.
+- 我的考勤: 年/月只读并带查询按钮; 打开签字前标记已阅读; 有处罚时展示处罚明细; 历史列表可打开单月明细.
 - 消息通知: 标题检索, 状态筛选, 序号和发布日期, 未读加粗, 详情/阅读入口.
-- 考勤管理: 批次支持年/月筛选; 仅最新批次显示提醒; 非最新批次支持线下签字上传.
-- 通知管理: 发布时可选模板; 模板支持标题/状态查询, 停用和恢复.
+- 考勤管理: 批次支持年/月筛选; 仅最新批次显示提醒; 非最新批次支持线下签字上传; 明细按状态, 部门, 工号或姓名查询.
+- 通知管理: 指定员工可手工选择或导入名单, 发布前二次确认; 发布时可选模板; 模板支持标题/状态查询, 停用和恢复.
 
 ## 4. 设计系统
 

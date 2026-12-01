@@ -44,6 +44,7 @@
 /api/admin/menus        admin-role
 /api/admin/users        admin-user
 /api/admin/wecom        admin-notice
+/api/admin/transfers    admin-transfer
 ```
 
 - 未映射的 `/api/admin/**` 默认拒绝
@@ -77,8 +78,8 @@
 
 ## 8. 文件上传
 
-- 考勤导入只接受 Excel
-- 线下签字接受图片或 PDF, 单文件上限 10MB
+- 考勤, 异常清单和通知名单导入只接受 Excel
+- 线下签字接受 PNG, JPEG, GIF, WebP, BMP 或 PDF, 单文件上限 10MB; 在线签名只接受图片
 - 使用 Apache POI 解析
 - 生产建议校验扩展名, MIME, 文件头
 - 生产建议限制单文件大小和单次导入行数
