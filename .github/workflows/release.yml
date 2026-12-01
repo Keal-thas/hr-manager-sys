@@ -43,6 +43,8 @@ jobs:
       - name: Install Playwright Chromium
         working-directory: web
         run: npx playwright install --with-deps chromium
+      - name: Start object storage
+        run: bash scripts/storage.sh
       - name: E2E
         working-directory: web
         run: npm run e2e

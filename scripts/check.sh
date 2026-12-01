@@ -22,6 +22,9 @@ if [ -n "$tracked" ]; then
   exit 1
 fi
 
+echo "[check] object storage"
+bash scripts/storage.sh
+
 echo "[check] backend tests and coverage"
 mvn -B -ntp verify
 

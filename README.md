@@ -41,14 +41,10 @@
 
 依赖本机 MySQL 8. 默认连接 `localhost:3306`, 用户 `root`, 密码为空; 可通过 `DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_USERNAME` / `DB_PASSWORD` 覆盖. 开发库名 `hr_dev` 会在首次启动时自动创建.
 
-还依赖 S3 协议对象存储, 本地用容器启动. 首次先生成密钥文件 (应用和容器共用, 不入库):
+还依赖 S3 协议对象存储, 本地用容器启动 (需要 Docker). 首次执行会生成密钥文件 `ops/storage/.env` (应用和容器共用, 不入库):
 
 ```bash
-(umask 077; printf 'S3_ACCESS_KEY=hrlocal\nS3_SECRET_KEY=%s\n' "$(openssl rand -hex 20)" > ops/storage/.env)
-```
-
-```bash
-docker compose -f ops/storage/docker-compose.yml up -d
+bash scripts/storage.sh
 ```
 
 应用需在仓库根目录启动才会读取该文件, 否则用环境变量传入.
@@ -211,7 +207,7 @@ app:
 
 导入的原文件存 S3 协议对象存储. 配置项: `S3_ENDPOINT` (默认 `http://127.0.0.1:9000`), `S3_ACCESS_KEY`, `S3_SECRET_KEY`, 可选 `S3_REGION`, `S3_BUCKET` (默认 `us-east-1`, `hr-files`). 缺少密钥时应用拒绝启动, 桶不存在时自动创建.
 
-本地对象存储用 pgsty/silo (社区维护的 MinIO 分支), 启动方式见快速启动, 管理页面 http://127.0.0.1:9001. 生产环境需备份存储数据, 且只在内网开放. 测试和 E2E 用本地磁盘实现 (`app.storage.type=local`), 不依赖存储服务.
+本地对象存储用 pgsty/silo (社区维护的 MinIO 分支), 启动方式见快速启动, 管理页面 http://127.0.0.1:9001. 开发, 测试, E2E 和 CI 走同一套 S3 实现, 只是桶不同 (`hr-files`, `hr-test`, `hr-e2e`). 生产环境需备份存储数据, 且只在内网开放.
 
 ## 设计取舍
 
@@ -345,7 +341,7 @@ bash scripts/agent-check.sh standard
 bash scripts/agent-check.sh full
 ```
 
-集成测试需要本机 MySQL 8, 每次运行自动创建临时 schema (`hr_test_<runId>`), Flyway 执行 `db/migration/mysql` 并写入种子数据. 连接参数可用 `TEST_DB_HOST` / `TEST_DB_PORT` / `TEST_DB_USER` / `TEST_DB_PASSWORD` 覆盖, 默认 `localhost:3306` 的 `root` 空密码.
+集成测试需要本机 MySQL 8 和对象存储 (`bash scripts/storage.sh`), 每次运行自动创建临时 schema (`hr_test_<runId>`), Flyway 执行 `db/migration/mysql` 并写入种子数据. 连接参数可用 `TEST_DB_HOST` / `TEST_DB_PORT` / `TEST_DB_USER` / `TEST_DB_PASSWORD` 覆盖, 默认 `localhost:3306` 的 `root` 空密码.
 
 ## 公有 Release
 

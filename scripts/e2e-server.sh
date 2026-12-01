@@ -23,6 +23,8 @@ fi
 : "${DB_NAME:=hr_e2e}"
 : "${DB_USERNAME:=root}"
 : "${DB_PASSWORD:=}"
+bash scripts/storage.sh
+
 echo "[e2e] resetting e2e schema"
 mysql -h"$DB_HOST" -P"$DB_PORT" -u"$DB_USERNAME" ${DB_PASSWORD:+-p"$DB_PASSWORD"} \
   -e "DROP DATABASE IF EXISTS \`$DB_NAME\`;"

@@ -3,23 +3,14 @@ package com.hrmanager.integration.storage;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+/** S3 协议对象存储的连接参数. */
 @Data
 @ConfigurationProperties(prefix = "app.storage")
 public class StorageProperties {
 
-    /** s3 或 local. */
-    private String type = "s3";
-
-    private String localDir = "data/files";
-
-    private S3 s3 = new S3();
-
-    @Data
-    public static class S3 {
-        private String endpoint;
-        private String region = "us-east-1";
-        private String bucket = "hr-files";
-        private String accessKey;
-        private String secretKey;
-    }
+    private String endpoint;
+    private String region = "us-east-1";
+    private String bucket = "hr-files";
+    private String accessKey;
+    private String secretKey;
 }

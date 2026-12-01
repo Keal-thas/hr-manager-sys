@@ -12,7 +12,7 @@
 手工冒烟      发布前浏览器和接口检查
 ```
 
-后端集成测试和 E2E 的文件存储用本地磁盘实现, 不需要对象存储.
+后端集成测试和 E2E 连接真实的 S3 对象存储 (桶 `hr-test`, `hr-e2e`), 运行前执行 `bash scripts/storage.sh`; `scripts/check.sh` 和 `scripts/e2e-server.sh` 会自动执行.
 
 后端集成测试需要本机 MySQL 8, 每次运行创建临时 schema `hr_test_<runId>` 并清理超过 6 小时的历史残留, 启动时 Flyway 执行 `db/migration/mysql` 并运行 `DataInitializer`. 连接参数默认 `localhost:3306` 的 `root` 空密码, 可用 `TEST_DB_HOST` / `TEST_DB_PORT` / `TEST_DB_USER` / `TEST_DB_PASSWORD` 覆盖.
 
@@ -310,7 +310,7 @@ class SomeControllerTest {
 
 `.github/workflows/ci.yml`:
 
-- 后端 JDK 8: `mvn -B -ntp test`, 上传 surefire 和 JaCoCo 报告; job 起 MySQL 8 service 容器
+- 后端 JDK 8: `mvn -B -ntp test`, 上传 surefire 和 JaCoCo 报告; job 起 MySQL 8 service 容器, 用 `scripts/storage.sh` 起对象存储
 - 前端 Node 20: `npm ci`, `npm test`, `npm run build`
 - 校验 `src/main/resources/static` 没有被 git 跟踪
 - package job 下载前端产物后打包 jar 并上传
@@ -342,7 +342,7 @@ PR 必须等 CI 通过.
 ## 9. 已知缺口
 
 - 没有性能测试和压测基线
-- 后端测试依赖本机 MySQL 8
+- 后端测试依赖本机 MySQL 8 和对象存储容器
 - 没有 5000 条导入和 5000 人消息的压测
 - admin 路径权限映射需要随新接口维护
 - E2E 只覆盖 Chromium, 这是有意选择, 不做跨浏览器矩阵

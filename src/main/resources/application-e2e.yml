@@ -18,8 +18,7 @@ spring:
 
 app:
   storage:
-    type: local
-    local-dir: target/e2e-files
+    bucket: hr-e2e
 
 logging:
   level:

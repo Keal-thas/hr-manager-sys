@@ -1,5 +1,8 @@
 package com.hrmanager.integration.storage;
 
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.core.checksums.RequestChecksumCalculation;
@@ -18,13 +21,19 @@ import java.net.URI;
 /**
  * S3 协议实现. 只使用建桶, 上传和下载这类基础接口, 便于更换存储服务.
  */
+@Component
+@EnableConfigurationProperties(StorageProperties.class)
 public class S3FileStorage implements FileStorage {
 
     private final S3Client client;
     private final String bucket;
     private volatile boolean bucketReady;
 
-    public S3FileStorage(StorageProperties.S3 properties) {
+    public S3FileStorage(StorageProperties properties) {
+        if (!StringUtils.hasText(properties.getAccessKey()) || !StringUtils.hasText(properties.getSecretKey())) {
+            throw new IllegalStateException(
+                    "缺少对象存储密钥: 设置 S3_ACCESS_KEY 和 S3_SECRET_KEY, 本地开发执行 bash scripts/storage.sh");
+        }
         this.bucket = properties.getBucket();
         this.client = S3Client.builder()
                 .endpointOverride(URI.create(properties.getEndpoint()))

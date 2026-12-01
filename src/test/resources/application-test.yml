@@ -12,8 +12,8 @@ spring:
 
 app:
   storage:
-    type: local
-    local-dir: target/test-files
+    # 与生产走同一套 S3 实现, 单独的桶
+    bucket: hr-test
 
 management:
   metrics:
