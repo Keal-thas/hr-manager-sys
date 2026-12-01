@@ -121,6 +121,13 @@ npm run dev
 
 开发地址 `http://localhost:5173`, Vite 会代理 `/api` 到 `8080`.
 
+端口约定:
+
+- 开发: 页面访问 5173 (改代码即时生效), 8080 只提供接口和接口文档.
+- 部署: 前端打进 jar, 页面和接口都走 8080 一个端口.
+
+开发时如果本地留有旧的构建产物, 8080 会显示过期页面, 删掉 `src/main/resources/static` 和 `target/classes/static` 即可.
+
 修改前端后重新构建:
 
 ```bash
