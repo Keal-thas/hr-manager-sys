@@ -7,8 +7,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "app.storage")
 public class StorageProperties {
 
-    /** local 或 s3. */
-    private String type = "local";
+    /** s3 或 local. */
+    private String type = "s3";
 
     private String localDir = "data/files";
 

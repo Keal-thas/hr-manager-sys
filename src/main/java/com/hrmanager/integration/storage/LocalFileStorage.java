@@ -6,7 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-/** 本地磁盘实现, 默认使用. */
+/** 本地磁盘实现, 供测试和 E2E 使用, 不依赖存储服务. */
 public class LocalFileStorage implements FileStorage {
 
     private final Path root;

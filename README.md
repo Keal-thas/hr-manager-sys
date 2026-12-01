@@ -41,6 +41,18 @@
 
 依赖本机 MySQL 8. 默认连接 `localhost:3306`, 用户 `root`, 密码为空; 可通过 `DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_USERNAME` / `DB_PASSWORD` 覆盖. 开发库名 `hr_dev` 会在首次启动时自动创建.
 
+还依赖 S3 协议对象存储, 本地用容器启动. 首次先生成密钥文件 (应用和容器共用, 不入库):
+
+```bash
+(umask 077; printf 'S3_ACCESS_KEY=hrlocal\nS3_SECRET_KEY=%s\n' "$(openssl rand -hex 20)" > ops/storage/.env)
+```
+
+```bash
+docker compose -f ops/storage/docker-compose.yml up -d
+```
+
+应用需在仓库根目录启动才会读取该文件, 否则用环境变量传入.
+
 前端构建产物不提交到 git. 先构建前端:
 
 ```bash
@@ -159,7 +171,7 @@ CI 使用 Playwright Chromium.
 ## MySQL 部署
 
 1. 创建数据库 `hr_manager`
-2. 设置 `DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_USERNAME` / `DB_PASSWORD` 环境变量
+2. 设置 `DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_USERNAME` / `DB_PASSWORD` 环境变量, 以及对象存储的 `S3_ENDPOINT` / `S3_ACCESS_KEY` / `S3_SECRET_KEY`
 3. 构建前端并打包:
 
 ```bash
@@ -197,22 +209,16 @@ app:
 
 ## 文件存储
 
-导入的原文件默认存本地目录 `data/files`. 改用对象存储时设置 `STORAGE_TYPE=s3` 以及 `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` (可选 `S3_REGION`, `S3_BUCKET`, 默认 `us-east-1`, `hr-files`). 程序只用 S3 协议, 桶不存在时自动创建.
+导入的原文件存 S3 协议对象存储. 配置项: `S3_ENDPOINT` (默认 `http://127.0.0.1:9000`), `S3_ACCESS_KEY`, `S3_SECRET_KEY`, 可选 `S3_REGION`, `S3_BUCKET` (默认 `us-east-1`, `hr-files`). 缺少密钥时应用拒绝启动, 桶不存在时自动创建.
 
-本地对象存储用 pgsty/silo (社区维护的 MinIO 分支), 先在 `ops/storage/.env` 写好 `S3_ACCESS_KEY` 和 `S3_SECRET_KEY`, 再启动:
-
-```bash
-docker compose -f ops/storage/docker-compose.yml up -d
-```
-
-管理页面 http://127.0.0.1:9001. 生产环境需备份存储数据, 且只在内网开放.
+本地对象存储用 pgsty/silo (社区维护的 MinIO 分支), 启动方式见快速启动, 管理页面 http://127.0.0.1:9001. 生产环境需备份存储数据, 且只在内网开放. 测试和 E2E 用本地磁盘实现 (`app.storage.type=local`), 不依赖存储服务.
 
 ## 设计取舍
 
 - 企业微信本期只做应用消息推送, 站内消息和 WeCom 同时发送. 需求里的企微员工自助、企微身份登录、企微侧电子签名和签字回溯未实现, 见 TODO.
 - 部门最多 5 级. 原因是部门编码 10 位, 每级 2 位; 原需求里"6 级"和 10 位编码矛盾, 这里按 5 级实现.
 - 考勤数据当前实现把 Excel 中识别到的非空字段原样存入 `data_json`; 空单元格和未识别列不落库. 关键字段单独建列用于查询和状态流转. 是否拆列或建子表尚未决策.
-- 导入原文件存本地磁盘或 S3 对象存储; 签名图片仍以 base64 存库, 待迁移.
+- 导入原文件存 S3 对象存储; 签名图片仍以 base64 存库, 待迁移.
 - 消息发送是同步插入, 5000 人会慢; 生产建议改异步队列.
 - 不处理 OCR, 文档截图, 外部附件.
 - 密码规则: 8-50 位, 必须包含大写/小写/数字, 不含汉字和空格.

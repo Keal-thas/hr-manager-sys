@@ -4,6 +4,9 @@ server:
 spring:
   application:
     name: hr-manager-sys
+  config:
+    # 本地开发的对象存储密钥, 与 ops/storage 的容器共用一份; 文件不入库, 不存在时忽略
+    import: "optional:file:ops/storage/.env[.properties]"
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
     url: "jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:hr_dev}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true&sessionVariables=sql_mode='STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION',time_zone='%2B08:00'&connectionTimeZone=Asia/Shanghai&forceConnectionTimeZoneToSession=true"
@@ -86,8 +89,8 @@ logging:
 
 app:
   storage:
-    # local: 本地磁盘; s3: 任意 S3 协议对象存储
-    type: ${STORAGE_TYPE:local}
+    # s3: 任意 S3 协议对象存储; local: 本地磁盘, 仅供测试
+    type: ${STORAGE_TYPE:s3}
     local-dir: ${STORAGE_LOCAL_DIR:data/files}
     s3:
       endpoint: ${S3_ENDPOINT:http://127.0.0.1:9000}

@@ -16,6 +16,11 @@ spring:
     baseline-version: 0
     validate-on-migrate: true
 
+app:
+  storage:
+    type: local
+    local-dir: target/e2e-files
+
 logging:
   level:
     com.hrmanager: warn
