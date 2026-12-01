@@ -19,6 +19,9 @@ const statusText = {
 
 const now = new Date();
 
+// 需求文档中查询结果列表展示的字段
+const HISTORY_FIELDS = ['应出勤天数', '实际出勤天数', '工作日缺勤天数', '本月年休天数', '已调休天数', '病假天数', '工伤假天数'];
+
 export default function MyAttendance() {
   const year = now.getFullYear();
   const month = now.getMonth() + 1;
@@ -204,10 +207,11 @@ export default function MyAttendance() {
           dataSource={history}
           pagination={false}
           columns={[
-            { title: '年份', dataIndex: 'batchYear', width: 90 },
-            { title: '月份', dataIndex: 'batchMonth', width: 90 },
-            { title: '状态', dataIndex: 'status', width: 120, render: (v) => <Tag color={statusColor[v] || 'default'}>{statusText[v] || v}</Tag> },
-            { title: '确认时间', dataIndex: 'signatureTime' }
+            { title: '序号', width: 70, render: (_, row, index) => index + 1 },
+            { title: '考勤年份', dataIndex: 'batchYear' },
+            { title: '考勤月份', dataIndex: 'batchMonth' },
+            ...HISTORY_FIELDS.map((key) => ({ key, title: key, render: (_, row) => row.data?.[key] })),
+            { title: '状态', dataIndex: 'status', width: 100, render: (v) => <Tag color={statusColor[v] || 'default'}>{statusText[v] || v}</Tag> }
           ]}
         />
       </Card>

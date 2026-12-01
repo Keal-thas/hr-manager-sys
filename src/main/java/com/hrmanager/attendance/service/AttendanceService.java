@@ -556,11 +556,7 @@ public class AttendanceService {
     }
 
     public PageResult<RecordDetail> myHistory(Long userId, int page, int size) {
-        Page<AttendanceRecord> result = recordMapper.selectPage(new Page<>(page, size),
-                Wrappers.<AttendanceRecord>lambdaQuery()
-                        .eq(AttendanceRecord::getUserId, userId)
-                        .orderByDesc(AttendanceRecord::getCreatedAt)
-                        .orderByDesc(AttendanceRecord::getId));
+        Page<AttendanceRecord> result = recordMapper.selectHistory(new Page<>(page, size), userId);
         List<RecordDetail> records = new ArrayList<>();
         for (AttendanceRecord record : result.getRecords()) {
             AttendanceBatch batch = batchMapper.selectById(record.getBatchId());
