@@ -5,6 +5,7 @@ import com.hrmanager.attendance.entity.AttendanceBatch;
 import com.hrmanager.attendance.entity.AttendanceRecord;
 import com.hrmanager.attendance.mapper.AttendanceBatchMapper;
 import com.hrmanager.attendance.mapper.AttendanceRecordMapper;
+import com.hrmanager.attendance.service.SignatureStorage;
 import com.hrmanager.dept.entity.SysDepartment;
 import com.hrmanager.dept.mapper.SysDepartmentMapper;
 import com.hrmanager.notice.entity.MessageNotice;
@@ -44,6 +45,7 @@ public class DataInitializer implements CommandLineRunner {
     private final SysUserMapper userMapper;
     private final AttendanceBatchMapper batchMapper;
     private final AttendanceRecordMapper recordMapper;
+    private final SignatureStorage signatureStorage;
     private final MessageNoticeMapper noticeMapper;
     private final NoticeTemplateMapper templateMapper;
     private final PasswordEncoder passwordEncoder;
@@ -182,7 +184,7 @@ public class DataInitializer implements CommandLineRunner {
         record.setDataJson(objectMapper.writeValueAsString(sampleData(user, departmentName)));
         record.setAgree(confirmed);
         if (confirmed) {
-            record.setSignatureImage("data:image/png;base64,iVBORw0KGgo=");
+            record.setSignatureKey(signatureStorage.saveDataUrl("data:image/png;base64,iVBORw0KGgo="));
             record.setSignatureTime(LocalDateTime.now());
         }
         record.setCreatedAt(LocalDateTime.now());

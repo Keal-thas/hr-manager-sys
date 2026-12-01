@@ -9,6 +9,7 @@ import com.hrmanager.attendance.mapper.AttendanceBatchMapper;
 import com.hrmanager.attendance.mapper.AttendancePenaltyMapper;
 import com.hrmanager.attendance.mapper.AttendanceRecordMapper;
 import com.hrmanager.attendance.service.AttendanceService;
+import com.hrmanager.attendance.service.SignatureStorage;
 import com.hrmanager.dept.entity.SysDepartment;
 import com.hrmanager.dept.mapper.SysDepartmentMapper;
 import com.hrmanager.dept.service.DepartmentService;
@@ -46,7 +47,6 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -107,6 +107,7 @@ public class DemoDataInitializer implements CommandLineRunner {
     private final AttendanceService attendanceService;
     private final AttendanceBatchMapper batchMapper;
     private final AttendanceRecordMapper recordMapper;
+    private final SignatureStorage signatureStorage;
     private final AttendancePenaltyMapper penaltyMapper;
     private final MessageNoticeMapper noticeMapper;
     private final NoticeTemplateMapper templateMapper;
@@ -257,7 +258,7 @@ public class DemoDataInitializer implements CommandLineRunner {
                 attendanceData(month, user, departmentName, penalty)));
         record.setAgree("CONFIRMED".equals(status));
         if ("CONFIRMED".equals(status)) {
-            record.setSignatureImage(signature());
+            record.setSignatureKey(signatureStorage.save(signature(), "image/png"));
             record.setSignatureTime(notAfterNow(publishedAt.plusHours(between(1, 72))));
         }
         record.setCreatedAt(publishedAt);
@@ -399,7 +400,7 @@ public class DemoDataInitializer implements CommandLineRunner {
     }
 
     /** 随手画一条曲线当作手写签名. */
-    private String signature() throws IOException {
+    private byte[] signature() throws IOException {
         BufferedImage image = new BufferedImage(240, 80, BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = image.createGraphics();
         graphics.setColor(Color.BLACK);
@@ -416,7 +417,7 @@ public class DemoDataInitializer implements CommandLineRunner {
         graphics.dispose();
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         ImageIO.write(image, "png", output);
-        return "data:image/png;base64," + Base64.getEncoder().encodeToString(output.toByteArray());
+        return output.toByteArray();
     }
 
     /** 次月 2 日发布, 当月批次不晚于现在. */

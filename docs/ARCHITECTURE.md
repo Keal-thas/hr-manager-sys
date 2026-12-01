@@ -34,6 +34,7 @@
 - 登录: 工号 + 密码 -> 校验锁定和密码 -> 载入权限 -> Session 保存 `LoginUser`.
 - 考勤上传: 解析 Excel -> 校验 -> 按 NEW / OVERWRITE / INCREMENTAL 落库 -> 刷新 `latest` -> 生成站内消息.
 - 考勤状态: UNREAD -> READ -> CONFIRMED. 员工查看变 READ, 勾选同意并签名变 CONFIRMED; 管理员线下签字也变 CONFIRMED.
+- 签名: 在线和线下签名都写对象存储, 记录只存键, 查看详情时读取.
 - 导入导出: 上传先保存原文件, 再执行导入, 成败都写 `file_transfer_log` (业务事务之外); 导出只记录; 原文件经后端鉴权下载, 下载也记录.
 - 通知发布: 按 ALL / DEPT / USER 解析接收人 -> 写通知 -> 每人插入一条 `sys_message`.
 - 企微推送: 站内消息写入后异步推送, 按 `wecom_user_id` 映射, 结果写 `wecom_message_log`; 企微失败不影响站内消息.

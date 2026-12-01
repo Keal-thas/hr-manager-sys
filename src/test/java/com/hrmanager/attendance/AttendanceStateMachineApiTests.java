@@ -2,9 +2,11 @@ package com.hrmanager.attendance;
 
 import com.hrmanager.attendance.entity.AttendanceBatch;
 import com.hrmanager.attendance.entity.AttendanceRecord;
+import com.hrmanager.attendance.service.SignatureStorage;
 import com.hrmanager.support.AttendanceSheetFixture;
 import com.hrmanager.support.XlsxFixture;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
@@ -23,6 +25,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @Transactional
 class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
+
+    @Autowired
+    private SignatureStorage signatureStorage;
 
     private AttendanceBatch createHistoricalBatch(YearMonth yearMonth, String... employeeRows) throws Exception {
         String[] lines = new String[employeeRows.length + 1];
@@ -143,7 +148,7 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
         AttendanceRecord confirmed = recordOf(batch.getId(), "10003");
         assertEquals("CONFIRMED", confirmed.getStatus());
         assertEquals(Boolean.TRUE, confirmed.getAgree());
-        assertTrue(confirmed.getSignatureImage().startsWith("data:image/png;base64,"));
+        assertTrue(signatureStorage.loadDataUrl(confirmed.getSignatureKey()).startsWith("data:image/png;base64,"));
         assertNotNull(confirmed.getSignatureTime());
     }
 
@@ -160,7 +165,8 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
                         .session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("CONFIRMED"));
-        assertTrue(recordOf(batch.getId(), "10004").getSignatureImage().startsWith("data:application/pdf;base64,"));
+        assertTrue(signatureStorage.loadDataUrl(recordOf(batch.getId(), "10004").getSignatureKey())
+                .startsWith("data:application/pdf;base64,"));
     }
 
     @Test

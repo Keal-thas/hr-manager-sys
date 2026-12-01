@@ -32,7 +32,6 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Base64;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -47,6 +46,7 @@ public class AttendanceService {
 
     private final AttendanceBatchMapper batchMapper;
     private final AttendanceRecordMapper recordMapper;
+    private final SignatureStorage signatureStorage;
     private final AttendancePenaltyMapper penaltyMapper;
     private final AttendanceExcelService excelService;
     private final UserService userService;
@@ -336,27 +336,26 @@ public class AttendanceService {
             throw new BusinessException("签字文件不能超过10MB");
         }
         String contentType = file.getContentType();
-        if (contentType == null
-                || (!contentType.startsWith("image/") && !"application/pdf".equals(contentType))) {
+        if (contentType == null || !signatureStorage.supports(contentType)) {
             throw new BusinessException("仅支持图片或PDF签字文件");
         }
         AttendanceBatch batch = getBatch(record.getBatchId());
         if (Boolean.TRUE.equals(batch.getLatest())) {
             throw new BusinessException("最新批次请使用在线签字");
         }
+        byte[] content;
         try {
-            String signature = "data:" + contentType + ";base64,"
-                    + Base64.getEncoder().encodeToString(file.getBytes());
-            record.setSignatureImage(signature);
-            record.setSignatureTime(LocalDateTime.now());
-            record.setAgree(true);
-            record.setStatus("CONFIRMED");
-            record.setUpdatedAt(LocalDateTime.now());
-            recordMapper.updateById(record);
-            return recordView(record, batch, true);
+            content = file.getBytes();
         } catch (IOException ex) {
             throw new BusinessException("签字文件读取失败");
         }
+        record.setSignatureKey(signatureStorage.save(content, contentType));
+        record.setSignatureTime(LocalDateTime.now());
+        record.setAgree(true);
+        record.setStatus("CONFIRMED");
+        record.setUpdatedAt(LocalDateTime.now());
+        recordMapper.updateById(record);
+        return recordView(record, batch, true);
     }
 
     @Transactional
@@ -587,7 +586,7 @@ public class AttendanceService {
         }
         if (!"CONFIRMED".equals(record.getStatus())) {
             record.setStatus("CONFIRMED");
-            record.setSignatureImage(signatureImage);
+            record.setSignatureKey(signatureStorage.saveDataUrl(signatureImage));
             record.setSignatureTime(LocalDateTime.now());
             record.setAgree(true);
             record.setUpdatedAt(LocalDateTime.now());
@@ -602,8 +601,8 @@ public class AttendanceService {
         item.setBatchYear(batch.getBatchYear());
         item.setBatchMonth(batch.getBatchMonth());
         item.setPenalties(penaltyViews(record.getBatchId(), record.getEmployeeNo()));
-        if (includeSignature) {
-            item.setSignatureImage(recordMapper.selectSignatureImage(record.getId()));
+        if (includeSignature && record.getSignatureKey() != null) {
+            item.setSignatureImage(signatureStorage.loadDataUrl(record.getSignatureKey()));
         }
         return item;
     }
