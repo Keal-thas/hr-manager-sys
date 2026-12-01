@@ -37,7 +37,7 @@ This file is mandatory for AI agents working in this repository.
 
 - JDK 8. Do not use `var`, records, text blocks, `List.of`, `Map.of`, switch expressions, or any Java 9+ API.
 - Spring Boot 2.7.x, MyBatis Plus 3.5.x.
-- React 18, Vite 5, Ant Design 5.
+- React 19, Vite 8, Ant Design 6.
 - MySQL 8 for all environments.
 - Keep API responses in the `ApiResponse` shape `{code, message, data}`.
 - HTTP methods: GET and POST only. No PUT, DELETE or PATCH. IDs go in query parameters (`?id=`), never in the path; see ADR-014 in `docs/DECISIONS.md`.

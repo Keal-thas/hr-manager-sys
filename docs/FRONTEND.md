@@ -3,9 +3,9 @@
 ## 1. 技术栈
 
 ```text
-React 18
-Vite 5
-Ant Design 5
+React 19
+Vite 8
+Ant Design 6
 Axios
 Vitest (单元测试)
 Playwright (E2E)

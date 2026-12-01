@@ -10,10 +10,10 @@
 
 - JDK 8
 - Spring Boot 2.7.18
-- MyBatis Plus 3.5.7
-- Druid 1.2.23 (连接池)
+- MyBatis Plus 3.5.18.1
+- Druid 1.2.28 (连接池)
 - MySQL 8 (所有环境)
-- React 18 + Vite + Ant Design 5
+- React 19 + Vite 8 + Ant Design 6
 - Vitest (前端单元测试)
 - Playwright (浏览器 E2E)
 - Flyway (数据库版本管理)
@@ -178,13 +178,13 @@ Flyway 会在启动时自动执行 `db/migration/mysql` 下的迁移, 不再手�
 
 企业微信推送通过 `WECOM_*` 环境变量配置, 默认关闭. 详见 [docs/WECOM.md](docs/WECOM.md).
 
-`prod` profile 默认关闭演示数据:
-
 基础种子数据 (账号, 部门和少量业务数据) 在空库启动时写入. 需要大批量模拟数据时开启 `app.seed.demo`, 用 Datafaker 追加约 500 名员工 (工号 20001 起, 密码同普通员工演示账号), 近 6 个月考勤, 处罚和通知, 只生成一次, 已有数据保留:
 
 ```bash
 APP_SEED_DEMO=true mvn spring-boot:run
 ```
+
+`prod` profile 默认关闭演示数据:
 
 ```yaml
 app:
