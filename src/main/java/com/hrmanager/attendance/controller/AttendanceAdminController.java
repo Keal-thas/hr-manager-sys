@@ -10,6 +10,7 @@ import com.hrmanager.attendance.dto.PenaltyView;
 import com.hrmanager.attendance.dto.RecordDetail;
 import com.hrmanager.attendance.dto.RecordSummary;
 import com.hrmanager.common.CountResult;
+import com.hrmanager.common.LoginUser;
 import com.hrmanager.attendance.entity.AttendanceBatch;
 import com.hrmanager.attendance.entity.AttendancePenalty;
 import com.hrmanager.attendance.entity.AttendanceRecord;
@@ -17,6 +18,8 @@ import com.hrmanager.attendance.service.AttendanceService;
 import com.hrmanager.common.ApiResponse;
 import com.hrmanager.common.PageResult;
 import com.hrmanager.common.SessionUtil;
+import com.hrmanager.integration.transfer.service.TransferBizType;
+import com.hrmanager.integration.transfer.service.TransferLogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -40,6 +43,7 @@ public class AttendanceAdminController {
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
     private final AttendanceService attendanceService;
+    private final TransferLogService transferLogService;
 
     @Operation(summary = "考勤批次列表")
     @GetMapping("/batches")
@@ -82,7 +86,14 @@ public class AttendanceAdminController {
             @Parameter(description = "上传文件")
             @RequestParam("file") MultipartFile file,
             HttpServletRequest request) {
-        return ApiResponse.ok(attendanceService.upload(year, month, mode, file, SessionUtil.current(request).getId()));
+        LoginUser operator = SessionUtil.current(request);
+        String description = year + "年" + month + "月考勤, " + uploadModeName(mode);
+        return ApiResponse.ok(transferLogService.recordImport(operator, TransferBizType.ATTENDANCE, null, description,
+                file, () -> attendanceService.upload(year, month, mode, file, operator.getId()),
+                (batch, entry) -> {
+                    entry.setBizId(batch.getId());
+                    entry.setRowCount(batch.getImportedCount());
+                }));
     }
 
     @Operation(summary = "批次考勤明细列表")
@@ -115,8 +126,13 @@ public class AttendanceAdminController {
             @Parameter(description = "ID")
             @RequestParam Long id,
             @Parameter(description = "上传文件")
-            @RequestParam("file") MultipartFile file) {
-        return ApiResponse.ok(attendanceService.offlineSignature(id, file));
+            @RequestParam("file") MultipartFile file,
+            HttpServletRequest request) {
+        return ApiResponse.ok(transferLogService.recordImport(SessionUtil.current(request),
+                TransferBizType.OFFLINE_SIGNATURE, id, "考勤明细 " + id + " 线下签字", file,
+                () -> attendanceService.offlineSignature(id, file),
+                (record, entry) -> entry.setDescription(record.getBatchYear() + "年" + record.getBatchMonth()
+                        + "月线下签字, 工号 " + record.getEmployeeNo())));
     }
 
     @Operation(summary = "发送考勤提醒", description = "仅最新批次. ATTENDANCE 提醒未确认员工, ABNORMAL 提醒有异常且未读的员工.")
@@ -136,8 +152,11 @@ public class AttendanceAdminController {
             @Parameter(description = "考勤批次 ID")
             @RequestParam("batchId") Long id,
             @Parameter(description = "上传文件")
-            @RequestParam("file") MultipartFile file) {
-        int count = attendanceService.uploadPenalties(id, file);
+            @RequestParam("file") MultipartFile file,
+            HttpServletRequest request) {
+        int count = transferLogService.recordImport(SessionUtil.current(request), TransferBizType.PENALTY, id,
+                "考勤批次 " + id + " 异常清单", file, () -> attendanceService.uploadPenalties(id, file),
+                (rows, entry) -> entry.setRowCount(rows));
         return ApiResponse.ok(new CountResult(count));
     }
 
@@ -162,8 +181,12 @@ public class AttendanceAdminController {
     @GetMapping("/batches/export")
     public ResponseEntity<byte[]> export(
             @Parameter(description = "ID")
-            @RequestParam Long id) {
-        return download(attendanceService.export(id), "attendance-" + id + ".xlsx");
+            @RequestParam Long id,
+            HttpServletRequest request) {
+        String fileName = "attendance-" + id + ".xlsx";
+        byte[] data = transferLogService.recordExport(SessionUtil.current(request), TransferBizType.ATTENDANCE, id,
+                "考勤批次 " + id + " 考勤清单", fileName, () -> attendanceService.export(id));
+        return download(data, fileName);
     }
 
     @Operation(summary = "下载考勤导入模板")
@@ -182,6 +205,13 @@ public class AttendanceAdminController {
     @GetMapping("/penalty-template")
     public ResponseEntity<byte[]> penaltyTemplate() {
         return download(attendanceService.penaltyTemplate(), "penalty-template.xlsx");
+    }
+
+    private String uploadModeName(String mode) {
+        if ("OVERWRITE".equalsIgnoreCase(mode)) {
+            return "覆盖上传";
+        }
+        return "INCREMENTAL".equalsIgnoreCase(mode) ? "增量上传" : "新增考勤";
     }
 
     private ResponseEntity<byte[]> download(byte[] data, String filename) {

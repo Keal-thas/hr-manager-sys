@@ -33,6 +33,9 @@ public class BatchView {
     @Schema(description = "发布时间")
     private LocalDateTime publishedAt;
 
+    @Schema(description = "本次导入行数, 仅上传接口返回")
+    private Integer importedCount;
+
     @Schema(description = "总人数")
     private long recordCount;
 

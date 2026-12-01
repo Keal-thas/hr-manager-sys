@@ -270,7 +270,9 @@ public class AttendanceService {
                         batch.getId());
             }
         }
-        return batchView(batch);
+        BatchView result = batchView(batch);
+        result.setImportedCount(rows.size());
+        return result;
     }
 
     public PageResult<RecordSummary> pageRecords(Long batchId, int page, int size, String keyword, String status) {

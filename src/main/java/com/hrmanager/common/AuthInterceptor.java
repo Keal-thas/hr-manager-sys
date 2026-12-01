@@ -69,6 +69,9 @@ public class AuthInterceptor implements HandlerInterceptor {
         if (path.startsWith("/api/admin/users")) {
             return "admin-user";
         }
+        if (path.startsWith("/api/admin/transfers")) {
+            return "admin-transfer";
+        }
         return null;
     }
 

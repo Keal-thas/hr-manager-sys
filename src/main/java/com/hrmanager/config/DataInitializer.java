@@ -58,7 +58,7 @@ public class DataInitializer implements CommandLineRunner {
         }
 
         SysRole adminRole = role("ADMIN", "系统管理员",
-                "dashboard,my-attendance,my-messages,profile,admin-attendance,admin-notice,admin-template,admin-dept,admin-role,admin-user");
+                "dashboard,my-attendance,my-messages,profile,admin-attendance,admin-notice,admin-template,admin-dept,admin-role,admin-user,admin-transfer");
         SysRole hrRole = role("HR", "人事专员",
                 "dashboard,my-attendance,my-messages,profile,admin-attendance,admin-notice,admin-template,admin-dept,admin-user");
         SysRole employeeRole = role("EMPLOYEE", "普通员工",

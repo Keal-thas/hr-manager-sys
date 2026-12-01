@@ -23,6 +23,7 @@
         <poi.version>5.5.1</poi.version>
         <commons-lang3.version>3.17.0</commons-lang3.version>
         <druid.version>1.2.28</druid.version>
+        <awssdk.version>2.59.14</awssdk.version>
     </properties>
 
     <dependencies>
@@ -91,6 +92,23 @@
             <groupId>org.apache.poi</groupId>
             <artifactId>poi-ooxml</artifactId>
             <version>${poi.version}</version>
+        </dependency>
+        <!-- 对象存储, 只走 S3 协议; 使用同步客户端, 不需要 netty -->
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+            <version>${awssdk.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>netty-nio-client</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>apache-client</artifactId>
+            <version>${awssdk.version}</version>
         </dependency>
         <!-- 本地演示数据 (app.seed.demo) -->
         <dependency>

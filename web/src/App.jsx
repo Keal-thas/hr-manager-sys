@@ -12,6 +12,7 @@ import Profile from './views/Profile';
 import AdminAttendance from './views/AdminAttendance';
 import AdminNotices from './views/AdminNotices';
 import AdminSystem from './views/AdminSystem';
+import AdminTransfers from './views/AdminTransfers';
 
 const leafMenus = (menus) => menus.flatMap((item) => (item.children ? leafMenus(item.children) : [item]));
 
@@ -102,6 +103,8 @@ export default function App() {
         return <AdminSystem key="departments" tab="departments" />;
       case 'admin-role':
         return <AdminSystem key="roles" tab="roles" />;
+      case 'admin-transfer':
+        return <AdminTransfers />;
       case 'admin-user':
         return <AdminSystem key="users" tab="users" />;
       default:

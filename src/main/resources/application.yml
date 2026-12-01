@@ -85,6 +85,16 @@ logging:
     com.hrmanager: info
 
 app:
+  storage:
+    # local: 本地磁盘; s3: 任意 S3 协议对象存储
+    type: ${STORAGE_TYPE:local}
+    local-dir: ${STORAGE_LOCAL_DIR:data/files}
+    s3:
+      endpoint: ${S3_ENDPOINT:http://127.0.0.1:9000}
+      region: ${S3_REGION:us-east-1}
+      bucket: ${S3_BUCKET:hr-files}
+      access-key: ${S3_ACCESS_KEY:}
+      secret-key: ${S3_SECRET_KEY:}
   seed:
     # 批量模拟数据, 仅本地演示使用
     demo: false

@@ -31,6 +31,7 @@
 - 个人中心: 联系方式修改, 密码修改
 - 考勤管理: 月度考勤 Excel 上传 (新增/覆盖/增量), 明细查看, 提醒, 异常清单上传, 导出
 - 通知管理: 全员/部门/指定员工发布, 通知模板
+- 导入导出记录: 谁在什么时候导入导出了什么, 保存导入原文件, 可回下载
 - 系统管理: 部门树, 角色权限, 用户管理, 重置密码, 启停用
 - 企业微信: 站内消息同步落库, 应用消息异步推送, 发送日志, 用户 UserID 映射
 - 可观测性: 健康检查, HTTP/JVM/进程/连接池技术指标, Prometheus 抓取, Grafana 面板
@@ -194,12 +195,24 @@ app:
 
 首次部署需要自行创建管理员账号或临时开启种子数据.
 
+## 文件存储
+
+导入的原文件默认存本地目录 `data/files`. 改用对象存储时设置 `STORAGE_TYPE=s3` 以及 `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` (可选 `S3_REGION`, `S3_BUCKET`, 默认 `us-east-1`, `hr-files`). 程序只用 S3 协议, 桶不存在时自动创建.
+
+本地对象存储用 pgsty/silo (社区维护的 MinIO 分支), 先在 `ops/storage/.env` 写好 `S3_ACCESS_KEY` 和 `S3_SECRET_KEY`, 再启动:
+
+```bash
+docker compose -f ops/storage/docker-compose.yml up -d
+```
+
+管理页面 http://127.0.0.1:9001. 生产环境需备份存储数据, 且只在内网开放.
+
 ## 设计取舍
 
 - 企业微信本期只做应用消息推送, 站内消息和 WeCom 同时发送. 需求里的企微员工自助、企微身份登录、企微侧电子签名和签字回溯未实现, 见 TODO.
 - 部门最多 5 级. 原因是部门编码 10 位, 每级 2 位; 原需求里"6 级"和 10 位编码矛盾, 这里按 5 级实现.
 - 考勤数据当前实现把 Excel 中识别到的非空字段原样存入 `data_json`; 空单元格和未识别列不落库. 关键字段单独建列用于查询和状态流转. 是否拆列或建子表尚未决策.
-- 签名图片以 base64 存库, 方便演示; 生产建议换对象存储.
+- 导入原文件存本地磁盘或 S3 对象存储; 签名图片仍以 base64 存库, 待迁移.
 - 消息发送是同步插入, 5000 人会慢; 生产建议改异步队列.
 - 不处理 OCR, 文档截图, 外部附件.
 - 密码规则: 8-50 位, 必须包含大写/小写/数字, 不含汉字和空格.
@@ -226,7 +239,7 @@ src/main/java/com/hrmanager
   role        角色
   attendance  考勤批次, 明细, Excel, 异常
   notice      通知, 模板, 站内消息
-  integration 企业微信客户端, 异步推送, 发送日志
+  integration 企业微信客户端, 异步推送, 发送日志, 对象存储, 导入导出记录
   dashboard   首页统计
   common      响应, 异常, 拦截器, 菜单
   config      初始化数据, MyBatis Plus, 密码
@@ -237,6 +250,7 @@ src/test/java        后端集成测试和单元测试
 web/                  React 源码
 web/e2e/              Playwright E2E
 ops/monitoring/       Prometheus, Grafana, 告警规则
+ops/storage/          本地对象存储
 .github/workflows/   CI 和 Release
 ```
 

@@ -31,7 +31,8 @@ public final class Menus {
             group("group-system", "系统管理",
                     menu("admin-dept", "部门管理"),
                     menu("admin-role", "角色管理"),
-                    menu("admin-user", "用户管理"))
+                    menu("admin-user", "用户管理"),
+                    menu("admin-transfer", "导入导出记录"))
     );
 
     public static List<MenuItem> forPermissions(Set<String> permissions) {
