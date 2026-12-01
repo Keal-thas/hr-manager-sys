@@ -134,6 +134,8 @@ public class AttendanceExcelService {
                 rowData.setRowNum(r + 1);
                 rowData.setEmployeeNo(employeeNo.trim());
                 rowData.setName(name.trim());
+                // 签字确认列由员工签字后赋值, 清单里的内容不导入
+                data.remove("员工本人签字确认");
                 rowData.setData(data);
                 rows.add(rowData);
             }
