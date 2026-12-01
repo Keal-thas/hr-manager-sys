@@ -11,7 +11,7 @@ import com.hrmanager.common.SessionUtil;
 import com.hrmanager.user.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -34,7 +34,7 @@ public class MyProfileController {
     }
 
     @Operation(summary = "修改本人联系方式")
-    @PutMapping
+    @PostMapping
     public ApiResponse<CurrentUser> update(@RequestBody ProfileUpdateRequest body, HttpServletRequest request) {
         userService.updateProfile(SessionUtil.current(request).getId(), Req.trim(body.getPhone()), Req.trim(body.getEmail()));
         return ApiResponse.ok(authService.me(SessionUtil.current(request)));

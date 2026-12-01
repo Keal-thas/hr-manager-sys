@@ -13,11 +13,9 @@ import com.hrmanager.notice.entity.MessageNotice;
 import com.hrmanager.notice.entity.NoticeTemplate;
 import com.hrmanager.notice.service.NoticeService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -75,7 +73,7 @@ public class NoticeAdminController {
     }
 
     @Operation(summary = "修改通知模板", description = "仅修改标题和内容, 空值保持原值.")
-    @PutMapping("/templates/{id}")
+    @PostMapping("/templates/{id}")
     public ApiResponse<NoticeTemplate> updateTemplate(
             @Parameter(description = "ID")
             @PathVariable Long id,
@@ -84,7 +82,7 @@ public class NoticeAdminController {
     }
 
     @Operation(summary = "停用通知模板")
-    @DeleteMapping("/templates/{id}")
+    @PostMapping("/templates/{id}/disable")
     public ApiResponse<Void> disableTemplate(
             @Parameter(description = "ID")
             @PathVariable Long id) {

@@ -24,7 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -254,7 +253,7 @@ class NoticeTargetApiTests extends AbstractApiTest {
         Integer templateId = JsonPath.read(created.getResponse().getContentAsString(StandardCharsets.UTF_8),
                 "$.data.id");
 
-        mockMvc.perform(put("/api/admin/templates/" + templateId)
+        mockMvc.perform(post("/api/admin/templates/" + templateId)
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"模板已改\",\"content\":\"内容已改\"}"))
@@ -270,7 +269,7 @@ class NoticeTargetApiTests extends AbstractApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data[0].status").value("ACTIVE"));
 
-        mockMvc.perform(put("/api/admin/templates/999999")
+        mockMvc.perform(post("/api/admin/templates/999999")
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"不存在\"}"))
@@ -279,8 +278,7 @@ class NoticeTargetApiTests extends AbstractApiTest {
         mockMvc.perform(post("/api/admin/templates/999999/restore").session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("模板不存在"));
-        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .delete("/api/admin/templates/999999").session(admin))
+        mockMvc.perform(post("/api/admin/templates/999999/disable").session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("模板不存在"));
     }

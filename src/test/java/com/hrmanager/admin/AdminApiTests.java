@@ -13,7 +13,6 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -90,7 +89,7 @@ class AdminApiTests extends AbstractApiTest {
                 .eq(SysUser::getEmployeeNo, "10001")
                 .last("limit 1"));
 
-        mockMvc.perform(delete("/api/admin/departments/" + adminUser.getDepartmentId()).session(admin))
+        mockMvc.perform(post("/api/admin/departments/" + adminUser.getDepartmentId() + "/delete").session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("部门或下属部门中存在有效用户，请调整用户的归属部门后再删除"));
     }

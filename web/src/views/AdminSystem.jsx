@@ -73,7 +73,7 @@ export default function AdminSystem({ tab }) {
 
   const saveDept = async (values) => {
     if (editingDept) {
-      await api.put(`/admin/departments/${editingDept.id}`, values);
+      await api.post(`/admin/departments/${editingDept.id}`, values);
     } else {
       await api.post('/admin/departments', values);
     }
@@ -83,7 +83,7 @@ export default function AdminSystem({ tab }) {
   };
 
   const removeDept = async (id) => {
-    await api.delete(`/admin/departments/${id}`);
+    await api.post(`/admin/departments/${id}/delete`);
     message.success('部门已删除');
     loadDepts();
   };
@@ -105,7 +105,7 @@ export default function AdminSystem({ tab }) {
   const saveRole = async (values) => {
     const payload = { ...values, permissions: (values.permissions || []).join(',') };
     if (editingRole) {
-      await api.put(`/admin/roles/${editingRole.id}`, payload);
+      await api.post(`/admin/roles/${editingRole.id}`, payload);
     } else {
       await api.post('/admin/roles', payload);
     }
@@ -115,7 +115,7 @@ export default function AdminSystem({ tab }) {
   };
 
   const disableRole = async (id) => {
-    await api.delete(`/admin/roles/${id}`);
+    await api.post(`/admin/roles/${id}/disable`);
     message.success('角色已停用');
     loadRoles();
   };
@@ -142,7 +142,7 @@ export default function AdminSystem({ tab }) {
 
   const saveUser = async (values) => {
     if (editingUser) {
-      await api.put(`/admin/users/${editingUser.id}`, values);
+      await api.post(`/admin/users/${editingUser.id}`, values);
     } else {
       await api.post('/admin/users', values);
     }

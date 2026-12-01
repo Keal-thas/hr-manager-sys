@@ -40,6 +40,7 @@ This file is mandatory for AI agents working in this repository.
 - React 18, Vite 5, Ant Design 5.
 - MySQL 8 for all environments.
 - Keep API responses in the `ApiResponse` shape `{code, message, data}`.
+- HTTP methods: GET and POST only. No PUT, DELETE or PATCH; see ADR-014 in `docs/DECISIONS.md`.
 - Keep existing module boundaries: `auth`, `user`, `dept`, `role`, `attendance`, `notice`, `integration`, `dashboard`, `common`, `config`.
 - WeCom outbound app messages are supported through `integration/wecom`.
 - Do not add WeCom SSO, directory sync, or e-signature unless explicitly requested.

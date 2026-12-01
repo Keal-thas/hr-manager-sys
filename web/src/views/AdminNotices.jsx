@@ -77,7 +77,7 @@ export default function AdminNotices({ tab }) {
 
   const saveTemplate = async (values) => {
     if (editingTemplate) {
-      await api.put(`/admin/templates/${editingTemplate.id}`, values);
+      await api.post(`/admin/templates/${editingTemplate.id}`, values);
     } else {
       await api.post('/admin/templates', values);
     }
@@ -87,7 +87,7 @@ export default function AdminNotices({ tab }) {
   };
 
   const disableTemplate = async (id) => {
-    await api.delete(`/admin/templates/${id}`);
+    await api.post(`/admin/templates/${id}/disable`);
     message.success('模板已停用');
     loadTemplates();
   };

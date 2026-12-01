@@ -16,7 +16,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -64,7 +63,7 @@ public class UserAdminController {
     }
 
     @Operation(summary = "修改用户", description = "工号不可改. 手机号, 邮箱和企业微信 UserID 整体覆盖.")
-    @PutMapping("/{id}")
+    @PostMapping("/{id}")
     public ApiResponse<UserDetail> update(
             @Parameter(description = "ID")
             @PathVariable Long id,

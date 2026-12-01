@@ -14,7 +14,6 @@ import java.util.List;
 import static org.hamcrest.Matchers.hasItem;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -93,7 +92,7 @@ class NoticeMessageApiTests extends AbstractApiTest {
         List<String> titles = JsonPath.read(listed.getResponse().getContentAsString(StandardCharsets.UTF_8), "$.data[*].title");
         assertTrue(titles.contains(title));
 
-        mockMvc.perform(delete("/api/admin/templates/" + templateId).session(admin))
+        mockMvc.perform(post("/api/admin/templates/" + templateId + "/disable").session(admin))
                 .andExpect(status().isOk());
 
         MvcResult afterDelete = mockMvc.perform(get("/api/admin/templates").session(admin))

@@ -21,7 +21,7 @@ export default function Profile() {
   }, []);
 
   const saveProfile = async (values) => {
-    const data = await api.put('/my/profile', values);
+    const data = await api.post('/my/profile', values);
     setProfile(data);
     message.success('个人资料已保存');
   };
