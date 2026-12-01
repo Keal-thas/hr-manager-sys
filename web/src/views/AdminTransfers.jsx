@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Button, Card, Input, Select, Space, Table, Tag, Tooltip } from 'antd';
 import api from '../api';
+import { formatTime } from '../labels';
 
 const actionText = { IMPORT: '导入', EXPORT: '导出', DOWNLOAD: '下载原文件' };
 const bizText = { ATTENDANCE: '考勤清单', PENALTY: '考勤异常清单', OFFLINE_SIGNATURE: '线下签字', NOTICE_RECIPIENT: '通知名单' };
@@ -57,7 +58,7 @@ export default function AdminTransfers() {
             onChange: (page, size) => setQuery((old) => ({ ...old, page, size }))
           }}
           columns={[
-            { title: '时间', dataIndex: 'createdAt', width: 170, render: (v) => v?.replace('T', ' ') },
+            { title: '时间', dataIndex: 'createdAt', width: 170, render: formatTime },
             { title: '操作人', width: 150, render: (_, row) => `${row.operatorName}（${row.operatorNo}）` },
             { title: '动作', dataIndex: 'action', width: 100, render: (v) => actionText[v] || v },
             { title: '业务', dataIndex: 'bizType', width: 120, render: (v) => bizText[v] || v },

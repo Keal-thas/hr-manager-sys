@@ -1,12 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Card, Col, Descriptions, Row, Spin, Statistic, Tag } from 'antd';
 import api from '../api';
-
-const statusColor = {
-  UNREAD: 'default',
-  READ: 'blue',
-  CONFIRMED: 'green'
-};
+import CodeTag from '../components/CodeTag';
+import { attendanceStatus, batchStatus } from '../labels';
 
 export default function Dashboard({ session }) {
   const [data, setData] = useState(null);
@@ -47,7 +43,7 @@ export default function Dashboard({ session }) {
               {data.latestBatch.batchYear} 年 {data.latestBatch.batchMonth} 月
             </Descriptions.Item>
             <Descriptions.Item label="状态">
-              <Tag color="green">{data.latestBatch.status}</Tag>
+              <CodeTag map={batchStatus} value={data.latestBatch.status} />
               {data.latestBatch.latest ? <Tag color="blue">最新</Tag> : null}
             </Descriptions.Item>
             <Descriptions.Item label="总人数">{data.latestBatch.recordCount}</Descriptions.Item>
@@ -67,7 +63,7 @@ export default function Dashboard({ session }) {
               {data.myAttendance.batchYear} 年 {data.myAttendance.batchMonth} 月
             </Descriptions.Item>
             <Descriptions.Item label="状态">
-              <Tag color={statusColor[data.myAttendance.status] || 'default'}>{data.myAttendance.status}</Tag>
+              <CodeTag map={attendanceStatus} value={data.myAttendance.status} />
             </Descriptions.Item>
             <Descriptions.Item label="姓名">{data.myAttendance.name}</Descriptions.Item>
             <Descriptions.Item label="部门">{data.myAttendance.departmentName}</Descriptions.Item>

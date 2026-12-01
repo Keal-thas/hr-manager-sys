@@ -1,21 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Alert, Button, Card, Checkbox, Descriptions, Empty, InputNumber, Modal, Select, Space, Table, Tag, message
+  Alert, Button, Card, Checkbox, Descriptions, Empty, InputNumber, Modal, Select, Space, Table, message
 } from 'antd';
 import api from '../api';
+import CodeTag from '../components/CodeTag';
+import { attendanceStatus, formatTime } from '../labels';
 import { fieldRows, tableColumn, useAttendanceColumns } from '../attendanceColumns';
-
-const statusColor = {
-  UNREAD: 'default',
-  READ: 'blue',
-  CONFIRMED: 'green'
-};
-
-const statusText = {
-  UNREAD: '未阅读',
-  READ: '已阅读',
-  CONFIRMED: '已确认'
-};
 
 const now = new Date();
 
@@ -35,6 +25,7 @@ export default function MyAttendance() {
   const canvasRef = useRef(null);
   const drawing = useRef(false);
   const columns = useAttendanceColumns();
+  const [detail, setDetail] = useState(null);
 
   const load = async (y = year, m = month) => {
     setLoading(true);
@@ -55,6 +46,12 @@ export default function MyAttendance() {
   }, []);
 
   const dataRows = current ? fieldRows(columns.attendance, current) : [];
+
+  // 打开明细即视为已阅读, 同步刷新两处状态
+  const openHistory = async (batchId) => {
+    setDetail(await api.get('/my/attendance/detail', { params: { batchId } }));
+    await load();
+  };
 
   const openSign = async () => {
     if (current && current.status !== 'CONFIRMED') {
@@ -157,7 +154,7 @@ export default function MyAttendance() {
       {current ? (
         <Card
           title={`${current.batchYear} 年 ${current.batchMonth} 月考勤`}
-          extra={<Tag color={statusColor[current.status] || 'default'}>{statusText[current.status] || current.status}</Tag>}
+          extra={<CodeTag map={attendanceStatus} value={current.status} />}
         >
           <Descriptions column={3} size="small" style={{ marginBottom: 16 }}>
             <Descriptions.Item label="姓名">{current.name}</Descriptions.Item>
@@ -165,7 +162,7 @@ export default function MyAttendance() {
             <Descriptions.Item label="部门">{current.departmentName}</Descriptions.Item>
           </Descriptions>
           {current.status === 'CONFIRMED' ? (
-            <Alert type="success" showIcon message={`已确认，签名时间 ${current.signatureTime || ''}`} />
+            <Alert type="success" showIcon message={`已确认，签名时间 ${formatTime(current.signatureTime)}`} />
           ) : (
             <Space>
               <Button type="primary" onClick={openSign} data-testid="attendance-sign-open">阅读并签字确认</Button>
@@ -211,10 +208,52 @@ export default function MyAttendance() {
             { title: '考勤年份', dataIndex: 'batchYear' },
             { title: '考勤月份', dataIndex: 'batchMonth' },
             ...HISTORY_FIELDS.map((key) => ({ key, title: key, render: (_, row) => row.data?.[key] })),
-            { title: '状态', dataIndex: 'status', width: 100, render: (v) => <Tag color={statusColor[v] || 'default'}>{statusText[v] || v}</Tag> }
+            { title: '状态', dataIndex: 'status', width: 100, render: (v) => <CodeTag map={attendanceStatus} value={v} /> },
+            {
+              title: '操作',
+              width: 110,
+              render: (_, row) => (
+                <Button size="small" onClick={() => openHistory(row.batchId)}>考勤明细</Button>
+              )
+            }
           ]}
         />
       </Card>
+
+      <Modal
+        title={detail ? `${detail.batchYear} 年 ${detail.batchMonth} 月考勤明细` : '考勤明细'}
+        open={!!detail}
+        onCancel={() => setDetail(null)}
+        footer={null}
+        width={820}
+      >
+        {detail ? (
+          <>
+            <Table
+              size="small"
+              pagination={false}
+              dataSource={fieldRows(columns.attendance, detail)}
+              columns={[
+                { title: '字段', dataIndex: 'field', width: 360 },
+                { title: '值', dataIndex: 'value' }
+              ]}
+            />
+            {detail.penalties?.length ? (
+              <>
+                <div className="muted" style={{ marginTop: 16, marginBottom: 8 }}>处罚明细</div>
+                <Table
+                  rowKey="id"
+                  size="small"
+                  pagination={false}
+                  dataSource={detail.penalties}
+                  scroll={{ x: 'max-content' }}
+                  columns={columns.penalty.map((column) => tableColumn(column))}
+                />
+              </>
+            ) : null}
+          </>
+        ) : null}
+      </Modal>
 
       <Modal
         title="考勤签字确认"

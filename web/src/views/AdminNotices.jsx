@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Alert, Button, Card, Checkbox, Form, Input, Modal, Select, Space, Table, Tag, Upload, message
+  Alert, Button, Card, Checkbox, Form, Input, Modal, Select, Space, Table, Upload, message
 } from 'antd';
 import api from '../api';
+import CodeTag from '../components/CodeTag';
+import { formatTime, noticeStatus, noticeTarget, templateStatus as templateStatusMap } from '../labels';
 
 export default function AdminNotices({ tab }) {
   const [notices, setNotices] = useState([]);
@@ -165,9 +167,9 @@ export default function AdminNotices({ tab }) {
             }}
             columns={[
               { title: '标题', dataIndex: 'title' },
-              { title: '目标', dataIndex: 'targetType', width: 100, render: (v) => <Tag color="blue">{v}</Tag> },
-              { title: '状态', dataIndex: 'status', width: 100, render: (v) => <Tag color="green">{v}</Tag> },
-              { title: '发布时间', dataIndex: 'createdAt', width: 180 }
+              { title: '目标', dataIndex: 'targetType', width: 100, render: (v) => <CodeTag map={noticeTarget} value={v} /> },
+              { title: '状态', dataIndex: 'status', width: 100, render: (v) => <CodeTag map={noticeStatus} value={v} /> },
+              { title: '发布时间', dataIndex: 'createdAt', width: 180, render: formatTime }
             ]}
           />
         </>
@@ -206,7 +208,7 @@ export default function AdminNotices({ tab }) {
             columns={[
               { title: '标题', dataIndex: 'title' },
               { title: '内容', dataIndex: 'content' },
-              { title: '状态', dataIndex: 'status', width: 100, render: (v) => <Tag>{v}</Tag> },
+              { title: '状态', dataIndex: 'status', width: 100, render: (v) => <CodeTag map={templateStatusMap} value={v} /> },
               {
                 title: '操作',
                 width: 160,

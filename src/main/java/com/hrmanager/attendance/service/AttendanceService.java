@@ -5,6 +5,7 @@ import com.hrmanager.attendance.dto.PenaltyView;
 import com.hrmanager.attendance.dto.RecordDetail;
 import com.hrmanager.attendance.dto.RecordSummary;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hrmanager.attendance.dto.AttendanceRow;
@@ -275,7 +276,26 @@ public class AttendanceService {
         return result;
     }
 
-    public PageResult<RecordSummary> pageRecords(Long batchId, int page, int size, String keyword, String status) {
+    /** 批次内出现过的部门名称, 取导入时的快照. */
+    public List<String> departmentNames(Long batchId) {
+        QueryWrapper<AttendanceRecord> wrapper = new QueryWrapper<>();
+        wrapper.select("DISTINCT department_name")
+                .eq("batch_id", batchId)
+                .isNotNull("department_name")
+                .orderByAsc("department_name");
+        return recordMapper.selectObjs(wrapper).stream()
+                .map(String::valueOf)
+                .collect(Collectors.toList());
+    }
+
+    /** 记录说明用的批次名称, 批次不存在时退回编号. */
+    public String batchLabel(Long batchId) {
+        AttendanceBatch batch = batchMapper.selectById(batchId);
+        return batch == null ? "批次 " + batchId : batch.getBatchYear() + "年" + batch.getBatchMonth() + "月";
+    }
+
+    public PageResult<RecordSummary> pageRecords(Long batchId, int page, int size, String keyword, String status,
+                                                 String departmentName) {
         LambdaQueryWrapper<AttendanceRecord> wrapper = Wrappers.<AttendanceRecord>lambdaQuery()
                 .eq(AttendanceRecord::getBatchId, batchId)
                 .orderByAsc(AttendanceRecord::getEmployeeNo);
@@ -285,6 +305,9 @@ public class AttendanceService {
         }
         if (StringUtils.hasText(status)) {
             wrapper.eq(AttendanceRecord::getStatus, status);
+        }
+        if (StringUtils.hasText(departmentName)) {
+            wrapper.eq(AttendanceRecord::getDepartmentName, departmentName);
         }
         Page<AttendanceRecord> result = recordMapper.selectPage(new Page<>(page, size), wrapper);
         List<RecordSummary> records = result.getRecords().stream()

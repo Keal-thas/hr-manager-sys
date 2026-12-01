@@ -32,6 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 @Tag(name = "考勤管理", description = "需要 admin-attendance 权限")
 @RestController
@@ -108,8 +109,18 @@ public class AttendanceAdminController {
             @Parameter(description = "工号或姓名")
             @RequestParam(required = false) String keyword,
             @Parameter(description = "确认状态", schema = @Schema(allowableValues = {"UNREAD", "READ", "CONFIRMED"}))
-            @RequestParam(required = false) String status) {
-        return ApiResponse.ok(attendanceService.pageRecords(id, page, size, keyword, status));
+            @RequestParam(required = false) String status,
+            @Parameter(description = "部门名称, 见批次部门列表")
+            @RequestParam(required = false) String departmentName) {
+        return ApiResponse.ok(attendanceService.pageRecords(id, page, size, keyword, status, departmentName));
+    }
+
+    @Operation(summary = "批次内的部门名称")
+    @GetMapping("/departments")
+    public ApiResponse<List<String>> departments(
+            @Parameter(description = "考勤批次 ID")
+            @RequestParam("batchId") Long id) {
+        return ApiResponse.ok(attendanceService.departmentNames(id));
     }
 
     @Operation(summary = "考勤明细详情")
@@ -155,7 +166,7 @@ public class AttendanceAdminController {
             @RequestParam("file") MultipartFile file,
             HttpServletRequest request) {
         int count = transferLogService.recordImport(SessionUtil.current(request), TransferBizType.PENALTY, id,
-                "考勤批次 " + id + " 异常清单", file, () -> attendanceService.uploadPenalties(id, file),
+                attendanceService.batchLabel(id) + "异常清单", file, () -> attendanceService.uploadPenalties(id, file),
                 (rows, entry) -> entry.setRowCount(rows));
         return ApiResponse.ok(new CountResult(count));
     }
@@ -185,7 +196,7 @@ public class AttendanceAdminController {
             HttpServletRequest request) {
         String fileName = "attendance-" + id + ".xlsx";
         byte[] data = transferLogService.recordExport(SessionUtil.current(request), TransferBizType.ATTENDANCE, id,
-                "考勤批次 " + id + " 考勤清单", fileName, () -> attendanceService.export(id));
+                attendanceService.batchLabel(id) + "考勤清单", fileName, () -> attendanceService.export(id));
         return download(data, fileName);
     }
 

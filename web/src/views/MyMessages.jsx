@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Button, Card, Input, Modal, Select, Space, Table, Tag, message } from 'antd';
 import api from '../api';
+import { formatTime } from '../labels';
 
 const typeText = {
   ATTENDANCE: '考勤通知',
@@ -167,7 +168,7 @@ export default function MyMessages() {
         <Space direction="vertical" style={{ width: '100%' }}>
           <Tag color={typeColor[selected?.type] || 'default'}>{typeText[selected?.type] || selected?.type}</Tag>
           <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.8 }}>{selected?.content}</div>
-          <div className="muted">{selected?.createdAt}</div>
+          <div className="muted">{formatTime(selected?.createdAt)}</div>
         </Space>
       </Modal>
     </Card>

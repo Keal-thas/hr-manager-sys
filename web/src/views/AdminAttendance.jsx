@@ -5,19 +5,9 @@ import {
 } from 'antd';
 import { DownloadOutlined, UploadOutlined } from '@ant-design/icons';
 import api from '../api';
+import CodeTag from '../components/CodeTag';
+import { attendanceStatus, formatTime } from '../labels';
 import { columnLabel, fieldRows, tableColumn, useAttendanceColumns } from '../attendanceColumns';
-
-const statusColor = {
-  UNREAD: 'default',
-  READ: 'blue',
-  CONFIRMED: 'green'
-};
-
-const statusText = {
-  UNREAD: '未阅读',
-  READ: '已阅读',
-  CONFIRMED: '已确认'
-};
 
 const today = new Date();
 const defaultYear = today.getMonth() === 0 ? today.getFullYear() - 1 : today.getFullYear();
@@ -36,14 +26,12 @@ export default function AdminAttendance() {
   const [fileList, setFileList] = useState([]);
   const [uploading, setUploading] = useState(false);
 
+  const [recordQuery, setRecordQuery] = useState({ page: 1, size: 10 });
+  const [departments, setDepartments] = useState([]);
   const [recordsOpen, setRecordsOpen] = useState(false);
   const [recordBatch, setRecordBatch] = useState(null);
   const [records, setRecords] = useState([]);
-  const [recordPage, setRecordPage] = useState(1);
-  const [recordSize, setRecordSize] = useState(10);
   const [recordTotal, setRecordTotal] = useState(0);
-  const [recordStatus, setRecordStatus] = useState();
-  const [recordKeyword, setRecordKeyword] = useState('');
   const [recordsLoading, setRecordsLoading] = useState(false);
 
   const [detail, setDetail] = useState(null);
@@ -94,13 +82,11 @@ export default function AdminAttendance() {
     }
   };
 
-  const loadRecords = async (page = recordPage, size = recordSize, status = recordStatus, keyword = recordKeyword, batch = recordBatch) => {
+  const loadRecords = async (query = recordQuery, batch = recordBatch) => {
     if (!batch) return;
     setRecordsLoading(true);
     try {
-      const data = await api.get('/admin/attendance/batches/records', {
-        params: { batchId: batch.id, page, size, status, keyword }
-      });
+      const data = await api.get('/admin/attendance/batches/records', { params: { ...query, batchId: batch.id } });
       setRecords(data.records || []);
       setRecordTotal(data.total || 0);
     } finally {
@@ -108,13 +94,19 @@ export default function AdminAttendance() {
     }
   };
 
+  const queryRecords = (patch) => {
+    const next = { ...recordQuery, page: 1, ...patch };
+    setRecordQuery(next);
+    loadRecords(next);
+  };
+
   const openRecords = (batch) => {
+    const query = { page: 1, size: recordQuery.size };
     setRecordBatch(batch);
     setRecordsOpen(true);
-    setRecordPage(1);
-    setRecordStatus(undefined);
-    setRecordKeyword('');
-    loadRecords(1, recordSize, undefined, '', batch);
+    setRecordQuery(query);
+    loadRecords(query, batch);
+    api.get('/admin/attendance/departments', { params: { batchId: batch.id } }).then(setDepartments).catch(() => {});
   };
 
   const openDetail = async (id) => {
@@ -164,7 +156,7 @@ export default function AdminAttendance() {
     message.success('线下签字已上传');
     setSignRecord(null);
     setSignFileList([]);
-    loadRecords(recordPage, recordSize, recordStatus, recordKeyword, recordBatch);
+    loadRecords();
   };
 
   const download = (path) => window.open(path, '_blank');
@@ -307,29 +299,27 @@ export default function AdminAttendance() {
       >
         <Space style={{ marginBottom: 12 }}>
           <Select
-            placeholder="状态"
             allowClear
-            style={{ width: 130 }}
-            value={recordStatus}
-            onChange={(value) => {
-              setRecordStatus(value);
-              setRecordPage(1);
-              loadRecords(1, recordSize, value, recordKeyword);
-            }}
-            options={[
-              { value: 'UNREAD', label: '未阅读' },
-              { value: 'READ', label: '已阅读' },
-              { value: 'CONFIRMED', label: '已确认' }
-            ]}
+            placeholder="状态"
+            style={{ width: 140 }}
+            value={recordQuery.status}
+            onChange={(status) => queryRecords({ status })}
+            options={Object.entries(attendanceStatus).map(([value, item]) => ({ value, label: item.text }))}
+          />
+          <Select
+            allowClear
+            showSearch
+            placeholder="部门"
+            style={{ width: 180 }}
+            value={recordQuery.departmentName}
+            onChange={(departmentName) => queryRecords({ departmentName })}
+            options={departments.map((name) => ({ value: name, label: name }))}
           />
           <Input.Search
+            key={recordBatch?.id}
             placeholder="工号 / 姓名"
             allowClear
-            onSearch={(value) => {
-              setRecordKeyword(value);
-              setRecordPage(1);
-              loadRecords(1, recordSize, recordStatus, value);
-            }}
+            onSearch={(keyword) => queryRecords({ keyword })}
           />
         </Space>
         <Table
@@ -338,14 +328,10 @@ export default function AdminAttendance() {
           loading={recordsLoading}
           dataSource={records}
           pagination={{
-            current: recordPage,
-            pageSize: recordSize,
+            current: recordQuery.page,
+            pageSize: recordQuery.size,
             total: recordTotal,
-            onChange: (p, s) => {
-              setRecordPage(p);
-              setRecordSize(s);
-              loadRecords(p, s, recordStatus, recordKeyword);
-            }
+            onChange: (page, size) => queryRecords({ page, size })
           }}
           scroll={{ x: 'max-content' }}
           columns={[
@@ -373,7 +359,7 @@ export default function AdminAttendance() {
               title: '状态',
               dataIndex: 'status',
               width: 100,
-              render: (v) => <Tag color={statusColor[v] || 'default'}>{statusText[v] || v}</Tag>
+              render: (v) => <CodeTag map={attendanceStatus} value={v} />
             },
             ...columns.attendance.filter((column) => column.key === '说明').map((column) => tableColumn(column, 200)),
             {
@@ -408,8 +394,8 @@ export default function AdminAttendance() {
               <Descriptions.Item label="工号">{detail.employeeNo}</Descriptions.Item>
               <Descriptions.Item label="姓名">{detail.name}</Descriptions.Item>
               <Descriptions.Item label="部门">{detail.departmentName}</Descriptions.Item>
-              <Descriptions.Item label="状态">{statusText[detail.status] || detail.status}</Descriptions.Item>
-              <Descriptions.Item label="确认时间">{detail.signatureTime || '-'}</Descriptions.Item>
+              <Descriptions.Item label="状态"><CodeTag map={attendanceStatus} value={detail.status} /></Descriptions.Item>
+              <Descriptions.Item label="确认时间">{formatTime(detail.signatureTime)}</Descriptions.Item>
             </Descriptions>
             <Table
               style={{ marginTop: 12 }}
