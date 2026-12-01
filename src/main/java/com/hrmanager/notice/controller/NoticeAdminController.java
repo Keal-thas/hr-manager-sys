@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import com.hrmanager.notice.dto.PublishNoticeRequest;
 import com.hrmanager.notice.dto.PublishNoticeResult;
 import com.hrmanager.notice.dto.Recipient;
-import com.hrmanager.notice.service.RecipientImportService;
+import com.hrmanager.notice.service.RecipientService;
 import com.hrmanager.integration.transfer.service.TransferBizType;
 import com.hrmanager.integration.transfer.service.TransferLogService;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -39,7 +39,7 @@ import java.util.List;
 public class NoticeAdminController {
 
     private final NoticeService noticeService;
-    private final RecipientImportService recipientImportService;
+    private final RecipientService recipientService;
     private final TransferLogService transferLogService;
 
     @Operation(summary = "通知列表")
@@ -66,6 +66,14 @@ public class NoticeAdminController {
         return ApiResponse.ok(noticeService.publish(body, SessionUtil.current(request).getId()));
     }
 
+    @Operation(summary = "搜索通知接收人", description = "在用员工, 按工号或姓名, 最多返回 20 条.")
+    @GetMapping("/notices/recipients")
+    public ApiResponse<List<Recipient>> recipients(
+            @Parameter(description = "工号或姓名")
+            @RequestParam(required = false) String keyword) {
+        return ApiResponse.ok(recipientService.search(keyword));
+    }
+
     @Operation(summary = "下载指定人员导入模板")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "xlsx 文件",
             content = @Content(mediaType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -76,7 +84,7 @@ public class NoticeAdminController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"notice-recipients-template.xlsx\"")
                 .contentType(MediaType.parseMediaType(
                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-                .body(recipientImportService.template());
+                .body(recipientService.template());
     }
 
     @Operation(summary = "导入指定人员名单",
@@ -88,7 +96,7 @@ public class NoticeAdminController {
             HttpServletRequest request) {
         return ApiResponse.ok(transferLogService.recordImport(SessionUtil.current(request),
                 TransferBizType.NOTICE_RECIPIENT, null, "通知指定人员名单", file,
-                () -> recipientImportService.parse(file),
+                () -> recipientService.parse(file),
                 (recipients, entry) -> entry.setRowCount(recipients.size())));
     }
 

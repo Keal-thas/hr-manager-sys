@@ -6,6 +6,8 @@ import api from '../api';
 import CodeTag from '../components/CodeTag';
 import { formatTime, noticeStatus, noticeTarget, templateStatus as templateStatusMap } from '../labels';
 
+const mergeUsers = (base, extra) => [...base, ...extra.filter((item) => !base.some((user) => user.id === item.id))];
+
 export default function AdminNotices({ tab }) {
   const [notices, setNotices] = useState([]);
   const [noticePage, setNoticePage] = useState(1);
@@ -35,12 +37,14 @@ export default function AdminNotices({ tab }) {
   };
 
   const loadOptions = async () => {
-    const [deptList, userData] = await Promise.all([
-      api.get('/admin/departments'),
-      api.get('/admin/users?page=1&size=1000')
-    ]);
-    setDepartments(deptList || []);
-    setUsers(userData.records || []);
+    setDepartments(await api.get('/admin/departments'));
+  };
+
+  // 员工按关键字向后端搜索; 已选中的人保留在选项里, 才能显示姓名
+  const searchUsers = async (keyword) => {
+    const found = await api.get('/admin/notices/recipients', { params: { keyword } });
+    const selected = publishForm.getFieldValue('targetIds') || [];
+    setUsers((old) => mergeUsers(old.filter((user) => selected.includes(user.id)), found));
   };
 
   useEffect(() => {
@@ -76,7 +80,7 @@ export default function AdminNotices({ tab }) {
     const formData = new FormData();
     formData.append('file', file);
     const imported = await api.post('/admin/notices/recipients/import', formData);
-    setUsers((old) => [...old, ...imported.filter((item) => !old.some((user) => user.id === item.id))]);
+    setUsers((old) => mergeUsers(old, imported));
     const selected = publishForm.getFieldValue('targetIds') || [];
     publishForm.setFieldsValue({ targetIds: [...new Set([...selected, ...imported.map((item) => item.id)])] });
     message.success(`已导入 ${imported.length} 人`);
@@ -257,7 +261,10 @@ export default function AdminNotices({ tab }) {
           </Form.Item>
           <Form.Item name="targetType" label="发送范围" rules={[{ required: true }]}>
             <Select
-              onChange={() => publishForm.setFieldsValue({ targetIds: [] })}
+              onChange={(value) => {
+                publishForm.setFieldsValue({ targetIds: [] });
+                if (value === 'USER') searchUsers('');
+              }}
               options={[
               { value: 'ALL', label: '全员发送' },
               { value: 'DEPT', label: '按部门发送' },
@@ -266,7 +273,16 @@ export default function AdminNotices({ tab }) {
           </Form.Item>
           {targetType && targetType !== 'ALL' ? (
             <Form.Item name="targetIds" label={targetType === 'DEPT' ? '选择部门' : '选择员工'} rules={[{ required: true }]}>
-              <Select mode="multiple" showSearch optionFilterProp="label" options={targetOptions()} />
+              <Select
+                mode="multiple"
+                showSearch
+                maxTagCount={100}
+                placeholder={targetType === 'USER' ? '输入工号或姓名搜索' : undefined}
+                optionFilterProp="label"
+                filterOption={targetType !== 'USER'}
+                onSearch={targetType === 'USER' ? searchUsers : undefined}
+                options={targetOptions()}
+              />
             </Form.Item>
           ) : null}
           {targetType === 'USER' ? (

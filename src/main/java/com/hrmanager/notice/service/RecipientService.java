@@ -1,6 +1,8 @@
 package com.hrmanager.notice.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hrmanager.common.BusinessException;
 import com.hrmanager.notice.dto.Recipient;
 import com.hrmanager.user.entity.SysUser;
@@ -14,11 +16,11 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -26,16 +28,33 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** 指定人员发送的名单导入, 模板见需求附件 4.2. */
+/** 指定人员发送的接收人: 按工号或姓名搜索, 或按名单导入 (模板见需求附件 4.2). */
 @Service
 @RequiredArgsConstructor
-public class RecipientImportService {
+public class RecipientService {
 
     private static final String HEADER = "员工工号";
     private static final int MAX_ROWS = 5000;
     private static final int MAX_LISTED = 10;
+    private static final int SEARCH_LIMIT = 20;
 
     private final SysUserMapper userMapper;
+
+    /** 按工号或姓名搜索在用员工, 只返回前若干条. */
+    public List<Recipient> search(String keyword) {
+        LambdaQueryWrapper<SysUser> wrapper = Wrappers.<SysUser>lambdaQuery()
+                .eq(SysUser::getStatus, "ACTIVE")
+                .orderByAsc(SysUser::getEmployeeNo);
+        if (StringUtils.hasText(keyword)) {
+            String text = keyword.trim();
+            wrapper.and(q -> q.like(SysUser::getEmployeeNo, text).or().like(SysUser::getName, text));
+        }
+        return userMapper.selectPage(new Page<>(1, SEARCH_LIMIT, false), wrapper)
+                .getRecords()
+                .stream()
+                .map(this::recipient)
+                .collect(Collectors.toList());
+    }
 
     public byte[] template() {
         try (XSSFWorkbook workbook = new XSSFWorkbook(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
@@ -65,12 +84,13 @@ public class RecipientImportService {
             throw new BusinessException("共 " + unmatched.size() + " 个工号不存在或已停用: " + listed
                     + (unmatched.size() > MAX_LISTED ? " 等" : "") + "，请修改后重新导入");
         }
-        List<Recipient> result = new ArrayList<>();
-        for (String employeeNo : employeeNos) {
-            SysUser user = users.get(employeeNo);
-            result.add(new Recipient(user.getId(), user.getEmployeeNo(), user.getName()));
-        }
-        return result;
+        return employeeNos.stream()
+                .map(employeeNo -> recipient(users.get(employeeNo)))
+                .collect(Collectors.toList());
+    }
+
+    private Recipient recipient(SysUser user) {
+        return new Recipient(user.getId(), user.getEmployeeNo(), user.getName());
     }
 
     private Set<String> readEmployeeNos(MultipartFile file) {
