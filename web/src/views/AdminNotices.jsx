@@ -74,7 +74,7 @@ export default function AdminNotices({ tab }) {
 
   const saveTemplate = async (values) => {
     if (editingTemplate) {
-      await api.post(`/admin/templates/${editingTemplate.id}`, values);
+      await api.post('/admin/templates/update', values, { params: { id: editingTemplate.id } });
     } else {
       await api.post('/admin/templates', values);
     }
@@ -84,13 +84,13 @@ export default function AdminNotices({ tab }) {
   };
 
   const disableTemplate = async (id) => {
-    await api.post(`/admin/templates/${id}/disable`);
+    await api.post('/admin/templates/disable', null, { params: { id } });
     message.success('模板已停用');
     loadTemplates();
   };
 
   const restoreTemplate = async (id) => {
-    await api.post(`/admin/templates/${id}/restore`);
+    await api.post('/admin/templates/restore', null, { params: { id } });
     message.success('模板已恢复');
     loadTemplates();
   };

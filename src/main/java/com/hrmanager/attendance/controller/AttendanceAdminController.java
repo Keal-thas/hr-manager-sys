@@ -22,7 +22,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -57,10 +56,10 @@ public class AttendanceAdminController {
     }
 
     @Operation(summary = "考勤批次详情")
-    @GetMapping("/batches/{id}")
+    @GetMapping("/batches/detail")
     public ApiResponse<BatchView> batch(
             @Parameter(description = "ID")
-            @PathVariable Long id) {
+            @RequestParam Long id) {
         return ApiResponse.ok(attendanceService.batchView(attendanceService.getBatch(id)));
     }
 
@@ -87,10 +86,10 @@ public class AttendanceAdminController {
     }
 
     @Operation(summary = "批次考勤明细列表")
-    @GetMapping("/batches/{id}/records")
+    @GetMapping("/batches/records")
     public ApiResponse<PageResult<RecordSummary>> records(
-            @Parameter(description = "ID")
-            @PathVariable Long id,
+            @Parameter(description = "考勤批次 ID")
+            @RequestParam("batchId") Long id,
             @Parameter(description = "页码, 从 1 开始")
             @RequestParam(defaultValue = "1") int page,
             @Parameter(description = "每页条数")
@@ -103,28 +102,28 @@ public class AttendanceAdminController {
     }
 
     @Operation(summary = "考勤明细详情")
-    @GetMapping("/records/{id}")
+    @GetMapping("/records/detail")
     public ApiResponse<RecordDetail> record(
             @Parameter(description = "ID")
-            @PathVariable Long id) {
+            @RequestParam Long id) {
         return ApiResponse.ok(attendanceService.recordDetail(id));
     }
 
     @Operation(summary = "上传线下签字文件", description = "仅非最新批次且未确认的记录. 支持图片或 PDF, 不超过 10MB.")
-    @PostMapping("/records/{id}/offline-signature")
+    @PostMapping("/records/offline-signature")
     public ApiResponse<RecordDetail> offlineSignature(
             @Parameter(description = "ID")
-            @PathVariable Long id,
+            @RequestParam Long id,
             @Parameter(description = "上传文件")
             @RequestParam("file") MultipartFile file) {
         return ApiResponse.ok(attendanceService.offlineSignature(id, file));
     }
 
     @Operation(summary = "发送考勤提醒", description = "仅最新批次. ATTENDANCE 提醒未确认员工, ABNORMAL 提醒有异常且未读的员工.")
-    @PostMapping("/batches/{id}/remind")
+    @PostMapping("/batches/remind")
     public ApiResponse<CountResult> remind(
             @Parameter(description = "ID")
-            @PathVariable Long id,
+            @RequestParam Long id,
             @Parameter(description = "提醒类型", schema = @Schema(allowableValues = {"ATTENDANCE", "ABNORMAL"}))
             @RequestParam(defaultValue = "ATTENDANCE") String type) {
         int count = attendanceService.remind(id, type);
@@ -132,10 +131,10 @@ public class AttendanceAdminController {
     }
 
     @Operation(summary = "上传异常处罚清单", description = "Excel 文件, 不超过 10MB.")
-    @PostMapping("/batches/{id}/penalties/upload")
+    @PostMapping("/batches/penalties/upload")
     public ApiResponse<CountResult> penalties(
-            @Parameter(description = "ID")
-            @PathVariable Long id,
+            @Parameter(description = "考勤批次 ID")
+            @RequestParam("batchId") Long id,
             @Parameter(description = "上传文件")
             @RequestParam("file") MultipartFile file) {
         int count = attendanceService.uploadPenalties(id, file);
@@ -143,10 +142,10 @@ public class AttendanceAdminController {
     }
 
     @Operation(summary = "异常处罚明细列表")
-    @GetMapping("/batches/{id}/penalties")
+    @GetMapping("/batches/penalties")
     public ApiResponse<PageResult<PenaltyView>> penalties(
-            @Parameter(description = "ID")
-            @PathVariable Long id,
+            @Parameter(description = "考勤批次 ID")
+            @RequestParam("batchId") Long id,
             @Parameter(description = "页码, 从 1 开始")
             @RequestParam(defaultValue = "1") int page,
             @Parameter(description = "每页条数")
@@ -160,10 +159,10 @@ public class AttendanceAdminController {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "xlsx 文件",
             content = @Content(mediaType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     schema = @Schema(type = "string", format = "binary")))
-    @GetMapping("/batches/{id}/export")
+    @GetMapping("/batches/export")
     public ResponseEntity<byte[]> export(
             @Parameter(description = "ID")
-            @PathVariable Long id) {
+            @RequestParam Long id) {
         return download(attendanceService.export(id), "attendance-" + id + ".xlsx");
     }
 

@@ -9,10 +9,10 @@ import com.hrmanager.dept.entity.SysDepartment;
 import com.hrmanager.dept.service.DepartmentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -44,19 +44,19 @@ public class DepartmentController {
     }
 
     @Operation(summary = "修改部门", description = "仅修改名称和排序号.")
-    @PostMapping("/{id}")
+    @PostMapping("/update")
     public ApiResponse<SysDepartment> update(
             @Parameter(description = "ID")
-            @PathVariable Long id,
+            @RequestParam Long id,
             @RequestBody SysDepartment body) {
         return ApiResponse.ok(departmentService.update(id, body));
     }
 
     @Operation(summary = "删除部门", description = "存在在用员工或子部门时不可删除.")
-    @PostMapping("/{id}/delete")
+    @PostMapping("/delete")
     public ApiResponse<Void> delete(
             @Parameter(description = "ID")
-            @PathVariable Long id) {
+            @RequestParam Long id) {
         departmentService.delete(id);
         return ApiResponse.ok();
     }

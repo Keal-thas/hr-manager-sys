@@ -12,7 +12,6 @@ import com.hrmanager.common.Req;
 import com.hrmanager.common.SessionUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -52,19 +51,19 @@ public class MyAttendanceController {
     }
 
     @Operation(summary = "本人考勤详情", description = "查看后未读状态会变为已读.")
-    @GetMapping("/{batchId}")
+    @GetMapping("/detail")
     public ApiResponse<RecordDetail> detail(
             @Parameter(description = "考勤批次 ID")
-            @PathVariable Long batchId,
+            @RequestParam Long batchId,
             HttpServletRequest request) {
         return ApiResponse.ok(attendanceService.myDetail(batchId, SessionUtil.current(request).getId()));
     }
 
     @Operation(summary = "签字确认考勤", description = "已确认的记录重复提交不会覆盖原签字.")
-    @PostMapping("/{batchId}/confirm")
+    @PostMapping("/confirm")
     public ApiResponse<RecordDetail> confirm(
             @Parameter(description = "考勤批次 ID")
-            @PathVariable Long batchId,
+            @RequestParam Long batchId,
             @RequestBody ConfirmRequest body,
             HttpServletRequest request) {
         return ApiResponse.ok(attendanceService.confirm(batchId, SessionUtil.current(request).getId(),

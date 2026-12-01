@@ -45,15 +45,15 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
                 .andExpect(jsonPath("$.data.batchId").value(batch.getId()))
                 .andExpect(jsonPath("$.data.status").value("UNREAD"));
 
-        mockMvc.perform(get("/api/my/attendance/" + batch.getId()).session(employee))
+        mockMvc.perform(get("/api/my/attendance/detail?batchId=" + batch.getId()).session(employee))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("READ"));
 
-        mockMvc.perform(get("/api/my/attendance/" + batch.getId()).session(employee))
+        mockMvc.perform(get("/api/my/attendance/detail?batchId=" + batch.getId()).session(employee))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("READ"));
 
-        mockMvc.perform(post("/api/my/attendance/" + batch.getId() + "/confirm")
+        mockMvc.perform(post("/api/my/attendance/confirm?batchId=" + batch.getId())
                         .session(employee)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"agree\":true,\"signatureImage\":\"data:image/png;base64,AAAA\"}"))
@@ -65,7 +65,7 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
         assertEquals(Boolean.TRUE, confirmed.getAgree());
         assertNotNull(confirmed.getSignatureTime());
 
-        mockMvc.perform(get("/api/my/attendance/" + batch.getId()).session(employee))
+        mockMvc.perform(get("/api/my/attendance/detail?batchId=" + batch.getId()).session(employee))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("CONFIRMED"));
     }
@@ -76,7 +76,7 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
         AttendanceBatch batch = batchOf(YearMonth.now());
         assertNotNull(batch);
 
-        mockMvc.perform(post("/api/my/attendance/" + batch.getId() + "/confirm")
+        mockMvc.perform(post("/api/my/attendance/confirm?batchId=" + batch.getId())
                         .session(employee)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"agree\":true}"))
@@ -90,7 +90,7 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
     void confirmRejectsMissingBatchOrRecord() throws Exception {
         MockHttpSession employee = login("10004", "Emp123456");
 
-        mockMvc.perform(post("/api/my/attendance/999999/confirm")
+        mockMvc.perform(post("/api/my/attendance/confirm?batchId=999999")
                         .session(employee)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"agree\":true,\"signatureImage\":\"data:image/png;base64,AAAA\"}"))
@@ -100,7 +100,7 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
         AttendanceBatch historical = createHistoricalBatch(YearMonth.now().minusMonths(3),
                 AttendanceSheetFixture.attendanceRow("10003", "张三", "研发中心"));
 
-        mockMvc.perform(post("/api/my/attendance/" + historical.getId() + "/confirm")
+        mockMvc.perform(post("/api/my/attendance/confirm?batchId=" + historical.getId())
                         .session(employee)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"agree\":true,\"signatureImage\":\"data:image/png;base64,AAAA\"}"))
@@ -115,7 +115,7 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
         assertNotNull(batch);
 
         for (int i = 0; i < 2; i++) {
-            mockMvc.perform(post("/api/my/attendance/" + batch.getId() + "/confirm")
+            mockMvc.perform(post("/api/my/attendance/confirm?batchId=" + batch.getId())
                             .session(employee)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"agree\":true,\"signatureImage\":\"data:image/png;base64,AAAA\"}"))
@@ -134,7 +134,7 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
         assertNotNull(record);
 
         MockMultipartFile file = new MockMultipartFile("file", "sign.png", "image/png", new byte[]{1, 2, 3});
-        mockMvc.perform(multipart("/api/admin/attendance/records/" + record.getId() + "/offline-signature")
+        mockMvc.perform(multipart("/api/admin/attendance/records/offline-signature?id=" + record.getId())
                         .file(file)
                         .session(admin))
                 .andExpect(status().isOk())
@@ -155,7 +155,7 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
         AttendanceRecord record = recordOf(batch.getId(), "10004");
 
         MockMultipartFile file = new MockMultipartFile("file", "sign.pdf", "application/pdf", new byte[]{1, 2});
-        mockMvc.perform(multipart("/api/admin/attendance/records/" + record.getId() + "/offline-signature")
+        mockMvc.perform(multipart("/api/admin/attendance/records/offline-signature?id=" + record.getId())
                         .file(file)
                         .session(admin))
                 .andExpect(status().isOk())
@@ -173,7 +173,7 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
         assertEquals("UNREAD", unread.getStatus());
 
         MockMultipartFile file = new MockMultipartFile("file", "sign.png", "image/png", new byte[]{1});
-        mockMvc.perform(multipart("/api/admin/attendance/records/" + unread.getId() + "/offline-signature")
+        mockMvc.perform(multipart("/api/admin/attendance/records/offline-signature?id=" + unread.getId())
                         .file(file)
                         .session(admin))
                 .andExpect(status().isBadRequest())
@@ -190,7 +190,7 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
         assertEquals("CONFIRMED", confirmed.getStatus());
 
         MockMultipartFile file = new MockMultipartFile("file", "sign.png", "image/png", new byte[]{1});
-        mockMvc.perform(multipart("/api/admin/attendance/records/" + confirmed.getId() + "/offline-signature")
+        mockMvc.perform(multipart("/api/admin/attendance/records/offline-signature?id=" + confirmed.getId())
                         .file(file)
                         .session(admin))
                 .andExpect(status().isBadRequest())
@@ -205,14 +205,14 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
         AttendanceRecord record = recordOf(batch.getId(), "10003");
 
         MockMultipartFile empty = new MockMultipartFile("file", "empty.png", "image/png", new byte[0]);
-        mockMvc.perform(multipart("/api/admin/attendance/records/" + record.getId() + "/offline-signature")
+        mockMvc.perform(multipart("/api/admin/attendance/records/offline-signature?id=" + record.getId())
                         .file(empty)
                         .session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("请选择签字文件"));
 
         MockMultipartFile text = new MockMultipartFile("file", "sign.txt", "text/plain", new byte[]{1});
-        mockMvc.perform(multipart("/api/admin/attendance/records/" + record.getId() + "/offline-signature")
+        mockMvc.perform(multipart("/api/admin/attendance/records/offline-signature?id=" + record.getId())
                         .file(text)
                         .session(admin))
                 .andExpect(status().isBadRequest())
@@ -242,18 +242,18 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
     void missingRecordAndBatchAreRejected() throws Exception {
         MockHttpSession admin = admin();
 
-        mockMvc.perform(get("/api/admin/attendance/records/999999").session(admin))
+        mockMvc.perform(get("/api/admin/attendance/records/detail?id=999999").session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("考勤明细不存在"));
 
-        mockMvc.perform(get("/api/admin/attendance/batches/999999").session(admin))
+        mockMvc.perform(get("/api/admin/attendance/batches/detail?id=999999").session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("考勤记录不存在"));
 
         MockHttpSession employee = login("10004", "Emp123456");
         AttendanceBatch historical = createHistoricalBatch(YearMonth.now().minusMonths(3),
                 AttendanceSheetFixture.attendanceRow("10003", "张三", "研发中心"));
-        mockMvc.perform(get("/api/my/attendance/" + historical.getId()).session(employee))
+        mockMvc.perform(get("/api/my/attendance/detail?batchId=" + historical.getId()).session(employee))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("考勤明细不存在"));
     }

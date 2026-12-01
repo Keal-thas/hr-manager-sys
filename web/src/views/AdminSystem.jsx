@@ -74,7 +74,7 @@ export default function AdminSystem({ tab }) {
 
   const saveDept = async (values) => {
     if (editingDept) {
-      await api.post(`/admin/departments/${editingDept.id}`, values);
+      await api.post('/admin/departments/update', values, { params: { id: editingDept.id } });
     } else {
       await api.post('/admin/departments', values);
     }
@@ -84,7 +84,7 @@ export default function AdminSystem({ tab }) {
   };
 
   const removeDept = async (id) => {
-    await api.post(`/admin/departments/${id}/delete`);
+    await api.post('/admin/departments/delete', null, { params: { id } });
     message.success('部门已删除');
     loadDepts();
   };
@@ -106,7 +106,7 @@ export default function AdminSystem({ tab }) {
   const saveRole = async (values) => {
     const payload = { ...values, permissions: (values.permissions || []).join(',') };
     if (editingRole) {
-      await api.post(`/admin/roles/${editingRole.id}`, payload);
+      await api.post('/admin/roles/update', payload, { params: { id: editingRole.id } });
     } else {
       await api.post('/admin/roles', payload);
     }
@@ -116,7 +116,7 @@ export default function AdminSystem({ tab }) {
   };
 
   const disableRole = async (id) => {
-    await api.post(`/admin/roles/${id}/disable`);
+    await api.post('/admin/roles/disable', null, { params: { id } });
     message.success('角色已停用');
     loadRoles();
   };
@@ -143,7 +143,7 @@ export default function AdminSystem({ tab }) {
 
   const saveUser = async (values) => {
     if (editingUser) {
-      await api.post(`/admin/users/${editingUser.id}`, values);
+      await api.post('/admin/users/update', values, { params: { id: editingUser.id } });
     } else {
       await api.post('/admin/users', values);
     }
@@ -153,14 +153,14 @@ export default function AdminSystem({ tab }) {
   };
 
   const resetPassword = async (id) => {
-    await api.post(`/admin/users/${id}/reset-password`, {});
+    await api.post('/admin/users/reset-password', {}, { params: { id } });
     message.success('密码已重置为 bydpcic@123');
   };
 
   const toggleUser = async (record) => {
-    await api.post(`/admin/users/${record.id}/status`, {
+    await api.post('/admin/users/status', {
       status: record.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE'
-    });
+    }, { params: { id: record.id } });
     message.success('用户状态已更新');
     loadUsers(userPage, userSize, userKeyword);
   };

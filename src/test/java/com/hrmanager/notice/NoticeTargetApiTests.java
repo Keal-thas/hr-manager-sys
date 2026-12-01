@@ -119,7 +119,7 @@ class NoticeTargetApiTests extends AbstractApiTest {
     @Test
     void allNoticeSkipsDisabledUsers() throws Exception {
         MockHttpSession admin = login("10001", "Admin1234");
-        mockMvc.perform(post("/api/admin/users/" + userId("10004") + "/status")
+        mockMvc.perform(post("/api/admin/users/status?id=" + userId("10004"))
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\":\"DISABLED\"}"))
@@ -138,7 +138,7 @@ class NoticeTargetApiTests extends AbstractApiTest {
     @Test
     void disabledUserIsExcludedFromExplicitTarget() throws Exception {
         MockHttpSession admin = login("10001", "Admin1234");
-        mockMvc.perform(post("/api/admin/users/" + userId("10004") + "/status")
+        mockMvc.perform(post("/api/admin/users/status?id=" + userId("10004"))
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\":\"DISABLED\"}"))
@@ -210,19 +210,19 @@ class NoticeTargetApiTests extends AbstractApiTest {
         assertEquals(Boolean.FALSE, message.getReadFlag());
 
         MockHttpSession employee = login("10003", "Emp123456");
-        mockMvc.perform(get("/api/my/messages/" + message.getId()).session(employee))
+        mockMvc.perform(get("/api/my/messages/detail?id=" + message.getId()).session(employee))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.title").value("已读测试通知"));
 
-        mockMvc.perform(post("/api/my/messages/" + message.getId() + "/read").session(employee))
+        mockMvc.perform(post("/api/my/messages/read?id=" + message.getId()).session(employee))
                 .andExpect(status().isOk());
         assertEquals(Boolean.TRUE, messageMapper.selectById(message.getId()).getReadFlag());
 
-        mockMvc.perform(post("/api/my/messages/" + message.getId() + "/read").session(employee))
+        mockMvc.perform(post("/api/my/messages/read?id=" + message.getId()).session(employee))
                 .andExpect(status().isOk());
 
         MockHttpSession other = login("10004", "Emp123456");
-        mockMvc.perform(get("/api/my/messages/" + message.getId()).session(other))
+        mockMvc.perform(get("/api/my/messages/detail?id=" + message.getId()).session(other))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("消息不存在"));
     }
@@ -236,10 +236,10 @@ class NoticeTargetApiTests extends AbstractApiTest {
         mockMvc.perform(get("/api/admin/notices").session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.total").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)));
-        mockMvc.perform(get("/api/admin/notices/" + noticeId).session(admin))
+        mockMvc.perform(get("/api/admin/notices/detail?id=" + noticeId).session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.title").value("列表详情通知"));
-        mockMvc.perform(get("/api/admin/notices/999999").session(admin))
+        mockMvc.perform(get("/api/admin/notices/detail?id=999999").session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("通知不存在"));
 
@@ -253,14 +253,14 @@ class NoticeTargetApiTests extends AbstractApiTest {
         Integer templateId = JsonPath.read(created.getResponse().getContentAsString(StandardCharsets.UTF_8),
                 "$.data.id");
 
-        mockMvc.perform(post("/api/admin/templates/" + templateId)
+        mockMvc.perform(post("/api/admin/templates/update?id=" + templateId)
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"模板已改\",\"content\":\"内容已改\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.title").value("模板已改"));
 
-        mockMvc.perform(post("/api/admin/templates/" + templateId + "/restore").session(admin))
+        mockMvc.perform(post("/api/admin/templates/restore?id=" + templateId).session(admin))
                 .andExpect(status().isOk());
         mockMvc.perform(get("/api/admin/templates")
                         .param("status", "ALL")
@@ -269,16 +269,16 @@ class NoticeTargetApiTests extends AbstractApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data[0].status").value("ACTIVE"));
 
-        mockMvc.perform(post("/api/admin/templates/999999")
+        mockMvc.perform(post("/api/admin/templates/update?id=999999")
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"不存在\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("模板不存在"));
-        mockMvc.perform(post("/api/admin/templates/999999/restore").session(admin))
+        mockMvc.perform(post("/api/admin/templates/restore?id=999999").session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("模板不存在"));
-        mockMvc.perform(post("/api/admin/templates/999999/disable").session(admin))
+        mockMvc.perform(post("/api/admin/templates/disable?id=999999").session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("模板不存在"));
     }

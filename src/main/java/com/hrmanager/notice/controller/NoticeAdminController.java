@@ -14,7 +14,6 @@ import com.hrmanager.notice.entity.NoticeTemplate;
 import com.hrmanager.notice.service.NoticeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -43,10 +42,10 @@ public class NoticeAdminController {
     }
 
     @Operation(summary = "通知详情")
-    @GetMapping("/notices/{id}")
+    @GetMapping("/notices/detail")
     public ApiResponse<MessageNotice> notice(
             @Parameter(description = "ID")
-            @PathVariable Long id) {
+            @RequestParam Long id) {
         return ApiResponse.ok(noticeService.get(id));
     }
 
@@ -73,28 +72,28 @@ public class NoticeAdminController {
     }
 
     @Operation(summary = "修改通知模板", description = "仅修改标题和内容, 空值保持原值.")
-    @PostMapping("/templates/{id}")
+    @PostMapping("/templates/update")
     public ApiResponse<NoticeTemplate> updateTemplate(
             @Parameter(description = "ID")
-            @PathVariable Long id,
+            @RequestParam Long id,
             @RequestBody NoticeTemplate body) {
         return ApiResponse.ok(noticeService.updateTemplate(id, body));
     }
 
     @Operation(summary = "停用通知模板")
-    @PostMapping("/templates/{id}/disable")
+    @PostMapping("/templates/disable")
     public ApiResponse<Void> disableTemplate(
             @Parameter(description = "ID")
-            @PathVariable Long id) {
+            @RequestParam Long id) {
         noticeService.disableTemplate(id);
         return ApiResponse.ok();
     }
 
     @Operation(summary = "启用通知模板")
-    @PostMapping("/templates/{id}/restore")
+    @PostMapping("/templates/restore")
     public ApiResponse<Void> restoreTemplate(
             @Parameter(description = "ID")
-            @PathVariable Long id) {
+            @RequestParam Long id) {
         noticeService.restoreTemplate(id);
         return ApiResponse.ok();
     }

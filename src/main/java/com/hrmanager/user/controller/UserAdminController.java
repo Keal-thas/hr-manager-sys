@@ -14,7 +14,6 @@ import com.hrmanager.user.entity.SysUser;
 import com.hrmanager.user.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -49,10 +48,10 @@ public class UserAdminController {
     }
 
     @Operation(summary = "用户详情")
-    @GetMapping("/{id}")
+    @GetMapping("/detail")
     public ApiResponse<UserDetail> detail(
             @Parameter(description = "ID")
-            @PathVariable Long id) {
+            @RequestParam Long id) {
         return ApiResponse.ok(userService.view(id));
     }
 
@@ -63,29 +62,29 @@ public class UserAdminController {
     }
 
     @Operation(summary = "修改用户", description = "工号不可改. 手机号, 邮箱和企业微信 UserID 整体覆盖.")
-    @PostMapping("/{id}")
+    @PostMapping("/update")
     public ApiResponse<UserDetail> update(
             @Parameter(description = "ID")
-            @PathVariable Long id,
+            @RequestParam Long id,
             @RequestBody SysUser body) {
         return ApiResponse.ok(userService.view(userService.update(id, body)));
     }
 
     @Operation(summary = "重置密码", description = "重置后首次登录须修改密码.")
-    @PostMapping("/{id}/reset-password")
+    @PostMapping("/reset-password")
     public ApiResponse<Void> resetPassword(
             @Parameter(description = "ID")
-            @PathVariable Long id,
+            @RequestParam Long id,
             @RequestBody(required = false) ResetPasswordRequest body) {
         userService.resetPassword(id, body == null ? null : Req.trim(body.getNewPassword()));
         return ApiResponse.ok();
     }
 
     @Operation(summary = "启停用用户")
-    @PostMapping("/{id}/status")
+    @PostMapping("/status")
     public ApiResponse<Void> status(
             @Parameter(description = "ID")
-            @PathVariable Long id,
+            @RequestParam Long id,
             @RequestBody UserStatusRequest body) {
         userService.setStatus(id, Req.trim(body.getStatus()));
         return ApiResponse.ok();

@@ -93,7 +93,7 @@ outcome
 exception
 ```
 
-`uri` 使用路由模板, 例如 `/api/my/attendance/{batchId}`, 不会因为动态 ID 造成高基数.
+`uri` 是固定路径, 例如 `/api/my/attendance/detail`; ID 在查询参数里, 不进标签, 不会造成高基数.
 
 `application="hr-manager-sys"` 是公共标签, 在 `application.yml` 配置:
 

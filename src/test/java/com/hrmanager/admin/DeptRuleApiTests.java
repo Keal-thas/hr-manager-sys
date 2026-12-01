@@ -111,25 +111,25 @@ class DeptRuleApiTests extends AbstractApiTest {
         createDepartment(admin, "测试A", null);
         Long idB = idOf(createDepartment(admin, "测试B", null));
 
-        mockMvc.perform(post("/api/admin/departments/" + idB).session(admin)
+        mockMvc.perform(post("/api/admin/departments/update?id=" + idB).session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"测试A\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("同级部门名称已存在"));
 
-        mockMvc.perform(post("/api/admin/departments/" + idB).session(admin)
+        mockMvc.perform(post("/api/admin/departments/update?id=" + idB).session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"测试B2\",\"sort\":5}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.name").value("测试B2"))
                 .andExpect(jsonPath("$.data.sort").value(5));
 
-        mockMvc.perform(post("/api/admin/departments/" + idB).session(admin)
+        mockMvc.perform(post("/api/admin/departments/update?id=" + idB).session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"测试B2\"}"))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(post("/api/admin/departments/999999").session(admin)
+        mockMvc.perform(post("/api/admin/departments/update?id=999999").session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"不存在\"}"))
                 .andExpect(status().isBadRequest())
@@ -142,23 +142,23 @@ class DeptRuleApiTests extends AbstractApiTest {
         Long parentId = idOf(createDepartment(admin, "待删部", null));
         Long childId = idOf(createDepartment(admin, "待删子部", parentId));
 
-        mockMvc.perform(post("/api/admin/departments/" + parentId + "/delete").session(admin))
+        mockMvc.perform(post("/api/admin/departments/delete?id=" + parentId).session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("部门下存在子部门，请先删除子部门"));
 
-        mockMvc.perform(post("/api/admin/departments/" + childId + "/delete").session(admin))
+        mockMvc.perform(post("/api/admin/departments/delete?id=" + childId).session(admin))
                 .andExpect(status().isOk());
         assertEquals("DELETED", departmentMapper.selectById(childId).getStatus());
 
-        mockMvc.perform(post("/api/admin/departments/" + parentId + "/delete").session(admin))
+        mockMvc.perform(post("/api/admin/departments/delete?id=" + parentId).session(admin))
                 .andExpect(status().isOk());
         assertEquals("DELETED", departmentMapper.selectById(parentId).getStatus());
 
-        mockMvc.perform(post("/api/admin/departments/" + parentId + "/delete").session(admin))
+        mockMvc.perform(post("/api/admin/departments/delete?id=" + parentId).session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("部门不存在"));
 
-        mockMvc.perform(post("/api/admin/departments/999999/delete").session(admin))
+        mockMvc.perform(post("/api/admin/departments/delete?id=999999").session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("部门不存在"));
     }

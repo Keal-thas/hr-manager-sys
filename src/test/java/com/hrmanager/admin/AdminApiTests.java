@@ -89,7 +89,7 @@ class AdminApiTests extends AbstractApiTest {
                 .eq(SysUser::getEmployeeNo, "10001")
                 .last("limit 1"));
 
-        mockMvc.perform(post("/api/admin/departments/" + adminUser.getDepartmentId() + "/delete").session(admin))
+        mockMvc.perform(post("/api/admin/departments/delete?id=" + adminUser.getDepartmentId()).session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("部门或下属部门中存在有效用户，请调整用户的归属部门后再删除"));
     }

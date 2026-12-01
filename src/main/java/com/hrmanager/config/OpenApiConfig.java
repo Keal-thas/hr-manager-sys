@@ -22,7 +22,7 @@ public class OpenApiConfig {
             "`/api/admin/**` 还需要对应的菜单权限编码, 见各分组说明.",
             "",
             "## 请求方法",
-            "只使用 GET 和 POST: 查询用 GET, 其余一律 POST, 删除和停用在路径末尾带动作名.",
+            "只使用 GET 和 POST: 查询用 GET, 其余一律 POST, 动作名在路径末尾. 路径固定, ID 用查询参数传递.",
             "",
             "## 响应",
             "JSON 接口统一返回 `{code, message, data}`, `code` 为 0 表示成功. 文件下载接口直接返回文件.",

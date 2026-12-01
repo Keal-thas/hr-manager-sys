@@ -12,7 +12,6 @@ import com.hrmanager.notice.entity.SysMessage;
 import com.hrmanager.notice.service.MessageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -49,10 +48,10 @@ public class MyMessageController {
     }
 
     @Operation(summary = "消息详情")
-    @GetMapping("/{id}")
+    @GetMapping("/detail")
     public ApiResponse<SysMessage> detail(
             @Parameter(description = "ID")
-            @PathVariable Long id,
+            @RequestParam Long id,
             HttpServletRequest request) {
         return ApiResponse.ok(messageService.get(id, SessionUtil.current(request).getId()));
     }
@@ -65,10 +64,10 @@ public class MyMessageController {
     }
 
     @Operation(summary = "标记单条已读")
-    @PostMapping("/{id}/read")
+    @PostMapping("/read")
     public ApiResponse<Void> read(
             @Parameter(description = "ID")
-            @PathVariable Long id,
+            @RequestParam Long id,
             HttpServletRequest request) {
         messageService.read(id, SessionUtil.current(request).getId());
         return ApiResponse.ok();

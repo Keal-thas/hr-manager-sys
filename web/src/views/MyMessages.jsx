@@ -45,7 +45,7 @@ export default function MyMessages() {
   const open = async (record) => {
     setSelected(record);
     if (!record.readFlag) {
-      await api.post(`/my/messages/${record.id}/read`);
+      await api.post('/my/messages/read', null, { params: { id: record.id } });
       load();
     }
   };

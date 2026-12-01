@@ -35,7 +35,7 @@ class AttendanceApiTests extends AbstractApiTest {
                 .andReturn();
         Integer batchId = JsonPath.read(batches.getResponse().getContentAsString(StandardCharsets.UTF_8), "$.data.records[0].id");
 
-        mockMvc.perform(get("/api/admin/attendance/batches/" + batchId + "/records").session(admin))
+        mockMvc.perform(get("/api/admin/attendance/batches/records?batchId=" + batchId).session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.total").value(greaterThanOrEqualTo(4)));
 
@@ -47,7 +47,7 @@ class AttendanceApiTests extends AbstractApiTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(XLSX));
 
-        mockMvc.perform(get("/api/admin/attendance/batches/" + batchId + "/export").session(admin))
+        mockMvc.perform(get("/api/admin/attendance/batches/export?id=" + batchId).session(admin))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(XLSX));
     }
@@ -62,11 +62,11 @@ class AttendanceApiTests extends AbstractApiTest {
                 .andReturn();
         Integer batchId = JsonPath.read(current.getResponse().getContentAsString(StandardCharsets.UTF_8), "$.data.batchId");
 
-        mockMvc.perform(get("/api/my/attendance/" + batchId).session(employee))
+        mockMvc.perform(get("/api/my/attendance/detail?batchId=" + batchId).session(employee))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("READ"));
 
-        mockMvc.perform(post("/api/my/attendance/" + batchId + "/confirm")
+        mockMvc.perform(post("/api/my/attendance/confirm?batchId=" + batchId)
                         .session(employee)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"agree\":true,\"signatureImage\":\"data:image/png;base64,AAAA\"}"))
@@ -83,7 +83,7 @@ class AttendanceApiTests extends AbstractApiTest {
                 .andReturn();
         Integer batchId = JsonPath.read(current.getResponse().getContentAsString(StandardCharsets.UTF_8), "$.data.batchId");
 
-        mockMvc.perform(post("/api/my/attendance/" + batchId + "/confirm")
+        mockMvc.perform(post("/api/my/attendance/confirm?batchId=" + batchId)
                         .session(employee)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"agree\":false,\"signatureImage\":\"data:image/png;base64,AAAA\"}"))

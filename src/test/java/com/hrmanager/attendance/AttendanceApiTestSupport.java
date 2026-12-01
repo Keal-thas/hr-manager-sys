@@ -90,7 +90,7 @@ abstract class AttendanceApiTestSupport extends AbstractApiTest {
 
     protected ResultActions uploadPenalties(MockHttpSession session, Long batchId, byte[] content)
             throws Exception {
-        return mockMvc.perform(multipart("/api/admin/attendance/batches/" + batchId + "/penalties/upload")
+        return mockMvc.perform(multipart("/api/admin/attendance/batches/penalties/upload?batchId=" + batchId)
                 .file(XlsxFixture.multipart("penalty.xlsx", content))
                 .session(session));
     }

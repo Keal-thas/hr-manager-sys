@@ -96,8 +96,8 @@ export default function AdminAttendance() {
     if (!batch) return;
     setRecordsLoading(true);
     try {
-      const data = await api.get(`/admin/attendance/batches/${batch.id}/records`, {
-        params: { page, size, status, keyword }
+      const data = await api.get('/admin/attendance/batches/records', {
+        params: { batchId: batch.id, page, size, status, keyword }
       });
       setRecords(data.records || []);
       setRecordTotal(data.total || 0);
@@ -116,16 +116,16 @@ export default function AdminAttendance() {
   };
 
   const openDetail = async (id) => {
-    setDetail(await api.get(`/admin/attendance/records/${id}`));
+    setDetail(await api.get('/admin/attendance/records/detail', { params: { id } }));
   };
 
   const remind = async (batch, type) => {
-    const result = await api.post(`/admin/attendance/batches/${batch.id}/remind?type=${type}`);
+    const result = await api.post('/admin/attendance/batches/remind', null, { params: { id: batch.id, type } });
     message.success(`已发送 ${result.count} 条提醒`);
   };
 
   const loadPenalties = async (batch, page = 1, size = penaltySize, keyword = penaltyKeyword) => {
-    const data = await api.get(`/admin/attendance/batches/${batch.id}/penalties`, { params: { page, size, keyword } });
+    const data = await api.get('/admin/attendance/batches/penalties', { params: { batchId: batch.id, page, size, keyword } });
     setPenalties(data.records || []);
     setPenaltyTotal(data.total || 0);
   };
@@ -145,7 +145,7 @@ export default function AdminAttendance() {
     }
     const formData = new FormData();
     formData.append('file', penaltyFileList[0].originFileObj);
-    await api.post(`/admin/attendance/batches/${penaltyBatch.id}/penalties/upload`, formData);
+    await api.post('/admin/attendance/batches/penalties/upload', formData, { params: { batchId: penaltyBatch.id } });
     message.success('异常清单上传成功');
     setPenaltyFileList([]);
     loadPenalties(penaltyBatch, penaltyPage, penaltySize, penaltyKeyword);
@@ -158,7 +158,7 @@ export default function AdminAttendance() {
     }
     const formData = new FormData();
     formData.append('file', signFileList[0].originFileObj);
-    await api.post(`/admin/attendance/records/${signRecord.id}/offline-signature`, formData);
+    await api.post('/admin/attendance/records/offline-signature', formData, { params: { id: signRecord.id } });
     message.success('线下签字已上传');
     setSignRecord(null);
     setSignFileList([]);
@@ -290,7 +290,7 @@ export default function AdminAttendance() {
                       <Button size="small" danger onClick={() => remind(row, 'ABNORMAL')}>异常提醒</Button>
                     </>
                   ) : null}
-                  <Button size="small" onClick={() => download(`/api/admin/attendance/batches/${row.id}/export`)}>导出</Button>
+                  <Button size="small" onClick={() => download(`/api/admin/attendance/batches/export?id=${row.id}`)}>导出</Button>
                 </Space>
               )
             }

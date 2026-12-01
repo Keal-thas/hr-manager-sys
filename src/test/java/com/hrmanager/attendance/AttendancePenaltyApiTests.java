@@ -214,14 +214,14 @@ class AttendancePenaltyApiTests extends AttendanceApiTestSupport {
                 .andExpect(status().isOk());
         String code = penaltiesOf(batch.getId()).get(0).getCode();
 
-        mockMvc.perform(get("/api/admin/attendance/batches/" + batch.getId() + "/penalties")
+        mockMvc.perform(get("/api/admin/attendance/batches/penalties?batchId=" + batch.getId())
                         .param("keyword", "10004")
                         .session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.total").value(1))
                 .andExpect(jsonPath("$.data.records[0].employeeNo").value("10004"));
 
-        mockMvc.perform(get("/api/admin/attendance/batches/" + batch.getId() + "/penalties")
+        mockMvc.perform(get("/api/admin/attendance/batches/penalties?batchId=" + batch.getId())
                         .param("keyword", code)
                         .session(admin))
                 .andExpect(status().isOk())
@@ -240,13 +240,12 @@ class AttendancePenaltyApiTests extends AttendanceApiTestSupport {
         String code = penaltiesOf(batch.getId()).get(0).getCode();
 
         MockHttpSession employee = login("10003", "Emp123456");
-        mockMvc.perform(get("/api/my/attendance/" + batch.getId()).session(employee))
+        mockMvc.perform(get("/api/my/attendance/detail?batchId=" + batch.getId()).session(employee))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.penalties[0].code").value(code))
                 .andExpect(jsonPath("$.data.penalties[0].data.原因").value("原因一"));
 
-        mockMvc.perform(get("/api/admin/attendance/records/"
-                        + recordOf(batch.getId(), "10003").getId()).session(admin))
+        mockMvc.perform(get("/api/admin/attendance/records/detail?id=" + recordOf(batch.getId(), "10003").getId()).session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.penalties[0].code").value(code));
     }

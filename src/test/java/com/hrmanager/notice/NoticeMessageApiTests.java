@@ -92,7 +92,7 @@ class NoticeMessageApiTests extends AbstractApiTest {
         List<String> titles = JsonPath.read(listed.getResponse().getContentAsString(StandardCharsets.UTF_8), "$.data[*].title");
         assertTrue(titles.contains(title));
 
-        mockMvc.perform(post("/api/admin/templates/" + templateId + "/disable").session(admin))
+        mockMvc.perform(post("/api/admin/templates/disable?id=" + templateId).session(admin))
                 .andExpect(status().isOk());
 
         MvcResult afterDelete = mockMvc.perform(get("/api/admin/templates").session(admin))
