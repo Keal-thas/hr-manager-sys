@@ -50,6 +50,8 @@
 - 新增 admin 接口时必须同步更新 `AuthInterceptor.requiredPermission`
 - `/api/dashboard`, `/api/menus`, `/api/my/**` 只要求登录
 
+用户管理按最小权限限制: 只能分配权限不超过自己的角色, 也不能修改, 停用或重置权限高于自己的账号.
+
 ## 5. SQL 注入
 
 - 使用 MyBatis Plus 参数化查询

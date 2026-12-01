@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hrmanager.common.BusinessException;
+import com.hrmanager.role.service.RoleService;
+import com.hrmanager.common.LoginUser;
 import com.hrmanager.common.PageResult;
 import com.hrmanager.dept.entity.SysDepartment;
 import com.hrmanager.dept.mapper.SysDepartmentMapper;
@@ -31,6 +33,7 @@ public class UserService {
     private final SysDepartmentMapper departmentMapper;
     private final SysRoleMapper roleMapper;
     private final PasswordEncoder passwordEncoder;
+    private final RoleService roleService;
 
     public PageResult<UserDetail> page(int page, int size, String keyword, Long departmentId, Long roleId, String status) {
         LambdaQueryWrapper<SysUser> wrapper = Wrappers.lambdaQuery();
@@ -104,7 +107,7 @@ public class UserService {
     }
 
     @Transactional
-    public SysUser create(SysUser body) {
+    public SysUser create(LoginUser operator, SysUser body) {
         validateEmployeeNo(body.getEmployeeNo());
         if (!StringUtils.hasText(body.getName())) {
             throw new BusinessException("姓名不能为空");
@@ -121,6 +124,7 @@ public class UserService {
         if (roleMapper.selectById(body.getRoleId()) == null) {
             throw new BusinessException("角色不存在");
         }
+        requireCovers(operator, body.getRoleId());
         validatePhone(body.getPhone());
         validateEmail(body.getEmail());
         Long count = userMapper.selectCount(Wrappers.<SysUser>lambdaQuery().eq(SysUser::getEmployeeNo, body.getEmployeeNo()));
@@ -142,8 +146,9 @@ public class UserService {
     }
 
     @Transactional
-    public SysUser update(Long id, SysUser body) {
+    public SysUser update(LoginUser operator, Long id, SysUser body) {
         SysUser user = get(id);
+        requireCovers(operator, user.getRoleId());
         if (StringUtils.hasText(body.getEmployeeNo()) && !body.getEmployeeNo().equals(user.getEmployeeNo())) {
             throw new BusinessException("员工工号创建后不可修改");
         }
@@ -160,6 +165,7 @@ public class UserService {
             if (roleMapper.selectById(body.getRoleId()) == null) {
                 throw new BusinessException("角色不存在");
             }
+            requireCovers(operator, body.getRoleId());
             user.setRoleId(body.getRoleId());
         }
         validatePhone(body.getPhone());
@@ -176,8 +182,9 @@ public class UserService {
     }
 
     @Transactional
-    public void resetPassword(Long id, String newPassword) {
+    public void resetPassword(LoginUser operator, Long id, String newPassword) {
         SysUser user = get(id);
+        requireCovers(operator, user.getRoleId());
         String raw = StringUtils.hasText(newPassword) ? newPassword : "bydpcic@123";
         String encoded = passwordEncoder.encode(raw);
         user.setPassword(encoded);
@@ -190,14 +197,32 @@ public class UserService {
     }
 
     @Transactional
-    public void setStatus(Long id, String status) {
+    public void setStatus(LoginUser operator, Long id, String status) {
         if (!"ACTIVE".equals(status) && !"DISABLED".equals(status)) {
             throw new BusinessException("状态不合法");
         }
         SysUser user = get(id);
+        requireCovers(operator, user.getRoleId());
         user.setStatus(status);
         user.setUpdatedAt(LocalDateTime.now());
         userMapper.updateById(user);
+    }
+
+    /** 操作人可分配的角色: 启用且权限不超过自己. */
+    public List<SysRole> assignableRoles(LoginUser operator) {
+        return roleMapper.selectList(Wrappers.<SysRole>lambdaQuery()
+                        .eq(SysRole::getStatus, "ACTIVE")
+                        .orderByAsc(SysRole::getId))
+                .stream()
+                .filter(role -> roleService.covers(operator.getPermissions(), role.getId()))
+                .collect(Collectors.toList());
+    }
+
+    /** 防止越权: 不能分配权限高于自己的角色, 也不能改动持有这类角色的账号. */
+    private void requireCovers(LoginUser operator, Long roleId) {
+        if (!roleService.covers(operator.getPermissions(), roleId)) {
+            throw new BusinessException("无权分配或管理权限高于自己的角色");
+        }
     }
 
     @Transactional

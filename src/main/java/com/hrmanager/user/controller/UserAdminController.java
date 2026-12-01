@@ -13,6 +13,10 @@ import com.hrmanager.common.Req;
 import com.hrmanager.user.entity.SysUser;
 import com.hrmanager.user.service.UserService;
 import lombok.RequiredArgsConstructor;
+import java.util.List;
+import javax.servlet.http.HttpServletRequest;
+import com.hrmanager.common.SessionUtil;
+import com.hrmanager.role.entity.SysRole;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -47,6 +51,12 @@ public class UserAdminController {
         return ApiResponse.ok(userService.page(page, size, keyword, departmentId, roleId, status));
     }
 
+    @Operation(summary = "可分配的角色", description = "启用且权限不超过当前操作人.")
+    @GetMapping("/roles")
+    public ApiResponse<List<SysRole>> roles(HttpServletRequest request) {
+        return ApiResponse.ok(userService.assignableRoles(SessionUtil.current(request)));
+    }
+
     @Operation(summary = "用户详情")
     @GetMapping("/detail")
     public ApiResponse<UserDetail> detail(
@@ -57,8 +67,8 @@ public class UserAdminController {
 
     @Operation(summary = "新增用户", description = "不传密码时使用系统默认初始密码, 首次登录须修改.")
     @PostMapping
-    public ApiResponse<UserDetail> create(@RequestBody SysUser body) {
-        return ApiResponse.ok(userService.view(userService.create(body)));
+    public ApiResponse<UserDetail> create(@RequestBody SysUser body, HttpServletRequest request) {
+        return ApiResponse.ok(userService.view(userService.create(SessionUtil.current(request), body)));
     }
 
     @Operation(summary = "修改用户", description = "工号不可改. 手机号, 邮箱和企业微信 UserID 整体覆盖.")
@@ -66,8 +76,9 @@ public class UserAdminController {
     public ApiResponse<UserDetail> update(
             @Parameter(description = "ID")
             @RequestParam Long id,
-            @RequestBody SysUser body) {
-        return ApiResponse.ok(userService.view(userService.update(id, body)));
+            @RequestBody SysUser body,
+            HttpServletRequest request) {
+        return ApiResponse.ok(userService.view(userService.update(SessionUtil.current(request), id, body)));
     }
 
     @Operation(summary = "重置密码", description = "重置后首次登录须修改密码.")
@@ -75,8 +86,10 @@ public class UserAdminController {
     public ApiResponse<Void> resetPassword(
             @Parameter(description = "ID")
             @RequestParam Long id,
-            @RequestBody(required = false) ResetPasswordRequest body) {
-        userService.resetPassword(id, body == null ? null : Req.trim(body.getNewPassword()));
+            @RequestBody(required = false) ResetPasswordRequest body,
+            HttpServletRequest request) {
+        userService.resetPassword(SessionUtil.current(request), id,
+                body == null ? null : Req.trim(body.getNewPassword()));
         return ApiResponse.ok();
     }
 
@@ -85,8 +98,9 @@ public class UserAdminController {
     public ApiResponse<Void> status(
             @Parameter(description = "ID")
             @RequestParam Long id,
-            @RequestBody UserStatusRequest body) {
-        userService.setStatus(id, Req.trim(body.getStatus()));
+            @RequestBody UserStatusRequest body,
+            HttpServletRequest request) {
+        userService.setStatus(SessionUtil.current(request), id, Req.trim(body.getStatus()));
         return ApiResponse.ok();
     }
 }

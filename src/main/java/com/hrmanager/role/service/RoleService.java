@@ -84,7 +84,23 @@ public class RoleService {
             return Collections.emptySet();
         }
         SysRole role = roleMapper.selectById(roleId);
-        if (role == null || !"ACTIVE".equals(role.getStatus()) || !StringUtils.hasText(role.getPermissions())) {
+        if (role == null || !"ACTIVE".equals(role.getStatus())) {
+            return Collections.emptySet();
+        }
+        return parse(role);
+    }
+
+    /** 持有 granted 权限的人能否管理该角色: 角色的权限 (不论是否启用) 不超出 granted. */
+    public boolean covers(Set<String> granted, Long roleId) {
+        if (granted.contains("*") || roleId == null) {
+            return true;
+        }
+        SysRole role = roleMapper.selectById(roleId);
+        return role == null || granted.containsAll(parse(role));
+    }
+
+    private Set<String> parse(SysRole role) {
+        if (!StringUtils.hasText(role.getPermissions())) {
             return Collections.emptySet();
         }
         return Arrays.stream(role.getPermissions().split(","))

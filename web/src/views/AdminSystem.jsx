@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Button, Card, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table, Tag, TreeSelect, message
+  Button, Card, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table, TreeSelect, message
 } from 'antd';
 import api from '../api';
+import CodeTag from '../components/CodeTag';
+import { accountStatus } from '../labels';
 
 export default function AdminSystem({ tab }) {
   const [depts, setDepts] = useState([]);
@@ -23,6 +25,7 @@ export default function AdminSystem({ tab }) {
   const [userTotal, setUserTotal] = useState(0);
   const [userKeyword, setUserKeyword] = useState('');
   const [userOpen, setUserOpen] = useState(false);
+  const [expandedDepts, setExpandedDepts] = useState([]);
   const [editingUser, setEditingUser] = useState(null);
   const [userForm] = Form.useForm();
 
@@ -33,6 +36,8 @@ export default function AdminSystem({ tab }) {
     ]);
     setDepts(tree || []);
     setDeptFlat(flat || []);
+    // 数据异步到达, defaultExpandAllRows 不生效, 载入后展开全部
+    setExpandedDepts((flat || []).map((item) => item.id));
   };
 
   const loadRoles = async () => {
@@ -58,7 +63,8 @@ export default function AdminSystem({ tab }) {
     } else {
       loadUsers(1, userSize, '');
       loadDepts();
-      loadRoles();
+      // 只能分配权限不超过自己的角色
+      api.get('/admin/users/roles').then(setRoles);
     }
   }, []);
 
@@ -186,7 +192,7 @@ export default function AdminSystem({ tab }) {
             rowKey="id"
             dataSource={depts}
             pagination={false}
-            defaultExpandAllRows
+            expandable={{ expandedRowKeys: expandedDepts, onExpandedRowsChange: setExpandedDepts }}
             columns={[
               { title: '部门编码', dataIndex: 'code', width: 150 },
               { title: '部门名称', dataIndex: 'name' },
@@ -221,7 +227,7 @@ export default function AdminSystem({ tab }) {
               { title: '编码', dataIndex: 'code', width: 140 },
               { title: '名称', dataIndex: 'name', width: 160 },
               { title: '权限', dataIndex: 'permissions' },
-              { title: '状态', dataIndex: 'status', width: 100, render: (v) => <Tag color={v === 'ACTIVE' ? 'green' : 'default'}>{v}</Tag> },
+              { title: '状态', dataIndex: 'status', width: 100, render: (v) => <CodeTag map={accountStatus} value={v} /> },
               {
                 title: '操作',
                 width: 160,
@@ -273,7 +279,7 @@ export default function AdminSystem({ tab }) {
               { title: '角色', dataIndex: 'roleName', width: 130 },
               { title: '手机号', dataIndex: 'phone', width: 140 },
               { title: '企业微信', dataIndex: 'wecomUserId', width: 150, render: (v) => v || <span className="muted">跟随工号</span> },
-              { title: '状态', dataIndex: 'status', width: 100, render: (v) => <Tag color={v === 'ACTIVE' ? 'green' : 'red'}>{v}</Tag> },
+              { title: '状态', dataIndex: 'status', width: 100, render: (v) => <CodeTag map={accountStatus} value={v} /> },
               {
                 title: '操作',
                 width: 280,

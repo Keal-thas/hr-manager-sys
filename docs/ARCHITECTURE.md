@@ -32,6 +32,7 @@
 ## 关键流程
 
 - 登录: 工号 + 密码 -> 校验锁定和密码 -> 载入权限 -> Session 保存 `LoginUser`.
+- 用户管理: 操作人只能分配和管理权限不超过自己的角色.
 - 考勤上传: 解析 Excel -> 校验 -> 按 NEW / OVERWRITE / INCREMENTAL 落库 -> 刷新 `latest` -> 生成站内消息.
 - 考勤状态: UNREAD -> READ -> CONFIRMED. 员工查看变 READ, 勾选同意并签名变 CONFIRMED; 管理员线下签字也变 CONFIRMED.
 - 签名: 在线和线下签名都写对象存储, 记录只存键, 查看详情时读取.
