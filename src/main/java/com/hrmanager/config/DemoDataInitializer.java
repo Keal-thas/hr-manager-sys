@@ -258,7 +258,7 @@ public class DemoDataInitializer implements CommandLineRunner {
         record.setAgree("CONFIRMED".equals(status));
         if ("CONFIRMED".equals(status)) {
             record.setSignatureImage(signature());
-            record.setSignatureTime(publishedAt.plusHours(between(1, 72)));
+            record.setSignatureTime(notAfterNow(publishedAt.plusHours(between(1, 72))));
         }
         record.setCreatedAt(publishedAt);
         record.setUpdatedAt(publishedAt);
@@ -333,7 +333,9 @@ public class DemoDataInitializer implements CommandLineRunner {
         data.put("工号", user.getEmployeeNo());
         data.put("姓名", user.getName());
         data.put("部门", departmentName);
-        data.put("开单日期", month.atDay(between(1, month.lengthOfMonth())).toString());
+        // 当月的开单日期不能晚于今天
+        int lastDay = month.equals(YearMonth.now()) ? LocalDate.now().getDayOfMonth() : month.lengthOfMonth();
+        data.put("开单日期", month.atDay(between(1, lastDay)).toString());
         data.put("执行月份", month.toString());
         data.put("惩罚种类", item[0]);
         data.put("处罚等级", item[1]);
@@ -419,7 +421,10 @@ public class DemoDataInitializer implements CommandLineRunner {
 
     /** 次月 2 日发布, 当月批次不晚于现在. */
     private LocalDateTime publishTime(YearMonth month) {
-        LocalDateTime time = month.plusMonths(1).atDay(2).atTime(9, 0);
+        return notAfterNow(month.plusMonths(1).atDay(2).atTime(9, 0));
+    }
+
+    private LocalDateTime notAfterNow(LocalDateTime time) {
         LocalDateTime now = LocalDateTime.now();
         return time.isAfter(now) ? now : time;
     }
