@@ -26,6 +26,9 @@ app:
     enabled: ${WECOM_ENABLED:false}
 
 management:
+  server:
+    # 监控端点单独监听, 只对内网或监控系统开放
+    port: ${MANAGEMENT_PORT:8081}
   endpoint:
     health:
       show-details: never

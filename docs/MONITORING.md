@@ -52,7 +52,7 @@ micrometer-registry-prometheus
 
 ## 3. 端点
 
-默认端口 `8080`:
+本地默认与业务共用端口 `8080`; `prod` profile 单独使用管理端口 `8081` (环境变量 `MANAGEMENT_PORT`):
 
 ```text
 GET /actuator/health       健康检查
@@ -68,7 +68,7 @@ Actuator 端点不经过 `/api/**` 的登录拦截器.
 
 - 只在内网或管理网暴露 `/actuator`
 - 通过反向代理限制来源 IP
-- 或使用独立管理端口 `management.server.port=8081`
+- 管理端口 `8081` 不对外开放
 - 不要把 `/actuator/prometheus` 暴露到公网
 
 ## 4. 自动采集的指标
@@ -219,7 +219,7 @@ host.docker.internal:8080/actuator/prometheus
 ```
 
 Linux 上 `extra_hosts` 已配置 `host.docker.internal:host-gateway`.
-如果应用不在宿主机, 修改 `ops/monitoring/prometheus.yml` 的 targets.
+如果应用不在宿主机, 或以 `prod` profile 运行 (端口 `8081`), 修改 `ops/monitoring/prometheus.yml` 的 targets.
 
 Prometheus job 名称:
 

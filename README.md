@@ -172,6 +172,8 @@ mvn -DskipTests package
 java -jar target/hr-manager-sys-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
 ```
 
+`prod` 下监控端点在单独的管理端口 `8081`, 见 [docs/MONITORING.md](docs/MONITORING.md).
+
 Flyway 会在启动时自动执行 `db/migration/mysql` 下的迁移, 不再手工执行 schema 文件.
 
 企业微信推送通过 `WECOM_*` 环境变量配置, 默认关闭. 详见 [docs/WECOM.md](docs/WECOM.md).
