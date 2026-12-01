@@ -85,6 +85,9 @@ app:
     agent-id: ${WECOM_AGENT_ID:}
     secret: ${WECOM_SECRET:}
     base-url: https://qyapi.weixin.qq.com
+  seed:
+    # 批量模拟数据, 仅本地演示使用
+    demo: false
     connect-timeout-ms: 3000
     read-timeout-ms: 5000
     use-employee-no-fallback: true

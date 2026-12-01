@@ -122,6 +122,7 @@
 
 - 增加 `app.seed.enabled`.
 - 默认开启, `application-prod.yml` 关闭.
+- 批量模拟数据另用 `app.seed.demo` (默认关闭, `prod` profile 下不加载), 基础种子保持精简供测试依赖.
 
 后果:
 

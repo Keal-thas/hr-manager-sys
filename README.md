@@ -178,6 +178,12 @@ Flyway 会在启动时自动执行 `db/migration/mysql` 下的迁移, 不再手�
 
 `prod` profile 默认关闭演示数据:
 
+基础种子数据 (账号, 部门和少量业务数据) 在空库启动时写入. 需要大批量模拟数据时开启 `app.seed.demo`, 用 Datafaker 追加约 500 名员工 (工号 20001 起, 密码同普通员工演示账号), 近 6 个月考勤, 处罚和通知, 只生成一次, 已有数据保留:
+
+```bash
+APP_SEED_DEMO=true mvn spring-boot:run
+```
+
 ```yaml
 app:
   seed:

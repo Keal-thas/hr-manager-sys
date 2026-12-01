@@ -117,7 +117,7 @@ public class AttendanceService {
         return batch;
     }
 
-    private void refreshLatest() {
+    public void refreshLatest() {
         AttendanceBatch latest = batchMapper.selectOne(Wrappers.<AttendanceBatch>lambdaQuery()
                 .orderByDesc(AttendanceBatch::getBatchYear)
                 .orderByDesc(AttendanceBatch::getBatchMonth)
