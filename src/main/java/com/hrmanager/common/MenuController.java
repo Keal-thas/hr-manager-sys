@@ -15,13 +15,13 @@ import java.util.List;
 @RequestMapping("/api")
 public class MenuController {
 
-    @Operation(summary = "当前用户可见菜单")
+    @Operation(summary = "当前用户可见菜单树")
     @GetMapping("/menus")
     public ApiResponse<List<MenuItem>> menus(HttpServletRequest request) {
         return ApiResponse.ok(Menus.forPermissions(SessionUtil.current(request).getPermissions()));
     }
 
-    @Operation(summary = "全部菜单", description = "用于角色授权, 需要 admin-role 权限.")
+    @Operation(summary = "全部菜单树", description = "用于角色授权, 需要 admin-role 权限.")
     @GetMapping("/admin/menus")
     public ApiResponse<List<MenuItem>> allMenus() {
         return ApiResponse.ok(Menus.ALL);

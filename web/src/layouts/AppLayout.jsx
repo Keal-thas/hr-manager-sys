@@ -2,9 +2,17 @@ import React, { useState } from 'react';
 import { Button, Layout, Menu, Space, Tag, Typography } from 'antd';
 import { LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined, UserOutlined } from '@ant-design/icons';
 
-const { Header, Sider, Content, Footer } = Layout;
+const { Header, Sider, Content } = Layout;
 
-export default function AppLayout({ session, menus, titles, view, onNavigate, onLogout, children }) {
+function toMenuItems(menus) {
+  return menus.map((item) => ({
+    key: item.code,
+    label: <span data-testid={`menu-${item.code}`}>{item.name}</span>,
+    children: item.children ? toMenuItems(item.children) : undefined
+  }));
+}
+
+export default function AppLayout({ session, menus, title, view, onNavigate, onLogout, children }) {
   const [collapsed, setCollapsed] = useState(false);
 
   return (
@@ -28,11 +36,9 @@ export default function AppLayout({ session, menus, titles, view, onNavigate, on
           theme="dark"
           mode="inline"
           selectedKeys={[view]}
+          defaultOpenKeys={menus.filter((item) => item.children).map((item) => item.code)}
           onClick={(event) => onNavigate(event.key)}
-          items={menus.map((item) => ({
-            key: item.code,
-            label: <span data-testid={`menu-${item.code}`}>{item.name}</span>
-          }))}
+          items={toMenuItems(menus)}
         />
       </Sider>
       <Layout>
@@ -48,7 +54,7 @@ export default function AppLayout({ session, menus, titles, view, onNavigate, on
               <Typography.Text type="secondary" className="app-brand">
                 人事综合管理系统
               </Typography.Text>
-              <div className="page-title" data-testid="page-title">{titles[view] || '首页'}</div>
+              <div className="page-title" data-testid="page-title">{title}</div>
             </div>
           </Space>
           <Space size={10} wrap>
@@ -60,7 +66,6 @@ export default function AppLayout({ session, menus, titles, view, onNavigate, on
         <Content className="app-content">
           <div className="app-content-inner" data-testid={`view-${view}`}>{children}</div>
         </Content>
-        <Footer className="app-footer">HR Manager · 考勤确认 · 消息通知 · 组织权限</Footer>
       </Layout>
     </Layout>
   );

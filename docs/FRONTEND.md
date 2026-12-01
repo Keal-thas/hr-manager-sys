@@ -28,7 +28,7 @@ web/
     theme.js                AntD 设计 token
     styles.css              全局设计变量, 布局和响应式
     layouts/
-      AppLayout.jsx         侧栏, 顶部栏, 内容区, 页脚
+      AppLayout.jsx         侧栏, 顶部栏, 内容区
     components/
       ErrorBoundary.jsx     页面级错误兜底
     views/
@@ -38,7 +38,7 @@ web/
       MyMessages.jsx        站内消息
       Profile.jsx           个人资料和改密
       AdminAttendance.jsx   考勤管理
-      AdminNotices.jsx      通知和模板
+      AdminNotices.jsx      通知发布, 通知模板
       AdminSystem.jsx       部门, 角色, 用户
   e2e/
     01-auth.spec.js
@@ -53,17 +53,17 @@ web/
 App
   Login                       未登录
   AppLayout                   已登录
-    Sider                     品牌区 + 菜单
+    Sider                     品牌区 + 树形菜单
     Header                    页面标题 + 用户信息 + 退出
     Content
       ErrorBoundary
         Dashboard | MyAttendance | MyMessages | Profile
         AdminAttendance | AdminNotices | AdminSystem
-    Footer
   初始密码 Modal                mustChangePassword 时强制弹出
 ```
 
-当前没有引入 React Router. 菜单 code 就是视图 key, 由 `App.jsx` 控制.
+当前没有引入 React Router. 叶子菜单的 code 就是视图 key, 由 `App.jsx` 控制; 一个菜单对应一个页面, 页面内不再用标签页重复菜单.
+菜单树由后端 `Menus` 定义, 分组节点只用于展示, 没有可见子菜单时不返回.
 这样保持单页演示简单, 后续如果要做深链接, 可以替换为 React Router 而不改页面 API.
 
 ### 3.1 考勤与消息页面要点
@@ -92,7 +92,7 @@ App
 --app-brand, --app-ink, --app-muted, --app-surface, --app-bg
 登录页居中卡片和渐变背景
 侧栏品牌块
-统一头部, 内容最大宽度, 页脚
+统一头部, 内容最大宽度
 签名画布
 900px 和 560px 两个响应式断点
 ```

@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Alert, Button, Card, Checkbox, Form, Input, Modal, Select, Space, Table, Tabs, Tag, message
+  Alert, Button, Card, Checkbox, Form, Input, Modal, Select, Space, Table, Tag, message
 } from 'antd';
 import api from '../api';
 
 export default function AdminNotices({ tab }) {
-  const [activeTab, setActiveTab] = useState(tab || 'notices');
   const [notices, setNotices] = useState([]);
   const [noticePage, setNoticePage] = useState(1);
   const [noticeSize, setNoticeSize] = useState(10);
@@ -43,14 +42,12 @@ export default function AdminNotices({ tab }) {
   };
 
   useEffect(() => {
-    setActiveTab(tab || 'notices');
-  }, [tab]);
-
-  useEffect(() => {
-    loadNotices(1, noticeSize);
     loadTemplates();
-    loadOptions();
-    api.get('/admin/wecom/status').then(setWecom).catch(() => {});
+    if (tab === 'notices') {
+      loadNotices(1, noticeSize);
+      loadOptions();
+      api.get('/admin/wecom/status').then(setWecom).catch(() => {});
+    }
   }, []);
 
   const publish = async (values) => {
@@ -130,100 +127,86 @@ export default function AdminNotices({ tab }) {
               : '企业微信推送未启用, 当前仅发送站内消息'}
         />
       ) : null}
-      <Tabs
-        activeKey={activeTab}
-        onChange={setActiveTab}
-        items={[
-          {
-            key: 'notices',
-            label: '通知列表',
-            children: (
-              <>
-                <Space style={{ marginBottom: 12 }}>
-                  <Button type="primary" onClick={() => { publishForm.resetFields(); setPublishOpen(true); }}>发布通知</Button>
-                </Space>
-                <Table
-                  rowKey="id"
-                  dataSource={notices}
-                  pagination={{
-                    current: noticePage,
-                    pageSize: noticeSize,
-                    total: noticeTotal,
-                    onChange: (p, s) => {
-                      setNoticePage(p);
-                      setNoticeSize(s);
-                      loadNotices(p, s);
-                    }
-                  }}
-                  columns={[
-                    { title: '标题', dataIndex: 'title' },
-                    { title: '目标', dataIndex: 'targetType', width: 100, render: (v) => <Tag color="blue">{v}</Tag> },
-                    { title: '状态', dataIndex: 'status', width: 100, render: (v) => <Tag color="green">{v}</Tag> },
-                    { title: '发布时间', dataIndex: 'createdAt', width: 180 }
-                  ]}
-                />
-              </>
-            )
-          },
-          {
-            key: 'templates',
-            label: '通知模板',
-            children: (
-              <>
-                <Space wrap style={{ marginBottom: 12 }}>
-                  <Button type="primary" onClick={() => openTemplate(null)}>新建模板</Button>
-                  <Input.Search
-                    placeholder="模板标题"
-                    allowClear
-                    onSearch={(value) => {
-                      setTemplateKeyword(value);
-                      loadTemplates(value, templateStatus);
-                    }}
-                    style={{ width: 220 }}
-                  />
-                  <Select
-                    value={templateStatus}
-                    style={{ width: 120 }}
-                    onChange={(value) => {
-                      setTemplateStatus(value);
-                      loadTemplates(templateKeyword, value);
-                    }}
-                    options={[
-                      { value: 'ALL', label: '全部' },
-                      { value: 'ACTIVE', label: '有效' },
-                      { value: 'DISABLED', label: '失效' }
-                    ]}
-                  />
-                </Space>
-                <Table
-                  rowKey="id"
-                  dataSource={templates}
-                  pagination={false}
-                  columns={[
-                    { title: '标题', dataIndex: 'title' },
-                    { title: '内容', dataIndex: 'content' },
-                    { title: '状态', dataIndex: 'status', width: 100, render: (v) => <Tag>{v}</Tag> },
-                    {
-                      title: '操作',
-                      width: 160,
-                      render: (_, row) => (
-                        <Space>
-                          <Button size="small" onClick={() => openTemplate(row)}>编辑</Button>
-                          {row.status === 'ACTIVE' ? (
-                            <Button size="small" danger onClick={() => disableTemplate(row.id)}>停用</Button>
-                          ) : (
-                            <Button size="small" onClick={() => restoreTemplate(row.id)}>恢复</Button>
-                          )}
-                        </Space>
-                      )
-                    }
-                  ]}
-                />
-              </>
-            )
-          }
-        ]}
-      />
+      {tab === 'notices' ? (
+        <>
+          <Space style={{ marginBottom: 12 }}>
+            <Button type="primary" onClick={() => { publishForm.resetFields(); setPublishOpen(true); }}>发布通知</Button>
+          </Space>
+          <Table
+            rowKey="id"
+            dataSource={notices}
+            pagination={{
+              current: noticePage,
+              pageSize: noticeSize,
+              total: noticeTotal,
+              onChange: (p, s) => {
+                setNoticePage(p);
+                setNoticeSize(s);
+                loadNotices(p, s);
+              }
+            }}
+            columns={[
+              { title: '标题', dataIndex: 'title' },
+              { title: '目标', dataIndex: 'targetType', width: 100, render: (v) => <Tag color="blue">{v}</Tag> },
+              { title: '状态', dataIndex: 'status', width: 100, render: (v) => <Tag color="green">{v}</Tag> },
+              { title: '发布时间', dataIndex: 'createdAt', width: 180 }
+            ]}
+          />
+        </>
+      ) : null}
+      {tab === 'templates' ? (
+        <>
+          <Space wrap style={{ marginBottom: 12 }}>
+            <Button type="primary" onClick={() => openTemplate(null)}>新建模板</Button>
+            <Input.Search
+              placeholder="模板标题"
+              allowClear
+              onSearch={(value) => {
+                setTemplateKeyword(value);
+                loadTemplates(value, templateStatus);
+              }}
+              style={{ width: 220 }}
+            />
+            <Select
+              value={templateStatus}
+              style={{ width: 120 }}
+              onChange={(value) => {
+                setTemplateStatus(value);
+                loadTemplates(templateKeyword, value);
+              }}
+              options={[
+                { value: 'ALL', label: '全部' },
+                { value: 'ACTIVE', label: '有效' },
+                { value: 'DISABLED', label: '失效' }
+              ]}
+            />
+          </Space>
+          <Table
+            rowKey="id"
+            dataSource={templates}
+            pagination={false}
+            columns={[
+              { title: '标题', dataIndex: 'title' },
+              { title: '内容', dataIndex: 'content' },
+              { title: '状态', dataIndex: 'status', width: 100, render: (v) => <Tag>{v}</Tag> },
+              {
+                title: '操作',
+                width: 160,
+                render: (_, row) => (
+                  <Space>
+                    <Button size="small" onClick={() => openTemplate(row)}>编辑</Button>
+                    {row.status === 'ACTIVE' ? (
+                      <Button size="small" danger onClick={() => disableTemplate(row.id)}>停用</Button>
+                    ) : (
+                      <Button size="small" onClick={() => restoreTemplate(row.id)}>恢复</Button>
+                    )}
+                  </Space>
+                )
+              }
+            ]}
+          />
+        </>
+      ) : null}
 
       <Modal
         title="发布通知"

@@ -13,18 +13,7 @@ import AdminAttendance from './views/AdminAttendance';
 import AdminNotices from './views/AdminNotices';
 import AdminSystem from './views/AdminSystem';
 
-const titles = {
-  dashboard: '首页',
-  'my-attendance': '我的考勤',
-  'my-messages': '消息通知',
-  profile: '个人中心',
-  'admin-attendance': '考勤管理',
-  'admin-notice': '通知发布',
-  'admin-template': '通知模板',
-  'admin-dept': '部门管理',
-  'admin-role': '角色管理',
-  'admin-user': '用户管理'
-};
+const leafMenus = (menus) => menus.flatMap((item) => (item.children ? leafMenus(item.children) : [item]));
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -42,17 +31,19 @@ export default function App() {
     return () => window.removeEventListener('app:unauthorized', unauthorized);
   }, []);
 
+  const menus = session?.menus || [];
+  const pages = leafMenus(menus);
+  const title = pages.find((item) => item.code === view)?.name || '首页';
+
   useEffect(() => {
-    if (!session) return;
-    const menus = session.menus || [];
-    if (menus.length && !menus.some((item) => item.code === view)) {
-      setView(menus[0].code);
+    if (pages.length && !pages.some((item) => item.code === view)) {
+      setView(pages[0].code);
     }
   }, [session]);
 
   useEffect(() => {
-    document.title = session ? `${titles[view] || '首页'} · 人事综合管理系统` : '人事综合管理系统';
-  }, [session, view]);
+    document.title = session ? `${title} · 人事综合管理系统` : '人事综合管理系统';
+  }, [session, title]);
 
   const logout = async () => {
     try {
@@ -91,8 +82,6 @@ export default function App() {
     return <Login onLogin={(data) => { setSession(data); setView('dashboard'); }} />;
   }
 
-  const menus = session.menus || [];
-
   const renderView = () => {
     switch (view) {
       case 'dashboard':
@@ -106,15 +95,15 @@ export default function App() {
       case 'admin-attendance':
         return <AdminAttendance />;
       case 'admin-notice':
-        return <AdminNotices tab="notices" />;
+        return <AdminNotices key="notices" tab="notices" />;
       case 'admin-template':
-        return <AdminNotices tab="templates" />;
+        return <AdminNotices key="templates" tab="templates" />;
       case 'admin-dept':
-        return <AdminSystem tab="departments" />;
+        return <AdminSystem key="departments" tab="departments" />;
       case 'admin-role':
-        return <AdminSystem tab="roles" />;
+        return <AdminSystem key="roles" tab="roles" />;
       case 'admin-user':
-        return <AdminSystem tab="users" />;
+        return <AdminSystem key="users" tab="users" />;
       default:
         return <Dashboard session={session} />;
     }
@@ -125,7 +114,7 @@ export default function App() {
       <AppLayout
         session={session}
         menus={menus}
-        titles={titles}
+        title={title}
         view={view}
         onNavigate={setView}
         onLogout={logout}

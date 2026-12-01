@@ -105,14 +105,6 @@ body {
   margin: 0 auto;
 }
 
-.app-footer {
-  padding: 8px 24px 20px;
-  text-align: center;
-  color: var(--app-muted);
-  background: transparent;
-  font-size: 12px;
-}
-
 .grid-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -143,8 +135,7 @@ body {
 }
 
 @media (max-width: 560px) {
-  .app-brand,
-  .app-footer {
+  .app-brand {
     display: none;
   }
 

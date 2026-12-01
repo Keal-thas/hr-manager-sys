@@ -46,7 +46,7 @@
 
 ## 前端
 
-`web/src` 下按 `views`, `layouts`, `components`, `api.js`, `theme.js` 组织, 没有路由库, 通过 `view` 状态切换页面. 菜单由 `/api/auth/me` 返回. 交互元素带 `data-testid`.
+`web/src` 下按 `views`, `layouts`, `components`, `api.js`, `theme.js` 组织, 没有路由库, 通过 `view` 状态切换页面. 树形菜单由 `/api/auth/me` 返回. 交互元素带 `data-testid`.
 
 ## 可观测性
 

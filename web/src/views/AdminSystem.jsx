@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Button, Card, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table, Tabs, Tag, message
+  Button, Card, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table, Tag, TreeSelect, message
 } from 'antd';
 import api from '../api';
 
 export default function AdminSystem({ tab }) {
-  const [activeTab, setActiveTab] = useState(tab || 'departments');
   const [depts, setDepts] = useState([]);
   const [deptFlat, setDeptFlat] = useState([]);
   const [deptOpen, setDeptOpen] = useState(false);
@@ -51,14 +50,16 @@ export default function AdminSystem({ tab }) {
   };
 
   useEffect(() => {
-    setActiveTab(tab || 'departments');
-  }, [tab]);
-
-  useEffect(() => {
-    loadDepts();
-    loadRoles();
-    loadMenus();
-    loadUsers(1, userSize, '');
+    if (tab === 'departments') {
+      loadDepts();
+    } else if (tab === 'roles') {
+      loadRoles();
+      loadMenus();
+    } else {
+      loadUsers(1, userSize, '');
+      loadDepts();
+      loadRoles();
+    }
   }, []);
 
   const openDept = (record) => {
@@ -176,140 +177,122 @@ export default function AdminSystem({ tab }) {
 
   return (
     <Card data-testid="admin-system-page">
-      <Tabs
-        activeKey={activeTab}
-        onChange={setActiveTab}
-        items={[
-          {
-            key: 'departments',
-            label: '部门管理',
-            children: (
-              <>
-                <Space style={{ marginBottom: 12 }}>
-                  <Button type="primary" onClick={() => openDept(null)}>新增部门</Button>
-                </Space>
-                <Table
-                  rowKey="id"
-                  dataSource={depts}
-                  pagination={false}
-                  defaultExpandAllRows
-                  columns={[
-                    { title: '部门编码', dataIndex: 'code', width: 150 },
-                    { title: '部门名称', dataIndex: 'name' },
-                    { title: '层级', dataIndex: 'level', width: 90 },
-                    { title: '排序', dataIndex: 'sort', width: 90 },
-                    {
-                      title: '操作',
-                      width: 180,
-                      render: (_, row) => (
-                        <Space>
-                          <Button size="small" onClick={() => openDept(row)}>编辑</Button>
-                          <Popconfirm title="确认删除该部门？" onConfirm={() => removeDept(row.id)}>
-                            <Button size="small" danger>删除</Button>
-                          </Popconfirm>
-                        </Space>
-                      )
-                    }
-                  ]}
-                />
-              </>
-            )
-          },
-          {
-            key: 'roles',
-            label: '角色管理',
-            children: (
-              <>
-                <Space style={{ marginBottom: 12 }}>
-                  <Button type="primary" onClick={() => openRole(null)}>新增角色</Button>
-                </Space>
-                <Table
-                  rowKey="id"
-                  dataSource={roles}
-                  pagination={false}
-                  columns={[
-                    { title: '编码', dataIndex: 'code', width: 140 },
-                    { title: '名称', dataIndex: 'name', width: 160 },
-                    { title: '权限', dataIndex: 'permissions' },
-                    { title: '状态', dataIndex: 'status', width: 100, render: (v) => <Tag color={v === 'ACTIVE' ? 'green' : 'default'}>{v}</Tag> },
-                    {
-                      title: '操作',
-                      width: 160,
-                      render: (_, row) => (
-                        <Space>
-                          <Button size="small" onClick={() => openRole(row)}>编辑</Button>
-                          <Popconfirm title="确认停用该角色？" onConfirm={() => disableRole(row.id)}>
-                            <Button size="small" danger>停用</Button>
-                          </Popconfirm>
-                        </Space>
-                      )
-                    }
-                  ]}
-                />
-              </>
-            )
-          },
-          {
-            key: 'users',
-            label: '用户管理',
-            children: (
-              <>
-                <Space style={{ marginBottom: 12 }}>
-                  <Button type="primary" onClick={() => openUser(null)}>新增用户</Button>
-                  <Input.Search
-                    placeholder="工号 / 姓名 / 手机号"
-                    allowClear
-                    onSearch={(value) => {
-                      setUserKeyword(value);
-                      setUserPage(1);
-                      loadUsers(1, userSize, value);
-                    }}
-                  />
-                </Space>
-                <Table
-                  rowKey="id"
-                  dataSource={users}
-                  pagination={{
-                    current: userPage,
-                    pageSize: userSize,
-                    total: userTotal,
-                    showSizeChanger: true,
-                    onChange: (p, s) => {
-                      setUserPage(p);
-                      setUserSize(s);
-                      loadUsers(p, s, userKeyword);
-                    }
-                  }}
-                  columns={[
-                    { title: '工号', dataIndex: 'employeeNo', width: 110 },
-                    { title: '姓名', dataIndex: 'name', width: 120 },
-                    { title: '部门', dataIndex: 'departmentName', width: 160 },
-                    { title: '角色', dataIndex: 'roleName', width: 130 },
-                    { title: '手机号', dataIndex: 'phone', width: 140 },
-                    { title: '企业微信', dataIndex: 'wecomUserId', width: 150, render: (v) => v || <span className="muted">跟随工号</span> },
-                    { title: '状态', dataIndex: 'status', width: 100, render: (v) => <Tag color={v === 'ACTIVE' ? 'green' : 'red'}>{v}</Tag> },
-                    {
-                      title: '操作',
-                      width: 280,
-                      render: (_, row) => (
-                        <Space wrap>
-                          <Button size="small" onClick={() => openUser(row)}>编辑</Button>
-                          <Popconfirm title="确认重置密码为 bydpcic@123？" onConfirm={() => resetPassword(row.id)}>
-                            <Button size="small">重置密码</Button>
-                          </Popconfirm>
-                          <Popconfirm title="确认切换用户状态？" onConfirm={() => toggleUser(row)}>
-                            <Button size="small" danger={row.status === 'ACTIVE'}>{row.status === 'ACTIVE' ? '停用' : '启用'}</Button>
-                          </Popconfirm>
-                        </Space>
-                      )
-                    }
-                  ]}
-                />
-              </>
-            )
-          }
-        ]}
-      />
+      {tab === 'departments' ? (
+        <>
+          <Space style={{ marginBottom: 12 }}>
+            <Button type="primary" onClick={() => openDept(null)}>新增部门</Button>
+          </Space>
+          <Table
+            rowKey="id"
+            dataSource={depts}
+            pagination={false}
+            defaultExpandAllRows
+            columns={[
+              { title: '部门编码', dataIndex: 'code', width: 150 },
+              { title: '部门名称', dataIndex: 'name' },
+              { title: '层级', dataIndex: 'level', width: 90 },
+              { title: '排序', dataIndex: 'sort', width: 90 },
+              {
+                title: '操作',
+                width: 180,
+                render: (_, row) => (
+                  <Space>
+                    <Button size="small" onClick={() => openDept(row)}>编辑</Button>
+                    <Popconfirm title="确认删除该部门？" onConfirm={() => removeDept(row.id)}>
+                      <Button size="small" danger>删除</Button>
+                    </Popconfirm>
+                  </Space>
+                )
+              }
+            ]}
+          />
+        </>
+      ) : null}
+      {tab === 'roles' ? (
+        <>
+          <Space style={{ marginBottom: 12 }}>
+            <Button type="primary" onClick={() => openRole(null)}>新增角色</Button>
+          </Space>
+          <Table
+            rowKey="id"
+            dataSource={roles}
+            pagination={false}
+            columns={[
+              { title: '编码', dataIndex: 'code', width: 140 },
+              { title: '名称', dataIndex: 'name', width: 160 },
+              { title: '权限', dataIndex: 'permissions' },
+              { title: '状态', dataIndex: 'status', width: 100, render: (v) => <Tag color={v === 'ACTIVE' ? 'green' : 'default'}>{v}</Tag> },
+              {
+                title: '操作',
+                width: 160,
+                render: (_, row) => (
+                  <Space>
+                    <Button size="small" onClick={() => openRole(row)}>编辑</Button>
+                    <Popconfirm title="确认停用该角色？" onConfirm={() => disableRole(row.id)}>
+                      <Button size="small" danger>停用</Button>
+                    </Popconfirm>
+                  </Space>
+                )
+              }
+            ]}
+          />
+        </>
+      ) : null}
+      {tab === 'users' ? (
+        <>
+          <Space style={{ marginBottom: 12 }}>
+            <Button type="primary" onClick={() => openUser(null)}>新增用户</Button>
+            <Input.Search
+              placeholder="工号 / 姓名 / 手机号"
+              allowClear
+              onSearch={(value) => {
+                setUserKeyword(value);
+                setUserPage(1);
+                loadUsers(1, userSize, value);
+              }}
+            />
+          </Space>
+          <Table
+            rowKey="id"
+            dataSource={users}
+            pagination={{
+              current: userPage,
+              pageSize: userSize,
+              total: userTotal,
+              showSizeChanger: true,
+              onChange: (p, s) => {
+                setUserPage(p);
+                setUserSize(s);
+                loadUsers(p, s, userKeyword);
+              }
+            }}
+            columns={[
+              { title: '工号', dataIndex: 'employeeNo', width: 110 },
+              { title: '姓名', dataIndex: 'name', width: 120 },
+              { title: '部门', dataIndex: 'departmentName', width: 160 },
+              { title: '角色', dataIndex: 'roleName', width: 130 },
+              { title: '手机号', dataIndex: 'phone', width: 140 },
+              { title: '企业微信', dataIndex: 'wecomUserId', width: 150, render: (v) => v || <span className="muted">跟随工号</span> },
+              { title: '状态', dataIndex: 'status', width: 100, render: (v) => <Tag color={v === 'ACTIVE' ? 'green' : 'red'}>{v}</Tag> },
+              {
+                title: '操作',
+                width: 280,
+                render: (_, row) => (
+                  <Space wrap>
+                    <Button size="small" onClick={() => openUser(row)}>编辑</Button>
+                    <Popconfirm title="确认重置密码为 bydpcic@123？" onConfirm={() => resetPassword(row.id)}>
+                      <Button size="small">重置密码</Button>
+                    </Popconfirm>
+                    <Popconfirm title="确认切换用户状态？" onConfirm={() => toggleUser(row)}>
+                      <Button size="small" danger={row.status === 'ACTIVE'}>{row.status === 'ACTIVE' ? '停用' : '启用'}</Button>
+                    </Popconfirm>
+                  </Space>
+                )
+              }
+            ]}
+          />
+        </>
+      ) : null}
 
       <Modal title={editingDept ? '编辑部门' : '新增部门'} open={deptOpen} onCancel={() => setDeptOpen(false)} footer={null}>
         <Form form={deptForm} layout="vertical" onFinish={saveDept}>
@@ -337,7 +320,13 @@ export default function AdminSystem({ tab }) {
             <Input />
           </Form.Item>
           <Form.Item name="permissions" label="权限菜单">
-            <Select mode="multiple" options={menuOptions.map((item) => ({ value: item.code, label: item.name }))} />
+            <TreeSelect
+              treeCheckable
+              treeDefaultExpandAll
+              showCheckedStrategy={TreeSelect.SHOW_CHILD}
+              treeData={menuOptions}
+              fieldNames={{ label: 'name', value: 'code', children: 'children' }}
+            />
           </Form.Item>
           <Button type="primary" htmlType="submit" block>保存</Button>
         </Form>
