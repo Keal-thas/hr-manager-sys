@@ -605,7 +605,7 @@ public class AttendanceService {
         item.setData(excelService.fromJson(record.getDataJson()));
         item.setPenalties(penaltyViews(record.getBatchId(), record.getEmployeeNo()));
         if (includeSignature) {
-            item.setSignatureImage(record.getSignatureImage());
+            item.setSignatureImage(recordMapper.selectSignatureImage(record.getId()));
         }
         return item;
     }
