@@ -206,7 +206,7 @@ app:
 
 ## 文件存储
 
-导入的原文件和签名图片存 S3 协议对象存储. 旧版本存在数据库里的签名在启动时自动复制过去, 原列 `attendance_record.signature_image` 暂时保留, 核对无误后再用新迁移删除. 配置项: `S3_ENDPOINT` (默认 `http://127.0.0.1:9000`), `S3_ACCESS_KEY`, `S3_SECRET_KEY`, 可选 `S3_REGION`, `S3_BUCKET` (默认 `us-east-1`, `hr-files`). 缺少密钥时应用拒绝启动, 桶不存在时自动创建.
+导入的原文件和签名图片存 S3 协议对象存储. 每个文件在表 `file_object` 登记大小, 摘要和过期时间, 供后续定时清理使用; 默认不过期, 可用 `app.storage.retention-days.<类别>` 设置保留天数 (类别: `signature`, `attendance`, `penalty`, `offline_signature`, `notice_recipient`), 只影响新文件, 清理任务尚未实现. 旧的数据库签名列已由 V6 删除; 从更早版本升级须先运行一次 V5 版本, 让签名复制到对象存储. 配置项: `S3_ENDPOINT` (默认 `http://127.0.0.1:9000`), `S3_ACCESS_KEY`, `S3_SECRET_KEY`, 可选 `S3_REGION`, `S3_BUCKET` (默认 `us-east-1`, `hr-files`). 缺少密钥时应用拒绝启动, 桶不存在时自动创建.
 
 本地对象存储用 pgsty/silo (社区维护的 MinIO 分支), 启动方式见快速启动, 管理页面 http://127.0.0.1:9001. 开发, 测试, E2E 和 CI 走同一套 S3 实现, 只是桶不同 (`hr-files`, `hr-test`, `hr-e2e`). 生产环境需备份存储数据, 且只在内网开放.
 

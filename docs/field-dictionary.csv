@@ -15,7 +15,7 @@ attendance_record,user_id,user_id,用户,K,integer,FK sys_user.id,N,按工号匹
 attendance_record,name,name,姓名,T,string,等于用户姓名,Y,考勤清单,通用,Y,Y,快照
 attendance_record,department_name,department_name,部门,C,string,,Y,用户主数据,通用,N,Y,按工号查; 忽略文件值; 快照
 attendance_record,status,status,考勤状态,S,enum,UNREAD/READ/CONFIRMED,Y,流程,通用,N,N,
-attendance_record,signature_image,signature_image,签名图片,T,string,base64,N,用户操作,通用,N,Y,
+attendance_record,signature_key,signature_key,签名文件键,T,string,对象存储键,N,用户操作,通用,N,Y,
 attendance_record,signature_time,signature_time,签名时间,A,datetime,,N,系统,通用,N,Y,
 attendance_record,agree,agree,是否同意,S,boolean,,N,用户勾选,通用,N,Y,
 attendance_record,data_json,data_json,考勤负载,T,string,见 data_json 字段,N,系统组装,通用,N,N,

@@ -50,7 +50,7 @@
 决策:
 
 - 前端 canvas 生成 PNG base64.
-- 存 `signature_image`.
+- 初版存 `signature_image` 列, 后改存对象存储, 见 ADR-015.
 
 后果:
 

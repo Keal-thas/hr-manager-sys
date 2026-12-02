@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hrmanager.common.BusinessException;
 import com.hrmanager.common.LoginUser;
 import com.hrmanager.common.PageResult;
-import com.hrmanager.integration.storage.FileStorage;
+import com.hrmanager.integration.storage.FileStore;
 import com.hrmanager.integration.transfer.dto.StoredFile;
 import com.hrmanager.integration.transfer.entity.FileTransferLog;
 import com.hrmanager.integration.transfer.mapper.FileTransferLogMapper;
@@ -17,13 +17,8 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Locale;
-import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
@@ -39,10 +34,9 @@ import java.util.regex.Pattern;
 public class TransferLogService {
 
     private static final Pattern EXTENSION = Pattern.compile("\\.[A-Za-z0-9]{1,10}$");
-    private static final DateTimeFormatter KEY_MONTH = DateTimeFormatter.ofPattern("yyyy/MM");
 
     private final FileTransferLogMapper mapper;
-    private final FileStorage storage;
+    private final FileStore store;
 
     /**
      * 先保存原文件再执行导入, 成败都记录.
@@ -80,7 +74,7 @@ public class TransferLogService {
         FileTransferLog entry = entry("DOWNLOAD", operator, TransferBizType.valueOf(source.getBizType()),
                 source.getBizId(), "下载记录 " + id + " 的原文件");
         entry.setFileName(source.getFileName());
-        byte[] content = run(entry, () -> storage.get(source.getStorageKey()));
+        byte[] content = run(entry, () -> store.load(source.getStorageKey()));
         describe(entry, content);
         save(entry);
         return new StoredFile(source.getFileName(), content);
@@ -109,11 +103,8 @@ public class TransferLogService {
         try {
             byte[] content = file.getBytes();
             describe(entry, content);
-            // 键里只放业务类型, 月份和随机编号, 不带个人信息
-            String key = entry.getBizType().toLowerCase(Locale.ROOT) + "/" + LocalDate.now().format(KEY_MONTH)
-                    + "/" + UUID.randomUUID() + extension(fileName);
-            storage.put(key, content, file.getContentType());
-            entry.setStorageKey(key);
+            entry.setStorageKey(store.store(entry.getBizType().toLowerCase(Locale.ROOT), extension(fileName),
+                    content, file.getContentType()));
         } catch (IOException | RuntimeException ex) {
             log.error("failed to archive uploaded file", ex);
             fail(entry, "原文件保存失败");
@@ -166,16 +157,7 @@ public class TransferLogService {
 
     private void describe(FileTransferLog entry, byte[] content) {
         entry.setFileSize((long) content.length);
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(content);
-            StringBuilder hex = new StringBuilder(digest.length * 2);
-            for (byte value : digest) {
-                hex.append(String.format("%02x", value & 0xff));
-            }
-            entry.setSha256(hex.toString());
-        } catch (NoSuchAlgorithmException ex) {
-            throw new IllegalStateException(ex);
-        }
+        entry.setSha256(FileStore.sha256(content));
     }
 
     private String extension(String fileName) {

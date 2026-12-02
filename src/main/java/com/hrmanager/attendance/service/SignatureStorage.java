@@ -1,16 +1,13 @@
 package com.hrmanager.attendance.service;
 
 import com.hrmanager.common.BusinessException;
-import com.hrmanager.integration.storage.FileStorage;
+import com.hrmanager.integration.storage.FileStore;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -23,7 +20,7 @@ import java.util.regex.Pattern;
 public class SignatureStorage {
 
     private static final Pattern DATA_URL = Pattern.compile("^data:([\\w.+-]+/[\\w.+-]+);base64,(.*)$", Pattern.DOTALL);
-    private static final DateTimeFormatter KEY_MONTH = DateTimeFormatter.ofPattern("yyyy/MM");
+    private static final String CATEGORY = "signature";
 
     /** 内容类型与扩展名, 读取时按扩展名还原类型. */
     private static final Map<String, String> EXTENSIONS = new LinkedHashMap<>();
@@ -37,7 +34,7 @@ public class SignatureStorage {
         EXTENSIONS.put("application/pdf", "pdf");
     }
 
-    private final FileStorage storage;
+    private final FileStore store;
 
     public boolean supports(String contentType) {
         return EXTENSIONS.containsKey(contentType);
@@ -63,10 +60,7 @@ public class SignatureStorage {
         if (extension == null) {
             throw new BusinessException("仅支持图片或PDF签字文件");
         }
-        // 键里不带个人信息
-        String key = "signature/" + LocalDate.now().format(KEY_MONTH) + "/" + UUID.randomUUID() + "." + extension;
-        storage.put(key, content, contentType);
-        return key;
+        return store.store(CATEGORY, "." + extension, content, contentType);
     }
 
     public String loadDataUrl(String key) {
@@ -76,6 +70,6 @@ public class SignatureStorage {
                 .map(Map.Entry::getKey)
                 .findFirst()
                 .orElse("application/octet-stream");
-        return "data:" + contentType + ";base64," + Base64.getEncoder().encodeToString(storage.get(key));
+        return "data:" + contentType + ";base64," + Base64.getEncoder().encodeToString(store.load(key));
     }
 }
