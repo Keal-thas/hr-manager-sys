@@ -102,11 +102,10 @@ http://localhost:8080/actuator/prometheus
 本地 Prometheus + Grafana:
 
 ```bash
-cd ops/monitoring
-docker compose up -d
+bash scripts/monitoring.sh
 ```
 
-Grafana: `http://localhost:3000`, Prometheus: `http://localhost:9090`.
+Grafana: `http://127.0.0.1:3000` (密码见 `ops/monitoring/.env`), Prometheus: `http://127.0.0.1:9090`. 指标存 Prometheus 硬盘, 默认保留 90 天; 全部自建, 不依赖云服务.
 
 首次启动会自动建表并写入演示数据 (Flyway 迁移 + `DataInitializer`).
 

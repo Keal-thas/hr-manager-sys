@@ -168,66 +168,42 @@ curl -s http://localhost:8080/actuator/prometheus | grep hr_business || echo "no
 
 ## 6. Prometheus + Grafana
 
+全部自建, 只需要内网, 不依赖任何云服务.
+
 启动:
 
 ```bash
-cd ops/monitoring
-docker compose up -d
+bash scripts/monitoring.sh
 ```
 
-访问:
+脚本首次运行生成 `ops/monitoring/.env` (随机 Grafana 密码, 不入库), 启动后等待就绪. 访问:
 
 ```text
-Prometheus   http://localhost:9090
-Grafana      http://localhost:3000
+Prometheus   http://127.0.0.1:9090
+Grafana      http://127.0.0.1:3000   账号 admin, 密码见 ops/monitoring/.env
 ```
 
-Grafana 默认账号:
+数据存储:
 
-```text
-admin / admin
+- 指标在应用进程内存里, 重启归零; Prometheus 每 15 秒拉取并写入自己的硬盘 (命名卷 `prometheus-data`), 历史和趋势靠它.
+- 默认保留 90 天, `PROM_RETENTION` 修改, 例如 `PROM_RETENTION=180d`.
+- Grafana 的设置在命名卷 `grafana-data`. 容器重建不丢数据, 删卷才会清空.
+- 不把指标写进业务 MySQL: 重启后的计数器归零要自己处理, 数据量大, 且监控写入会和业务争用同一个库.
+
+监听地址:
+
+- 默认只绑本机. 要让内网其他机器访问, 在 `ops/monitoring/.env` 加 `MONITORING_BIND=0.0.0.0`, 并用防火墙限制来源.
+
+被监控的应用在 `ops/monitoring/targets.yml`, 修改后自动生效:
+
+```yaml
+- targets:
+    - 10.0.0.12:8081      # prod profile 的管理端口
+  labels:
+    application: hr-manager-sys
 ```
 
-可以用环境变量覆盖, 不要把自定义密码提交到仓库:
-
-```bash
-GRAFANA_ADMIN_PASSWORD='<local-password>' docker compose up -d
-```
-
-Grafana 会自动加载:
-
-```text
-ops/monitoring/grafana/dashboards/hr-manager-technical.json
-```
-
-面板:
-
-- HTTP 5xx 比例
-- P95 延迟
-- 进程 CPU
-- Druid pending
-- 接口 QPS
-- HTTP 状态码分布
-- JVM 堆
-- JVM 线程数
-- Druid 连接数
-
-Prometheus 抓取目标:
-
-```text
-host.docker.internal:8080/actuator/prometheus
-```
-
-Linux 上 `extra_hosts` 已配置 `host.docker.internal:host-gateway`.
-如果应用不在宿主机, 或以 `prod` profile 运行 (端口 `8081`), 修改 `ops/monitoring/prometheus.yml` 的 targets.
-
-Prometheus job 名称:
-
-```text
-hr-manager-technical
-```
-
-配置里会主动 drop `hr_business_.*`, 作为业务指标不进监控链路的保护.
+Grafana 自动加载 `ops/monitoring/grafana/dashboards/hr-manager-technical.json`, 其中包含按 uri 的请求速率, 最慢的 10 个接口 (P95), 近 1 小时出现 5xx 的接口.
 
 ## 7. 告警规则
 
