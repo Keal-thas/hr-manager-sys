@@ -18,3 +18,6 @@ tools/export-pandoc/.build/
 py-e2e/.pytest_cache/
 py-e2e/__pycache__/
 py-e2e/artifacts/
+
+# 监控依赖账号配置 (含密码)
+ops/monitoring/mysqld-exporter.cnf

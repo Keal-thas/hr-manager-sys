@@ -2,7 +2,7 @@
 # 密钥放在同目录的 .env (不入库): S3_ACCESS_KEY, S3_SECRET_KEY
 services:
   storage:
-    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z
+    image: ${IMAGE_REGISTRY:-}pgsty/silo:RELEASE.2026-11-12T00-00-00Z
     container_name: hr-storage
     restart: "no"
     command: server /data --console-address ":9001"

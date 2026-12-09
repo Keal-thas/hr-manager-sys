@@ -63,3 +63,4 @@
 ```
 
 公有仓库只放密码保护压缩包, 密码由项目所有者单独提供, 不写入仓库.
+- 可观测性: 指标和看板已完成; 告警通知 (Alertmanager + 企微) 待企微环境就绪后做; 日志集中 (Loki) 未做; 链路追踪暂不做, 日志已预留 trace_id. 生产镜像走 Harbor, 用 `IMAGE_REGISTRY` 指定前缀. 见 `docs/MONITORING.md`.

@@ -52,3 +52,49 @@ groups:
         annotations:
           summary: Druid connection pool saturated
           description: "Pending {{ $value }} or active/max ratio above 90%."
+
+  - name: hr-manager-dependencies
+    rules:
+      - alert: HostDiskAlmostFull
+        expr: |
+          (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}
+            / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}) < 0.15
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Disk free space below 15%
+          description: "{{ $labels.mountpoint }} has {{ $value | humanizePercentage }} free."
+
+      - alert: HostMemoryLow
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Available memory below 10%
+
+      - alert: MysqlDown
+        expr: mysql_up == 0 or up{job="hr-mysql"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: MySQL is unreachable
+          description: mysqld-exporter cannot connect to MySQL or Prometheus cannot scrape the exporter.
+
+      - alert: MysqlTooManyConnections
+        expr: mysql_global_status_threads_connected / mysql_global_variables_max_connections > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: MySQL connections above 80% of max_connections
+
+      - alert: NodeExporterDown
+        expr: up{job="hr-node"} == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Host metrics are not being collected

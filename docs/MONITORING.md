@@ -206,6 +206,27 @@ Grafana      http://127.0.0.1:3000   账号 admin, 密码见 ops/monitoring/.env
 
 Grafana 自动加载 `ops/monitoring/grafana/dashboards/hr-manager-technical.json`, 其中包含按 uri 的请求速率, 最慢的 10 个接口 (P95), 近 1 小时出现 5xx 的接口.
 
+### 6.1 依赖监控和镜像仓库
+
+主机和 MySQL 的监控默认不启动, 需要时:
+
+```bash
+cp ops/monitoring/mysqld-exporter.cnf.example ops/monitoring/mysqld-exporter.cnf   # 填 MySQL 监控账号, 不入库
+COMPOSE_PROFILES=deps bash scripts/monitoring.sh
+```
+
+- `node-exporter` 采集所在主机的磁盘, 内存, CPU. 在 Linux 服务器上才有意义; Docker Desktop 里看到的是虚拟机.
+- `mysqld-exporter` 用只读账号连 MySQL, 账号建法见 `mysqld-exporter.cnf.example`.
+- 没启动时对应 job 显示 down, 相关告警会触发, 本机开发可忽略.
+
+内网用 Harbor 等私有仓库时, 在 `ops/monitoring/.env` (对象存储在 `ops/storage/.env`) 设置镜像前缀, 末尾带斜杠:
+
+```text
+IMAGE_REGISTRY=harbor.example.com/proxy/
+```
+
+默认从 Docker Hub 拉取.
+
 ## 7. 告警规则
 
 `ops/monitoring/alert-rules.yml`:
@@ -217,9 +238,22 @@ Grafana 自动加载 `ops/monitoring/grafana/dashboards/hr-manager-technical.jso
 | `HighP95Latency` | P95 > 1.5s 持续 10 分钟 | warning |
 | `HighProcessCpu` | 进程 CPU > 85% 持续 10 分钟 | warning |
 | `DruidPoolSaturation` | pending > 5 或 active/max > 90% | warning |
+| `HostDiskAlmostFull` | 任一分区剩余 < 15% 持续 10 分钟 | warning |
+| `HostMemoryLow` | 可用内存 < 10% 持续 10 分钟 | warning |
+| `MysqlDown` | exporter 连不上 MySQL 或抓取失败 2 分钟 | critical |
+| `MysqlTooManyConnections` | 连接数 > max_connections 的 80% | warning |
+| `NodeExporterDown` | 主机指标抓取失败 5 分钟 | warning |
 
-规则只定义在 Prometheus. 告警通知链路不在当前范围, 需要时再接 Alertmanager.
+后 5 条依赖 exporter, 见 6.1.
 告警阈值是演示值, 生产按实际流量调整.
+
+**TODO: 告警通知.** 现在规则触发后只在 Prometheus 界面显示, 没有人会收到消息. 计划接 Alertmanager, 发到企微群机器人 (需要一个转换 webhook 格式的小服务, webhook 地址放不入库的 `.env`). 暂缓原因: 还没有企业微信环境可测, 申请到后再做. 注意通知链路必须独立于业务后端, 否则后端挂了就发不出来.
+
+### 6.2 应用日志
+
+prod profile 把日志写到 `${LOG_DIR:logs}/hr-manager.log`, 按 100MB 滚动, 保留 30 天, 总量上限 5GB. 日志格式里预留了 `trace_id`, 接入 OpenTelemetry Java Agent 后自动填充, 未接入时为空.
+
+日志集中采集 (Loki) 尚未做, 目前只能在服务器上看文件.
 
 ## 8. 排障
 
