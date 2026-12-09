@@ -266,6 +266,7 @@ ops/storage/          本地对象存储
 - [docs/TESTING.md](docs/TESTING.md): 测试策略和冒烟清单
 - [docs/FRONTEND.md](docs/FRONTEND.md): 前端结构, 设计系统, E2E 选择器
 - [docs/MONITORING.md](docs/MONITORING.md): 指标, Prometheus, Grafana, 告警
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): 部署组件, 上线检查清单, 备份, 待决策事项
 - [docs/WECOM.md](docs/WECOM.md): 企业微信集成配置, 用户映射, 失败处理
 - [docs/AGENT-WORKFLOW.md](docs/AGENT-WORKFLOW.md): AI agent 任务步骤和常见坑
 - [docs/SECURITY.md](docs/SECURITY.md): 认证, 密码, 上传, 密钥

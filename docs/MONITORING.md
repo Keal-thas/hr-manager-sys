@@ -253,7 +253,14 @@ IMAGE_REGISTRY=harbor.example.com/proxy/
 
 prod profile 把日志写到 `${LOG_DIR:logs}/hr-manager.log`, 按 100MB 滚动, 保留 30 天, 总量上限 5GB. 日志格式里预留了 `trace_id`, 接入 OpenTelemetry Java Agent 后自动填充, 未接入时为空.
 
-日志集中采集 (Loki) 尚未做, 目前只能在服务器上看文件.
+日志集中 (可选): `COMPOSE_PROFILES=logs bash scripts/monitoring.sh` 启动 Loki 和 Alloy. Alloy 读取 `LOG_DIR` (默认仓库根目录的 `logs`) 下的 `*.log`, 推给 Loki, 保留 30 天; Grafana 里选 Loki 数据源, 查询示例:
+
+```text
+{app="hr-manager-sys", level="ERROR"}
+{app="hr-manager-sys"} |= "trace_id 的值"
+```
+
+Loki 和 Grafana 数据源已在本机验证; Alloy 读文件那段配置还没有真实运行过 (需要拉 `grafana/alloy` 镜像).
 
 ## 8. 排障
 

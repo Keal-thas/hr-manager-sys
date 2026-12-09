@@ -1,0 +1,31 @@
+// 读取应用日志文件并推给 Loki. 应用日志格式见 application-prod.yml:
+// 2026-12-10 00:31:26.121  INFO [<trace_id>] 17623 --- [thread] logger : message
+local.file_match "app" {
+  path_targets = [{"__path__" = "/logs/*.log", "app" = "hr-manager-sys"}]
+}
+
+loki.source.file "app" {
+  targets    = local.file_match.app.targets
+  forward_to = [loki.process.app.receiver]
+}
+
+loki.process "app" {
+  // 堆栈等多行内容并入上一条日志
+  stage.multiline {
+    firstline = "^\\d{4}-\\d{2}-\\d{2} "
+  }
+  // level 是低基数标签; trace_id 不做标签, 用文本搜索
+  stage.regex {
+    expression = "^\\S+ \\S+\\s+(?P<level>[A-Z]+) \\["
+  }
+  stage.labels {
+    values = {level = ""}
+  }
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

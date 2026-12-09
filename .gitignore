@@ -21,3 +21,5 @@ py-e2e/artifacts/
 
 # 监控依赖账号配置 (含密码)
 ops/monitoring/mysqld-exporter.cnf
+backups/
+logs/
