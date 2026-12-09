@@ -186,6 +186,7 @@ Grafana      http://127.0.0.1:3000   账号 admin, 密码见 ops/monitoring/.env
 数据存储:
 
 - 指标在应用进程内存里, 重启归零; Prometheus 每 15 秒拉取并写入自己的硬盘 (命名卷 `prometheus-data`), 历史和趋势靠它.
+- 端口冲突时在 `ops/monitoring/.env` 加 `PROMETHEUS_PORT=` / `GRAFANA_PORT=` (默认 9090 / 3000).
 - 默认保留 90 天, `PROM_RETENTION` 修改, 例如 `PROM_RETENTION=180d`.
 - Grafana 的设置在命名卷 `grafana-data`. 容器重建不丢数据, 删卷才会清空.
 - 不把指标写进业务 MySQL: 重启后的计数器归零要自己处理, 数据量大, 且监控写入会和业务争用同一个库.

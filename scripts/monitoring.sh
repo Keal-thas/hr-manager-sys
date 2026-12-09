@@ -11,11 +11,16 @@ if [ ! -f "$env_file" ]; then
   (umask 077; printf 'GRAFANA_ADMIN_PASSWORD=%s\n' "${GRAFANA_ADMIN_PASSWORD:-$(openssl rand -hex 12)}" > "$env_file")
 fi
 
+# 宿主机端口可由 ops/monitoring/.env 的 PROMETHEUS_PORT / GRAFANA_PORT 覆盖, 默认 9090 / 3000
+set -a; . "$env_file"; set +a
+prom_port=${PROMETHEUS_PORT:-9090}
+grafana_port=${GRAFANA_PORT:-3000}
+
 docker compose -f ops/monitoring/docker-compose.yml --env-file "$env_file" up -d
 
 for _ in $(seq 1 60); do
-  if curl -fsS -o /dev/null http://127.0.0.1:9090/-/ready; then
-    echo "[monitoring] Prometheus http://127.0.0.1:9090, Grafana http://127.0.0.1:3000"
+  if curl -fsS -o /dev/null http://127.0.0.1:$prom_port/-/ready; then
+    echo "[monitoring] Prometheus http://127.0.0.1:$prom_port, Grafana http://127.0.0.1:$grafana_port"
     echo "[monitoring] Grafana 账号 admin, 密码见 $env_file"
     exit 0
   fi
