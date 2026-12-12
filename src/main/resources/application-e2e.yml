@@ -3,7 +3,7 @@ server:
 
 spring:
   datasource:
-    url: "jdbc:mysql://${HRMS_DB_HOST:localhost}:${HRMS_DB_PORT:3306}/${HRMS_DB_NAME:hr_e2e}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true&sessionVariables=sql_mode='STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION',time_zone='%2B08:00'&connectionTimeZone=Asia/Shanghai&forceConnectionTimeZoneToSession=true"
+    url: "jdbc:mysql://${HRMS_DB_HOST:localhost}:${HRMS_DB_PORT:3306}/${HRMS_DB_NAME:hr_e2e}?connectTimeout=${HRMS_DB_CONNECT_TIMEOUT_MS:3000}&socketTimeout=${HRMS_DB_SOCKET_TIMEOUT_MS:30000}&useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true&sessionVariables=sql_mode='STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION',time_zone='%2B08:00'&connectionTimeZone=Asia/Shanghai&forceConnectionTimeZoneToSession=true"
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: ${HRMS_DB_USERNAME:root}
     password: ${HRMS_DB_PASSWORD:}

@@ -50,6 +50,7 @@ public class AuthController {
         HttpSession session = request.getSession(true);
         request.changeSessionId();
         session.setAttribute(SessionKeys.LOGIN_USER, loginUser);
+        session.setAttribute(SessionKeys.LOGIN_AT, System.currentTimeMillis());
         return ApiResponse.ok(result);
     }
 

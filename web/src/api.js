@@ -1,10 +1,14 @@
 import axios from 'axios';
 import { message } from 'antd';
 
+// 普通请求 30 秒; 批量导入, 批量发送这类操作按需求允许的 180 秒放宽, 见 docs/TIMEOUTS.md
+export const REQUEST_TIMEOUT = 30000;
+export const BATCH_TIMEOUT = 180000;
+
 const api = axios.create({
   baseURL: '/api',
   withCredentials: true,
-  timeout: 60000
+  timeout: REQUEST_TIMEOUT
 });
 
 export function handleResponse(response) {

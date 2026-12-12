@@ -17,6 +17,7 @@ import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import javax.annotation.PreDestroy;
 import java.net.URI;
+import java.time.Duration;
 
 /**
  * S3 协议实现. 只使用建桶, 上传和下载这类基础接口, 便于更换存储服务.
@@ -44,7 +45,12 @@ public class S3FileStorage implements FileStorage {
                 .forcePathStyle(true)
                 .requestChecksumCalculation(RequestChecksumCalculation.WHEN_REQUIRED)
                 .responseChecksumValidation(ResponseChecksumValidation.WHEN_REQUIRED)
-                .httpClientBuilder(ApacheHttpClient.builder())
+                .httpClientBuilder(ApacheHttpClient.builder()
+                        .connectionTimeout(Duration.ofMillis(properties.getConnectTimeoutMs()))
+                        .socketTimeout(Duration.ofMillis(properties.getReadTimeoutMs())))
+                .overrideConfiguration(config -> config
+                        .apiCallAttemptTimeout(Duration.ofMillis(properties.getReadTimeoutMs()))
+                        .apiCallTimeout(Duration.ofMillis(properties.getCallTimeoutMs())))
                 .build();
     }
 

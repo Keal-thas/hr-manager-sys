@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Alert, Button, Card, Checkbox, Form, Input, Modal, Select, Space, Table, Upload, message
 } from 'antd';
-import api from '../api';
+import api, { BATCH_TIMEOUT } from '../api';
 import CodeTag from '../components/CodeTag';
 import { formatTime, noticeStatus, noticeTarget, templateStatus as templateStatusMap } from '../labels';
 
@@ -66,7 +66,7 @@ export default function AdminNotices({ tab }) {
       okText: '确定',
       cancelText: '取消',
       onOk: async () => {
-        const result = await api.post('/admin/notices', payload);
+        const result = await api.post('/admin/notices', payload, { timeout: BATCH_TIMEOUT });
         message.success(`通知已发布，目标 ${result.targetCount} 人`);
         setPublishOpen(false);
         publishForm.resetFields();
@@ -79,7 +79,7 @@ export default function AdminNotices({ tab }) {
   const importRecipients = async (file) => {
     const formData = new FormData();
     formData.append('file', file);
-    const imported = await api.post('/admin/notices/recipients/import', formData);
+    const imported = await api.post('/admin/notices/recipients/import', formData, { timeout: BATCH_TIMEOUT });
     setUsers((old) => mergeUsers(old, imported));
     const selected = publishForm.getFieldValue('targetIds') || [];
     publishForm.setFieldsValue({ targetIds: [...new Set([...selected, ...imported.map((item) => item.id)])] });

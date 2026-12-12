@@ -4,7 +4,7 @@ import {
   Table, Tag, Upload, message
 } from 'antd';
 import { DownloadOutlined, UploadOutlined } from '@ant-design/icons';
-import api from '../api';
+import api, { BATCH_TIMEOUT } from '../api';
 import CodeTag from '../components/CodeTag';
 import { attendanceStatus, formatTime } from '../labels';
 import { columnLabel, fieldRows, tableColumn, useAttendanceColumns } from '../attendanceColumns';
@@ -73,7 +73,7 @@ export default function AdminAttendance() {
     formData.append('file', fileList[0].originFileObj);
     setUploading(true);
     try {
-      await api.post('/admin/attendance/upload', formData);
+      await api.post('/admin/attendance/upload', formData, { timeout: BATCH_TIMEOUT });
       message.success('上传成功');
       setFileList([]);
       loadBatches(1, batchSize);
@@ -114,7 +114,7 @@ export default function AdminAttendance() {
   };
 
   const remind = async (batch, type) => {
-    const result = await api.post('/admin/attendance/batches/remind', null, { params: { id: batch.id, type } });
+    const result = await api.post('/admin/attendance/batches/remind', null, { params: { id: batch.id, type }, timeout: BATCH_TIMEOUT });
     message.success(`已发送 ${result.count} 条提醒`);
   };
 
@@ -139,7 +139,7 @@ export default function AdminAttendance() {
     }
     const formData = new FormData();
     formData.append('file', penaltyFileList[0].originFileObj);
-    await api.post('/admin/attendance/batches/penalties/upload', formData, { params: { batchId: penaltyBatch.id } });
+    await api.post('/admin/attendance/batches/penalties/upload', formData, { params: { batchId: penaltyBatch.id }, timeout: BATCH_TIMEOUT });
     message.success('异常清单上传成功');
     setPenaltyFileList([]);
     loadPenalties(penaltyBatch, penaltyPage, penaltySize, penaltyKeyword);

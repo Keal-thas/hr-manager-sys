@@ -17,6 +17,7 @@ import com.hrmanager.attendance.mapper.AttendanceBatchMapper;
 import com.hrmanager.attendance.mapper.AttendancePenaltyMapper;
 import com.hrmanager.attendance.mapper.AttendanceRecordMapper;
 import com.hrmanager.common.BusinessException;
+import com.hrmanager.common.TransactionTimeouts;
 import com.hrmanager.common.PageResult;
 import com.hrmanager.dept.service.DepartmentService;
 import com.hrmanager.notice.service.MessageService;
@@ -152,7 +153,7 @@ public class AttendanceService {
                 .last("limit 1"));
     }
 
-    @Transactional
+    @Transactional(timeout = TransactionTimeouts.BATCH_SECONDS)
     public BatchView upload(int year, int month, String mode, MultipartFile file, Long userId) {
         if (year < 2000 || year > 2100) {
             throw new BusinessException("考勤年份不合法");
@@ -377,7 +378,7 @@ public class AttendanceService {
         return recordView(record, batch, true);
     }
 
-    @Transactional
+    @Transactional(timeout = TransactionTimeouts.BATCH_SECONDS)
     public int remind(Long batchId, String type) {
         AttendanceBatch batch = getBatch(batchId);
         AttendanceBatch latest = latestBatch();
@@ -415,7 +416,7 @@ public class AttendanceService {
         return records.size();
     }
 
-    @Transactional
+    @Transactional(timeout = TransactionTimeouts.BATCH_SECONDS)
     public int uploadPenalties(Long batchId, MultipartFile file) {
         AttendanceBatch batch = getBatch(batchId);
         List<PenaltyRow> rows = excelService.parsePenalty(file);

@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 public class AuthInterceptor implements HandlerInterceptor {
 
     private final ObjectMapper objectMapper;
+    private final SessionPolicy sessionPolicy;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
@@ -30,6 +31,11 @@ public class AuthInterceptor implements HandlerInterceptor {
         }
         // 先记下登录用户, 请求被拒绝时日志也能看到是谁
         request.setAttribute(SessionKeys.LOGIN_USER, user);
+        if (exceedsAbsoluteTimeout(session)) {
+            session.invalidate();
+            write(response, HttpServletResponse.SC_UNAUTHORIZED, "登录已过期，请重新登录");
+            return false;
+        }
         String path = request.getRequestURI();
         if (user.isMustChangePassword()
                 && !path.equals("/api/auth/change-password")
@@ -46,6 +52,15 @@ public class AuthInterceptor implements HandlerInterceptor {
             }
         }
         return true;
+    }
+
+    private boolean exceedsAbsoluteTimeout(HttpSession session) {
+        Object loginAt = session.getAttribute(SessionKeys.LOGIN_AT);
+        if (!(loginAt instanceof Long)) {
+            return false;
+        }
+        long elapsed = System.currentTimeMillis() - (Long) loginAt;
+        return elapsed >= sessionPolicy.getAbsoluteTimeout().toMillis();
     }
 
     private String requiredPermission(String path) {

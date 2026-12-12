@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hrmanager.common.BusinessException;
+import com.hrmanager.common.TransactionTimeouts;
 import com.hrmanager.common.PageResult;
 import com.hrmanager.common.Req;
 import com.hrmanager.dept.service.DepartmentService;
@@ -37,7 +38,7 @@ public class NoticeService {
     private final DepartmentService departmentService;
     private final MessageService messageService;
 
-    @Transactional
+    @Transactional(timeout = TransactionTimeouts.BATCH_SECONDS)
     public PublishNoticeResult publish(PublishNoticeRequest body, Long publisherId) {
         String title = Req.trim(body.getTitle());
         String content = Req.trim(body.getContent());
