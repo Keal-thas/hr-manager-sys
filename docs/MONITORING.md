@@ -253,12 +253,14 @@ IMAGE_REGISTRY=harbor.example.com/proxy/
 
 **格式** (配置在 `src/main/resources/logback-spring.xml`, 决策见 ADR-016):
 
-- **prod**: JSON, 每条日志一行, 同时写文件和控制台. 字段: `@timestamp`, `level`, `message`, `logger_name`, `thread_name`, `trace_id`, `app`, 有异常时多一个 `stack_trace`. 堆栈限制 30 层并折叠框架内部帧.
-- **其他环境**: 文本, 日志级别后面带 `[trace_id]`, 例如 `INFO [0af7...] 17623 --- ...`, 方便本地阅读.
+- **所有环境默认 JSON**, 每条日志一行, 开发和生产格式一致, 采集和排查的方式也一致. 字段: `@timestamp`, `level`, `message`, `logger_name`, `thread_name`, `trace_id`, `app`, 有异常时多一个 `stack_trace`. 堆栈限制 30 层并折叠框架内部帧.
+- prod 除了控制台, 还写滚动文件, 见下文.
+- 本地想临时看文本: 启用 `textlog` profile, 如 `SPRING_PROFILES_ACTIVE=textlog`, 日志级别后面带 `[trace_id]`, 例如 `INFO [0af7...] 17623 --- ...`.
 
-在服务器上直接看 JSON 日志可以用 `jq`:
+看 JSON 日志可以用 `jq`:
 
 ```bash
+# 开发时从控制台管道, 服务器上读文件
 tail -f logs/hr-manager.log | jq -r '[.["@timestamp"], .level, .trace_id, .message] | @tsv'
 grep '"level":"ERROR"' logs/hr-manager.log | jq .
 ```
