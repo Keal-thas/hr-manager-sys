@@ -8,11 +8,12 @@
 - Controller 只做参数接收和返回, 业务规则放 Service, 数据访问用 Mapper.
 - 统一 `ApiResponse<T>`, 分页 `PageResult<T>`, 业务错误抛 `BusinessException`.
 - 写操作加 `@Transactional`.
+- 项目自定义的环境变量一律加 `HRMS_` 前缀 (如 `HRMS_DB_HOST`), 在 yml 里写成 `${HRMS_XXX:默认值}`, 避免和同一台机器上其他程序的通用变量名 (`DB_HOST`, `LOG_DIR`) 撞车. Spring 自带的 `SPRING_PROFILES_ACTIVE`, `SERVER_ADDRESS` 保持原名. 注意 Spring 宽松绑定会让 `APP_LOG_FORMAT` 这类名字同样生效, 文档和脚本只使用 `HRMS_` 名字.
 - 时间统一 `LocalDateTime`. `created_at` 和 `updated_at` 由 `TimestampMetaObjectHandler` 自动维护, 实体字段加 `@TableField(fill = ...)`, 业务代码不要手写; 用 `lambdaUpdate().set(...)` 这类不带实体的更新不会触发自动填充, 需要自己 set `updated_at`.
 - 文本文件换行统一 LF (`.gitattributes` 的 `eol=lf`, `.editorconfig` 的 `end_of_line = lf`); `scripts/check-eol.sh` 在 pre-commit, pre-push 和 CI 里检查, 发现 CRLF 会失败. 用脚本或 Python 改文件时不要把换行改掉.
 - 不打印密码, token, 密钥.
 - 日志用 `@Slf4j` 和占位符 `{}`, 不拼字符串. 写操作的审计由 `RequestLogFilter` 统一记录, 业务代码不要重复记; 只有登录, 锁定这类过滤器看不到结果细节的事件才在 Service 里补一行. 级别: 预期的业务失败 WARN, 系统错误 ERROR 并带异常.
-- 日志默认是 JSON (本地可设 `APP_LOG_FORMAT=text` 看文本), 不要在消息里自己拼 JSON 或堆栈; 需要查询的信息放进 MDC (如 `trace_id`) 而不是写成特殊格式的文本.
+- 日志默认是 JSON (本地可设 `HRMS_LOG_FORMAT=text` 看文本), 不要在消息里自己拼 JSON 或堆栈; 需要查询的信息放进 MDC (如 `trace_id`) 而不是写成特殊格式的文本.
 - 把请求里的不可信字符串 (工号, 搜索词等) 放进日志前用 `LogText.safe(...)`, 防止换行伪造日志行和超长内容.
 - 新建线程池 (`@Async` 或 `ThreadPoolTaskExecutor`) 必须设置 `setTaskDecorator(new MdcTaskDecorator())`, 否则异步线程的日志没有 trace_id. 直接 `new Thread` 或 `CompletableFuture` 默认线程池不会带, 不要用.
 - 抛出 `BusinessException` 之前如果已经写库且必须保留 (如登录失败计数), 事务要加 `noRollbackFor = BusinessException.class`, 否则会被回滚. 测试类的 `@Transactional` 会掩盖这个问题, 这类用例不要加事务, 见 `LoginLockoutPersistenceTests`.

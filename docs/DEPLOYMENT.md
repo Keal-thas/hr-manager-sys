@@ -20,20 +20,20 @@
 
 | 变量 | 用途 |
 |---|---|
-| `DB_HOST` `DB_PORT` `DB_NAME` `DB_USERNAME` `DB_PASSWORD` | MySQL 连接 |
-| `S3_ENDPOINT` `S3_ACCESS_KEY` `S3_SECRET_KEY` `S3_BUCKET` `S3_REGION` | 对象存储, 缺密钥时应用拒绝启动 |
-| `MANAGEMENT_PORT` | 管理端口, 默认 8081 |
-| `LOG_DIR` | 日志目录, 默认 `logs` |
-| `WECOM_ENABLED` | 企微消息开关, 默认 false |
-| `IMAGE_REGISTRY` | 镜像前缀, 如 `harbor.example.com/proxy/` |
+| `HRMS_DB_HOST` `HRMS_DB_PORT` `HRMS_DB_NAME` `HRMS_DB_USERNAME` `HRMS_DB_PASSWORD` | MySQL 连接 |
+| `HRMS_S3_ENDPOINT` `HRMS_S3_ACCESS_KEY` `HRMS_S3_SECRET_KEY` `HRMS_S3_BUCKET` `HRMS_S3_REGION` | 对象存储, 缺密钥时应用拒绝启动 |
+| `HRMS_MANAGEMENT_PORT` | 管理端口, 默认 8081 |
+| `HRMS_LOG_DIR` | 日志目录, 默认 `logs` |
+| `HRMS_WECOM_ENABLED` | 企微消息开关, 默认 false |
+| `HRMS_IMAGE_REGISTRY` | 镜像前缀, 如 `harbor.example.com/proxy/` |
 
 ## 3. 上线检查清单
 
 - [ ] 把用到的镜像推到 Harbor: `prom/prometheus`, `grafana/grafana`, `pgsty/silo`, 以及按需的 `prom/node-exporter`, `prom/mysqld-exporter`, `grafana/loki`, `grafana/alloy`; 版本见各 compose 文件.
-- [ ] 设置 `IMAGE_REGISTRY`, 在 `ops/monitoring/.env` 和 `ops/storage/.env`.
+- [ ] 设置 `HRMS_IMAGE_REGISTRY`, 在 `ops/monitoring/.env` 和 `ops/storage/.env`.
 - [ ] 管理端口 8081 只对监控机开放 (防火墙或反向代理不转发).
 - [ ] `ops/monitoring/targets.yml` 改成应用服务器内网地址 `<host>:8081`.
-- [ ] Grafana 管理员密码已设置; `MONITORING_BIND` 按需改成内网地址, 不要对外.
+- [ ] Grafana 管理员密码已设置; `HRMS_MONITORING_BIND` 按需改成内网地址, 不要对外.
 - [ ] MySQL 建只读监控账号, 填 `ops/monitoring/mysqld-exporter.cnf`.
 - [ ] 日志目录有足够空间 (滚动上限 5GB), Alloy 挂载同一目录.
 - [ ] MySQL 备份已加入定时任务并做过一次恢复演练 (见第 4 节).
@@ -48,7 +48,7 @@
 bash scripts/backup-mysql.sh
 
 # cron 示例: 每天 02:30
-30 2 * * * cd /opt/hr-manager-sys && DB_PASSWORD=... bash scripts/backup-mysql.sh >> /var/log/hr-backup.log 2>&1
+30 2 * * * cd /opt/hr-manager-sys && HRMS_DB_PASSWORD=... bash scripts/backup-mysql.sh >> /var/log/hr-backup.log 2>&1
 
 # 恢复到新库
 gunzip -c backups/hr_manager-20261210-023000.sql.gz | mysql -h <host> -u <user> -p <库名>

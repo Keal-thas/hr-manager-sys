@@ -12,10 +12,10 @@ import java.util.UUID;
 public final class TestDatabase {
 
     private static final int STALE_HOURS = 6;
-    private static final String HOST = env("TEST_DB_HOST", "localhost");
-    private static final String PORT = env("TEST_DB_PORT", "3306");
-    private static final String USER = env("TEST_DB_USER", "root");
-    private static final String PASSWORD = env("TEST_DB_PASSWORD", "");
+    private static final String HOST = env("HRMS_TEST_DB_HOST", "localhost");
+    private static final String PORT = env("HRMS_TEST_DB_PORT", "3306");
+    private static final String USER = env("HRMS_TEST_DB_USER", "root");
+    private static final String PASSWORD = env("HRMS_TEST_DB_PASSWORD", "");
     private static final String SCHEMA = "hr_test_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
 
     private static String url;

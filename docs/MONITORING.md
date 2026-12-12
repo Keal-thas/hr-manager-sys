@@ -52,7 +52,7 @@ micrometer-registry-prometheus
 
 ## 3. 端点
 
-本地默认与业务共用端口 `8080`; `prod` profile 单独使用管理端口 `8081` (环境变量 `MANAGEMENT_PORT`):
+本地默认与业务共用端口 `8080`; `prod` profile 单独使用管理端口 `8081` (环境变量 `HRMS_MANAGEMENT_PORT`):
 
 ```text
 GET /actuator/health       健康检查
@@ -186,14 +186,14 @@ Grafana      http://127.0.0.1:3000   账号 admin, 密码见 ops/monitoring/.env
 数据存储:
 
 - 指标在应用进程内存里, 重启归零; Prometheus 每 15 秒拉取并写入自己的硬盘 (命名卷 `prometheus-data`), 历史和趋势靠它.
-- 端口冲突时在 `ops/monitoring/.env` 加 `PROMETHEUS_PORT=` / `GRAFANA_PORT=` (默认 9090 / 3000).
-- 默认保留 90 天, `PROM_RETENTION` 修改, 例如 `PROM_RETENTION=180d`.
+- 端口冲突时在 `ops/monitoring/.env` 加 `HRMS_PROMETHEUS_PORT=` / `HRMS_GRAFANA_PORT=` (默认 9090 / 3000).
+- 默认保留 90 天, `HRMS_PROM_RETENTION` 修改, 例如 `HRMS_PROM_RETENTION=180d`.
 - Grafana 的设置在命名卷 `grafana-data`. 容器重建不丢数据, 删卷才会清空.
 - 不把指标写进业务 MySQL: 重启后的计数器归零要自己处理, 数据量大, 且监控写入会和业务争用同一个库.
 
 监听地址:
 
-- 默认只绑本机. 要让内网其他机器访问, 在 `ops/monitoring/.env` 加 `MONITORING_BIND=0.0.0.0`, 并用防火墙限制来源.
+- 默认只绑本机. 要让内网其他机器访问, 在 `ops/monitoring/.env` 加 `HRMS_MONITORING_BIND=0.0.0.0`, 并用防火墙限制来源.
 
 被监控的应用在 `ops/monitoring/targets.yml`, 修改后自动生效:
 
@@ -222,7 +222,7 @@ COMPOSE_PROFILES=deps bash scripts/monitoring.sh
 内网用 Harbor 等私有仓库时, 在 `ops/monitoring/.env` (对象存储在 `ops/storage/.env`) 设置镜像前缀, 末尾带斜杠:
 
 ```text
-IMAGE_REGISTRY=harbor.example.com/proxy/
+HRMS_IMAGE_REGISTRY=harbor.example.com/proxy/
 ```
 
 默认从 Docker Hub 拉取.
@@ -255,7 +255,7 @@ IMAGE_REGISTRY=harbor.example.com/proxy/
 
 - **所有环境默认 JSON**, 每条日志一行, 开发和生产格式一致, 采集和排查的方式也一致. 字段: `@timestamp`, `level`, `message`, `logger_name`, `thread_name`, `trace_id`, `app`, 有异常时多一个 `stack_trace`. 堆栈限制 30 层并折叠框架内部帧.
 - prod 除了控制台, 还写滚动文件, 见下文.
-- 格式由配置项 `app.log.format` 决定 (环境变量 `APP_LOG_FORMAT`, `json` 或 `text`), 与运行环境无关. 本地想临时看文本时设 `APP_LOG_FORMAT=text`, 日志级别后面带 `[trace_id]`, 例如 `INFO [0af7...] 17623 --- ...`. 文本格式只输出控制台, 不写文件, 不要用于需要日志采集的环境.
+- 格式由配置项 `app.log.format` 决定 (环境变量 `HRMS_LOG_FORMAT`, `json` 或 `text`), 与运行环境无关. 本地想临时看文本时设 `HRMS_LOG_FORMAT=text`, 日志级别后面带 `[trace_id]`, 例如 `INFO [0af7...] 17623 --- ...`. 文本格式只输出控制台, 不写文件, 不要用于需要日志采集的环境.
 
 看 JSON 日志可以用 `jq`:
 
@@ -279,9 +279,9 @@ grep '"level":"ERROR"' logs/hr-manager.log | jq .
 
 写日志的约定见 `docs/CODING-RULES.md`.
 
-**文件**: prod 写到 `${LOG_DIR:logs}/hr-manager.log`, 按 100MB 和天滚动, 归档为 `.log.gz`, 保留 30 天, 总量上限 5GB. 采集只读当前的 `hr-manager.log`. 控制台输出同样是 JSON; 用 Docker 运行时记得给容器日志设上限 (`max-size`), 否则会写满磁盘.
+**文件**: prod 写到 `${HRMS_LOG_DIR:logs}/hr-manager.log`, 按 100MB 和天滚动, 归档为 `.log.gz`, 保留 30 天, 总量上限 5GB. 采集只读当前的 `hr-manager.log`. 控制台输出同样是 JSON; 用 Docker 运行时记得给容器日志设上限 (`max-size`), 否则会写满磁盘.
 
-**日志集中 (可选)**: `COMPOSE_PROFILES=logs bash scripts/monitoring.sh` 启动 Loki 和 Alloy. Alloy 读取 `LOG_DIR` (默认仓库根目录的 `logs`) 下的 `*.log`, 推给 Loki, 保留 30 天; Grafana 里选 Loki 数据源, 查询示例:
+**日志集中 (可选)**: `COMPOSE_PROFILES=logs bash scripts/monitoring.sh` 启动 Loki 和 Alloy. Alloy 读取 `HRMS_LOG_DIR` (默认仓库根目录的 `logs`) 下的 `*.log`, 推给 Loki, 保留 30 天; Grafana 里选 Loki 数据源, 查询示例:
 
 ```text
 {app="hr-manager-sys", level="ERROR"}

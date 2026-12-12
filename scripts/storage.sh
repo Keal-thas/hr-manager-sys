@@ -4,16 +4,16 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-if [ -n "${S3_ENDPOINT:-}" ]; then
-  echo "[storage] S3_ENDPOINT 已设置, 使用外部对象存储"
+if [ -n "${HRMS_S3_ENDPOINT:-}" ]; then
+  echo "[storage] HRMS_S3_ENDPOINT 已设置, 使用外部对象存储"
   exit 0
 fi
 
 env_file=ops/storage/.env
 if [ ! -f "$env_file" ]; then
   echo "[storage] 生成本地密钥 $env_file"
-  (umask 077; printf 'S3_ACCESS_KEY=%s\nS3_SECRET_KEY=%s\n' \
-    "${S3_ACCESS_KEY:-hrlocal}" "${S3_SECRET_KEY:-$(openssl rand -hex 20)}" > "$env_file")
+  (umask 077; printf 'HRMS_S3_ACCESS_KEY=%s\nHRMS_S3_SECRET_KEY=%s\n' \
+    "${HRMS_S3_ACCESS_KEY:-hrlocal}" "${HRMS_S3_SECRET_KEY:-$(openssl rand -hex 20)}" > "$env_file")
 fi
 
 docker compose -f ops/storage/docker-compose.yml up -d

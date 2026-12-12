@@ -51,10 +51,10 @@ jobs:
       - name: Test
         run: mvn -B -ntp test
         env:
-          TEST_DB_HOST: 127.0.0.1
-          TEST_DB_PORT: 3306
-          TEST_DB_USER: root
-          TEST_DB_PASSWORD: root
+          HRMS_TEST_DB_HOST: 127.0.0.1
+          HRMS_TEST_DB_PORT: 3306
+          HRMS_TEST_DB_USER: root
+          HRMS_TEST_DB_PASSWORD: root
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v7
@@ -180,11 +180,11 @@ jobs:
         working-directory: web
         run: npm run e2e
         env:
-          DB_HOST: 127.0.0.1
-          DB_PORT: 3306
-          DB_NAME: hr_e2e
-          DB_USERNAME: root
-          DB_PASSWORD: root
+          HRMS_DB_HOST: 127.0.0.1
+          HRMS_DB_PORT: 3306
+          HRMS_DB_NAME: hr_e2e
+          HRMS_DB_USERNAME: root
+          HRMS_DB_PASSWORD: root
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7

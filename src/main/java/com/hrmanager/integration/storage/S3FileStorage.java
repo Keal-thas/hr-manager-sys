@@ -32,7 +32,7 @@ public class S3FileStorage implements FileStorage {
     public S3FileStorage(StorageProperties properties) {
         if (!StringUtils.hasText(properties.getAccessKey()) || !StringUtils.hasText(properties.getSecretKey())) {
             throw new IllegalStateException(
-                    "缺少对象存储密钥: 设置 S3_ACCESS_KEY 和 S3_SECRET_KEY, 本地开发执行 bash scripts/storage.sh");
+                    "缺少对象存储密钥: 设置 HRMS_S3_ACCESS_KEY 和 HRMS_S3_SECRET_KEY, 本地开发执行 bash scripts/storage.sh");
         }
         this.bucket = properties.getBucket();
         this.client = S3Client.builder()

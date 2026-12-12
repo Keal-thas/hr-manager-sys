@@ -14,7 +14,7 @@ compose_down() {
     COMPOSE_PROFILES='*' docker compose -f "$dir/docker-compose.yml" --env-file "$env_file" down
   else
     # 未生成 .env 说明没启动过, 给占位值让 compose 能解析文件
-    COMPOSE_PROFILES='*' GRAFANA_ADMIN_PASSWORD=x S3_ACCESS_KEY=x S3_SECRET_KEY=x \
+    COMPOSE_PROFILES='*' HRMS_GRAFANA_ADMIN_PASSWORD=x HRMS_S3_ACCESS_KEY=x HRMS_S3_SECRET_KEY=x \
       docker compose -f "$dir/docker-compose.yml" down
   fi
 }

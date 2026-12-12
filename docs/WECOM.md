@@ -61,10 +61,10 @@
 ```yaml
 app:
   wecom:
-    enabled: ${WECOM_ENABLED:false}
-    corp-id: ${WECOM_CORP_ID:}
-    agent-id: ${WECOM_AGENT_ID:}
-    secret: ${WECOM_SECRET:}
+    enabled: ${HRMS_WECOM_ENABLED:false}
+    corp-id: ${HRMS_WECOM_CORP_ID:}
+    agent-id: ${HRMS_WECOM_AGENT_ID:}
+    secret: ${HRMS_WECOM_SECRET:}
     base-url: https://qyapi.weixin.qq.com
     connect-timeout-ms: 3000
     read-timeout-ms: 5000
@@ -75,10 +75,10 @@ app:
 生产环境使用环境变量:
 
 ```bash
-export WECOM_ENABLED=true
-export WECOM_CORP_ID=...
-export WECOM_AGENT_ID=...
-export WECOM_SECRET=...
+export HRMS_WECOM_ENABLED=true
+export HRMS_WECOM_CORP_ID=...
+export HRMS_WECOM_AGENT_ID=...
+export HRMS_WECOM_SECRET=...
 ```
 
 不要把 corpId, agentId, secret 写进仓库.

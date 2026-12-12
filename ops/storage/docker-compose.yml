@@ -1,14 +1,14 @@
 # 本地对象存储: pgsty/silo (社区维护的 MinIO 分支). 版本固定, 端口只绑本机.
-# 密钥放在同目录的 .env (不入库): S3_ACCESS_KEY, S3_SECRET_KEY
+# 密钥放在同目录的 .env (不入库): HRMS_S3_ACCESS_KEY, HRMS_S3_SECRET_KEY
 services:
   storage:
-    image: ${IMAGE_REGISTRY:-}pgsty/silo:RELEASE.2026-11-12T00-00-00Z
+    image: ${HRMS_IMAGE_REGISTRY:-}pgsty/silo:RELEASE.2026-11-12T00-00-00Z
     container_name: hr-storage
     restart: "no"
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY in ops/storage/.env}
-      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?set S3_SECRET_KEY in ops/storage/.env}
+      MINIO_ROOT_USER: ${HRMS_S3_ACCESS_KEY:?set HRMS_S3_ACCESS_KEY in ops/storage/.env}
+      MINIO_ROOT_PASSWORD: ${HRMS_S3_SECRET_KEY:?set HRMS_S3_SECRET_KEY in ops/storage/.env}
     ports:
       - "127.0.0.1:9000:9000"
       - "127.0.0.1:9001:9001"

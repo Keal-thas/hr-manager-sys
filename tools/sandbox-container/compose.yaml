@@ -38,14 +38,14 @@ services:
       OPENCODE_DISABLE_AUTOUPDATE: "1"
       APP_PORT: "8081"
       OC_PORT: "4097"
-      DB_HOST: mysql
-      DB_PORT: "3306"
-      DB_USERNAME: root
-      DB_PASSWORD: root
-      TEST_DB_HOST: mysql
-      TEST_DB_PORT: "3306"
-      TEST_DB_USER: root
-      TEST_DB_PASSWORD: root
+      HRMS_DB_HOST: mysql
+      HRMS_DB_PORT: "3306"
+      HRMS_DB_USERNAME: root
+      HRMS_DB_PASSWORD: root
+      HRMS_TEST_DB_HOST: mysql
+      HRMS_TEST_DB_PORT: "3306"
+      HRMS_TEST_DB_USER: root
+      HRMS_TEST_DB_PASSWORD: root
       REBUILD: ${REBUILD:-0}
       REFRESH: ${REFRESH:-0}
       TZ: Asia/Shanghai

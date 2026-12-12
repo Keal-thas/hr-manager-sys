@@ -104,7 +104,7 @@
 
 ## 8.1 企业微信
 
-- `WECOM_SECRET` 只放在环境变量或密钥管理系统
+- `HRMS_WECOM_SECRET` 只放在环境变量或密钥管理系统
 - 不把 corpId, agentId, secret 写入仓库
 - 企业微信接口使用 HTTPS
 - 应用消息内容只包含必要信息, 不发送身份证, 银行卡等敏感字段
@@ -135,7 +135,7 @@
 - 限制 Actuator 暴露面, 只允许监控系统访问
 - 使用 HTTPS
 - 修改默认账号密码
-- 使用独立数据库账号, 最小权限; 账号密码通过 `DB_USERNAME` / `DB_PASSWORD` 环境变量注入
+- 使用独立数据库账号, 最小权限; 账号密码通过 `HRMS_DB_USERNAME` / `HRMS_DB_PASSWORD` 环境变量注入
 - 配置 Session 过期时间
 - 配置日志脱敏
 - 配置备份

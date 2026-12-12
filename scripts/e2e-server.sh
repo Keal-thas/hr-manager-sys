@@ -18,16 +18,16 @@ if ! command -v mysql >/dev/null 2>&1; then
   exit 1
 fi
 
-: "${DB_HOST:=localhost}"
-: "${DB_PORT:=3306}"
-: "${DB_NAME:=hr_e2e}"
-: "${DB_USERNAME:=root}"
-: "${DB_PASSWORD:=}"
+: "${HRMS_DB_HOST:=localhost}"
+: "${HRMS_DB_PORT:=3306}"
+: "${HRMS_DB_NAME:=hr_e2e}"
+: "${HRMS_DB_USERNAME:=root}"
+: "${HRMS_DB_PASSWORD:=}"
 bash scripts/storage.sh
 
 echo "[e2e] resetting e2e schema"
-mysql -h"$DB_HOST" -P"$DB_PORT" -u"$DB_USERNAME" ${DB_PASSWORD:+-p"$DB_PASSWORD"} \
-  -e "DROP DATABASE IF EXISTS \`$DB_NAME\`;"
+mysql -h"$HRMS_DB_HOST" -P"$HRMS_DB_PORT" -u"$HRMS_DB_USERNAME" ${HRMS_DB_PASSWORD:+-p"$HRMS_DB_PASSWORD"} \
+  -e "DROP DATABASE IF EXISTS \`$HRMS_DB_NAME\`;"
 
 echo "[e2e] starting backend on http://127.0.0.1:18080"
 exec mvn -B -ntp -q -DskipTests spring-boot:run \

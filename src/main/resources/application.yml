@@ -9,10 +9,10 @@ spring:
     import: "optional:file:ops/storage/.env[.properties]"
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
-    url: "jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:hr_dev}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true&sessionVariables=sql_mode='STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION',time_zone='%2B08:00'&connectionTimeZone=Asia/Shanghai&forceConnectionTimeZoneToSession=true"
+    url: "jdbc:mysql://${HRMS_DB_HOST:localhost}:${HRMS_DB_PORT:3306}/${HRMS_DB_NAME:hr_dev}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true&sessionVariables=sql_mode='STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION',time_zone='%2B08:00'&connectionTimeZone=Asia/Shanghai&forceConnectionTimeZoneToSession=true"
     driver-class-name: com.mysql.cj.jdbc.Driver
-    username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:}
+    username: ${HRMS_DB_USERNAME:root}
+    password: ${HRMS_DB_PASSWORD:}
     druid:
       initial-size: 5
       min-idle: 5
@@ -92,23 +92,23 @@ logging:
 
 app:
   log:
-    # 日志格式: json (默认) 或 text. 环境变量 APP_LOG_FORMAT. 与运行环境无关, 见 logback-spring.xml
-    format: ${APP_LOG_FORMAT:json}
+    # 日志格式: json (默认) 或 text. 环境变量 HRMS_LOG_FORMAT. 与运行环境无关, 见 logback-spring.xml
+    format: ${HRMS_LOG_FORMAT:json}
   storage:
     # 任意 S3 协议对象存储
-    endpoint: ${S3_ENDPOINT:http://127.0.0.1:9000}
-    region: ${S3_REGION:us-east-1}
-    bucket: ${S3_BUCKET:hr-files}
-    access-key: ${S3_ACCESS_KEY:}
-    secret-key: ${S3_SECRET_KEY:}
+    endpoint: ${HRMS_S3_ENDPOINT:http://127.0.0.1:9000}
+    region: ${HRMS_S3_REGION:us-east-1}
+    bucket: ${HRMS_S3_BUCKET:hr-files}
+    access-key: ${HRMS_S3_ACCESS_KEY:}
+    secret-key: ${HRMS_S3_SECRET_KEY:}
   seed:
     # 批量模拟数据, 仅本地演示使用
-    demo: false
+    demo: ${HRMS_SEED_DEMO:false}
   wecom:
-    enabled: ${WECOM_ENABLED:false}
-    corp-id: ${WECOM_CORP_ID:}
-    agent-id: ${WECOM_AGENT_ID:}
-    secret: ${WECOM_SECRET:}
+    enabled: ${HRMS_WECOM_ENABLED:false}
+    corp-id: ${HRMS_WECOM_CORP_ID:}
+    agent-id: ${HRMS_WECOM_AGENT_ID:}
+    secret: ${HRMS_WECOM_SECRET:}
     base-url: https://qyapi.weixin.qq.com
     connect-timeout-ms: 3000
     read-timeout-ms: 5000

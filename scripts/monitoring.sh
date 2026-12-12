@@ -8,13 +8,13 @@ cd "$(dirname "$0")/.."
 env_file=ops/monitoring/.env
 if [ ! -f "$env_file" ]; then
   echo "[monitoring] 生成 $env_file"
-  (umask 077; printf 'GRAFANA_ADMIN_PASSWORD=%s\n' "${GRAFANA_ADMIN_PASSWORD:-$(openssl rand -hex 12)}" > "$env_file")
+  (umask 077; printf 'HRMS_GRAFANA_ADMIN_PASSWORD=%s\n' "${HRMS_GRAFANA_ADMIN_PASSWORD:-$(openssl rand -hex 12)}" > "$env_file")
 fi
 
-# 宿主机端口可由 ops/monitoring/.env 的 PROMETHEUS_PORT / GRAFANA_PORT 覆盖, 默认 9090 / 3000
+# 宿主机端口可由 ops/monitoring/.env 的 HRMS_PROMETHEUS_PORT / HRMS_GRAFANA_PORT 覆盖, 默认 9090 / 3000
 set -a; . "$env_file"; set +a
-prom_port=${PROMETHEUS_PORT:-9090}
-grafana_port=${GRAFANA_PORT:-3000}
+prom_port=${HRMS_PROMETHEUS_PORT:-9090}
+grafana_port=${HRMS_GRAFANA_PORT:-3000}
 
 docker compose -f ops/monitoring/docker-compose.yml --env-file "$env_file" up -d
 
