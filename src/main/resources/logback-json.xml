@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- JSON 日志: 控制台输出, prod 另外写滚动文件. 由 logback-spring.xml 按 app.log.format 引入. -->
+<!-- JSON 日志: 控制台输出, prod 另外写滚动文件. 由 logback-spring.xml 按 hrms.log.format 引入. -->
 <included>
     <appender name="JSON_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder class="net.logstash.logback.encoder.LogstashEncoder">

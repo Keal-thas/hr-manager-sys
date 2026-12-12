@@ -61,7 +61,7 @@ import java.util.Random;
 @Order(2)
 @Profile("!prod")
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix = "app.seed", name = "demo", havingValue = "true")
+@ConditionalOnProperty(prefix = "hrms.seed", name = "demo", havingValue = "true")
 public class DemoDataInitializer implements CommandLineRunner {
 
     private static final int EMPLOYEES = 500;

@@ -37,7 +37,7 @@ import java.util.Map;
 @Component
 @Order(1)
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix = "app.seed", name = "enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(prefix = "hrms.seed", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class DataInitializer implements CommandLineRunner {
 
     private final SysRoleMapper roleMapper;

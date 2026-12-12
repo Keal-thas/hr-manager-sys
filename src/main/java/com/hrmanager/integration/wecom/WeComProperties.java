@@ -7,7 +7,7 @@ import org.springframework.util.StringUtils;
 
 @Data
 @Component
-@ConfigurationProperties(prefix = "app.wecom")
+@ConfigurationProperties(prefix = "hrms.wecom")
 public class WeComProperties {
 
     private boolean enabled;

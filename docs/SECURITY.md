@@ -150,7 +150,7 @@
 
 - admin 路径权限映射需要随新接口维护, 未映射路径默认拒绝
 - 没有 CSRF Token
-- 生产环境必须关闭 `app.seed.enabled`, 避免写入演示账号
+- 生产环境必须关闭 `hrms.seed.enabled`, 避免写入演示账号
 - 提醒同步插入, 5000 人时会慢
 - 审计只覆盖导入导出 (`file_transfer_log`) 和企业微信推送结果, 其他操作没有记录
 - 文件已登记过期时间 (`file_object.expires_at`), 但清理任务尚未实现, 默认不过期

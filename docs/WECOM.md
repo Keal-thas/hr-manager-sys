@@ -59,7 +59,7 @@
 `application.yml`:
 
 ```yaml
-app:
+hrms:
   wecom:
     enabled: ${HRMS_WECOM_ENABLED:false}
     corp-id: ${HRMS_WECOM_CORP_ID:}
@@ -245,7 +245,7 @@ AuthorizationApiTests
 后端集成测试在 MySQL 上校验 Flyway 创建 wecom_user_id 和 wecom_message_log.
 ```
 
-本地默认 `app.wecom.enabled=false`, 不会请求真实企业微信.
+本地默认 `hrms.wecom.enabled=false`, 不会请求真实企业微信.
 
 ## 12. 生产检查
 

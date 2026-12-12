@@ -90,7 +90,7 @@ logging:
     # trace_id 由 RequestLogFilter 写入 MDC (或由 OpenTelemetry Agent 注入), 响应头 X-Trace-Id 同值
     level: "%5p [%X{trace_id:-}]"
 
-app:
+hrms:
   log:
     # 日志格式: json (默认) 或 text. 环境变量 HRMS_LOG_FORMAT. 与运行环境无关, 见 logback-spring.xml
     format: ${HRMS_LOG_FORMAT:json}

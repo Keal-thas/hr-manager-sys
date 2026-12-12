@@ -187,7 +187,7 @@ Flyway 会在启动时自动执行 `db/migration/mysql` 下的迁移, 不再手�
 
 企业微信推送通过 `WECOM_*` 环境变量配置, 默认关闭. 详见 [docs/WECOM.md](docs/WECOM.md).
 
-基础种子数据 (账号, 部门和少量业务数据) 在空库启动时写入. 需要大批量模拟数据时开启 `app.seed.demo`, 用 Datafaker 追加约 500 名员工 (工号 20001 起, 密码同普通员工演示账号), 近 6 个月考勤, 处罚和通知, 只生成一次, 已有数据保留:
+基础种子数据 (账号, 部门和少量业务数据) 在空库启动时写入. 需要大批量模拟数据时开启 `hrms.seed.demo`, 用 Datafaker 追加约 500 名员工 (工号 20001 起, 密码同普通员工演示账号), 近 6 个月考勤, 处罚和通知, 只生成一次, 已有数据保留:
 
 ```bash
 HRMS_SEED_DEMO=true mvn spring-boot:run
@@ -196,7 +196,7 @@ HRMS_SEED_DEMO=true mvn spring-boot:run
 `prod` profile 默认关闭演示数据:
 
 ```yaml
-app:
+hrms:
   seed:
     enabled: false
 ```
@@ -205,7 +205,7 @@ app:
 
 ## 文件存储
 
-导入的原文件和签名图片存 S3 协议对象存储. 每个文件在表 `file_object` 登记大小, 摘要和过期时间, 供后续定时清理使用; 默认不过期, 可用 `app.storage.retention-days.<类别>` 设置保留天数 (类别: `signature`, `attendance`, `penalty`, `offline_signature`, `notice_recipient`), 只影响新文件, 清理任务尚未实现. 旧的数据库签名列已由 V6 删除; 从更早版本升级须先运行一次 V5 版本, 让签名复制到对象存储. 配置项: `HRMS_S3_ENDPOINT` (默认 `http://127.0.0.1:9000`), `HRMS_S3_ACCESS_KEY`, `HRMS_S3_SECRET_KEY`, 可选 `HRMS_S3_REGION`, `HRMS_S3_BUCKET` (默认 `us-east-1`, `hr-files`). 缺少密钥时应用拒绝启动, 桶不存在时自动创建.
+导入的原文件和签名图片存 S3 协议对象存储. 每个文件在表 `file_object` 登记大小, 摘要和过期时间, 供后续定时清理使用; 默认不过期, 可用 `hrms.storage.retention-days.<类别>` 设置保留天数 (类别: `signature`, `attendance`, `penalty`, `offline_signature`, `notice_recipient`), 只影响新文件, 清理任务尚未实现. 旧的数据库签名列已由 V6 删除; 从更早版本升级须先运行一次 V5 版本, 让签名复制到对象存储. 配置项: `HRMS_S3_ENDPOINT` (默认 `http://127.0.0.1:9000`), `HRMS_S3_ACCESS_KEY`, `HRMS_S3_SECRET_KEY`, 可选 `HRMS_S3_REGION`, `HRMS_S3_BUCKET` (默认 `us-east-1`, `hr-files`). 缺少密钥时应用拒绝启动, 桶不存在时自动创建.
 
 本地对象存储用 pgsty/silo (社区维护的 MinIO 分支), 启动方式见快速启动, 管理页面 http://127.0.0.1:9001. 开发, 测试, E2E 和 CI 走同一套 S3 实现, 只是桶不同 (`hr-files`, `hr-test`, `hr-e2e`). 生产环境需备份存储数据, 且只在内网开放.
 

@@ -24,7 +24,7 @@
 ## 4. 权限 + 生产种子 + MySQL 测试
 
 - `AuthInterceptor` 对 `/api/admin/**` 按路径鉴权, 未映射路径默认拒绝.
-- `app.seed.enabled`, prod profile 关闭演示数据.
+- `hrms.seed.enabled`, prod profile 关闭演示数据.
 - Excel 上传 E2E.
 
 ## 5. 企业微信 + Flyway
@@ -43,7 +43,7 @@
 ## 7. 对象存储 + 导入导出留痕 + 需求对齐
 
 - 考勤和处罚列名, 代号, Excel 两行表头按需求附件对齐, 定义集中在后端.
-- Datafaker 批量演示数据 (`app.seed.demo`).
+- Datafaker 批量演示数据 (`hrms.seed.demo`).
 - S3 对象存储 (本地 pgsty/silo): 导入原文件和签名入对象存储, 导入导出记录页.
 - 通知指定人员名单导入; 用户管理限制越权分配角色.
 

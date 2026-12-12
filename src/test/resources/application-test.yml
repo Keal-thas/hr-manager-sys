@@ -10,7 +10,7 @@ spring:
     baseline-version: 0
     validate-on-migrate: true
 
-app:
+hrms:
   storage:
     # 与生产走同一套 S3 实现, 单独的桶
     bucket: hr-test

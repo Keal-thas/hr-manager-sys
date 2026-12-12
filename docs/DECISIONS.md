@@ -122,9 +122,9 @@
 
 决策:
 
-- 增加 `app.seed.enabled`.
+- 增加 `hrms.seed.enabled`.
 - 默认开启, `application-prod.yml` 关闭.
-- 批量模拟数据另用 `app.seed.demo` (默认关闭, `prod` profile 下不加载), 基础种子保持精简供测试依赖.
+- 批量模拟数据另用 `hrms.seed.demo` (默认关闭, `prod` profile 下不加载), 基础种子保持精简供测试依赖.
 
 后果:
 
@@ -259,7 +259,7 @@
 
 决策:
 
-- 所有环境默认用 `logstash-logback-encoder` 输出 JSON, 每条日志一行, 堆栈放 `stack_trace` 字段, 开发和生产格式一致; prod 另外写滚动文件. 格式由配置项 `app.log.format` (环境变量 `HRMS_LOG_FORMAT`, 取值 `json` 或 `text`) 决定, 与运行环境 (profile) 无关, 本地想看文本时设为 `text`.
+- 所有环境默认用 `logstash-logback-encoder` 输出 JSON, 每条日志一行, 堆栈放 `stack_trace` 字段, 开发和生产格式一致; prod 另外写滚动文件. 格式由配置项 `hrms.log.format` (环境变量 `HRMS_LOG_FORMAT`, 取值 `json` 或 `text`) 决定, 与运行环境 (profile) 无关, 本地想看文本时设为 `text`.
 - trace_id 通过 MDC 成为 JSON 字段, 由 `RequestLogFilter` 写入, 将来可由 OpenTelemetry Agent 接管.
 - 数量和告警靠 Prometheus 指标, 日志只用于排查.
 - 依赖固定在 7.2: 7.3 起要求 Logback 1.3, Spring Boot 2.7 使用 1.2; 升级 Spring Boot 后再升级该依赖.

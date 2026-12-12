@@ -19,7 +19,7 @@ springdoc:
   swagger-ui:
     enabled: false
 
-app:
+hrms:
   seed:
     enabled: false
   wecom:

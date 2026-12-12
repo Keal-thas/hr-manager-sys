@@ -119,7 +119,7 @@
             <artifactId>apache-client</artifactId>
             <version>${awssdk.version}</version>
         </dependency>
-        <!-- 本地演示数据 (app.seed.demo) -->
+        <!-- 本地演示数据 (hrms.seed.demo) -->
         <dependency>
             <groupId>net.datafaker</groupId>
             <artifactId>datafaker</artifactId>

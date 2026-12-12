@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  日志格式由配置项 app.log.format 决定 (环境变量 HRMS_LOG_FORMAT), 与运行环境 (profile) 无关:
+  日志格式由配置项 hrms.log.format 决定 (环境变量 HRMS_LOG_FORMAT), 与运行环境 (profile) 无关:
     json (默认): 每条日志一行 JSON, 堆栈在 stack_trace 字段里. 见 logback-json.xml
     text:        Spring Boot 默认文本格式, 本地临时阅读用. 见 logback-text.xml
   trace_id 来自 MDC, 由 RequestLogFilter 写入.
 -->
 <configuration>
     <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
-    <springProperty scope="context" name="LOG_FORMAT" source="app.log.format" defaultValue="json"/>
+    <springProperty scope="context" name="LOG_FORMAT" source="hrms.log.format" defaultValue="json"/>
     <include resource="logback-${LOG_FORMAT}.xml"/>
 </configuration>

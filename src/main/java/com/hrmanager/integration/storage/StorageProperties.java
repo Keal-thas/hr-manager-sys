@@ -8,7 +8,7 @@ import java.util.Map;
 
 /** S3 协议对象存储的连接参数. */
 @Data
-@ConfigurationProperties(prefix = "app.storage")
+@ConfigurationProperties(prefix = "hrms.storage")
 public class StorageProperties {
 
     private String endpoint;
