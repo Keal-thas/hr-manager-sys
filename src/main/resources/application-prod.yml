@@ -41,6 +41,3 @@ logging:
       max-file-size: 100MB
       max-history: 30
       total-size-cap: 5GB
-  pattern:
-    # trace_id 由 OpenTelemetry Java Agent 写入 MDC, 未接入时为空. 预留给将来的链路追踪.
-    level: "%5p [%X{trace_id:-}]"

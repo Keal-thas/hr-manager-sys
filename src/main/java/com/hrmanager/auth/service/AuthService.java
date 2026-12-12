@@ -14,6 +14,7 @@ import com.hrmanager.role.service.RoleService;
 import com.hrmanager.user.entity.SysUser;
 import com.hrmanager.user.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +23,7 @@ import org.springframework.util.StringUtils;
 import java.time.LocalDateTime;
 import java.util.Set;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -32,7 +34,8 @@ public class AuthService {
     private final RoleService roleService;
     private final PasswordEncoder passwordEncoder;
 
-    @Transactional
+    /** 失败计数和锁定要在抛出 BusinessException 后仍然提交, 所以不回滚. */
+    @Transactional(noRollbackFor = BusinessException.class)
     public LoginResult login(String employeeNo, String password) {
         if (!StringUtils.hasText(employeeNo) || !StringUtils.hasText(password)) {
             throw new BusinessException("请输入工号和密码");
@@ -41,13 +44,16 @@ public class AuthService {
                 .eq(SysUser::getEmployeeNo, employeeNo.trim())
                 .last("limit 1"));
         if (user == null) {
+            log.warn("login failed: employeeNo={}, reason=not_found", employeeNo.trim());
             throw new BusinessException("工号不存在，请重新输入");
         }
         if (!"ACTIVE".equals(user.getStatus())) {
+            log.warn("login failed: employeeNo={}, reason=disabled", user.getEmployeeNo());
             throw new BusinessException("账号已停用");
         }
         LocalDateTime now = LocalDateTime.now();
         if (user.getLockedUntil() != null && user.getLockedUntil().isAfter(now)) {
+            log.warn("login rejected: employeeNo={}, reason=locked", user.getEmployeeNo());
             throw new BusinessException("密码错误5次，请稍后再试");
         }
         if (!passwordEncoder.matches(password, user.getPassword())) {
@@ -57,15 +63,18 @@ public class AuthService {
                 user.setFailedAttempts(0);
                 user.setLockedUntil(now.plusMinutes(15));
                 userMapper.updateById(user);
+                log.warn("account locked: employeeNo={}, minutes=15", user.getEmployeeNo());
                 throw new BusinessException("密码错误5次，请稍后再试");
             }
             user.setFailedAttempts(attempts);
             userMapper.updateById(user);
+            log.warn("login failed: employeeNo={}, reason=bad_password, attempts={}", user.getEmployeeNo(), attempts);
             throw new BusinessException("密码错误，请重新输入");
         }
         user.setFailedAttempts(0);
         user.setLockedUntil(null);
         userMapper.updateById(user);
+        log.info("login success: employeeNo={}", user.getEmployeeNo());
         LoginUser loginUser = buildLoginUser(user);
         LoginResult result = new LoginResult();
         result.setUser(view(user));
@@ -97,7 +106,7 @@ public class AuthService {
         return result;
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = BusinessException.class)
     public void changePassword(Long userId, String oldPassword, String newPassword) {
         SysUser user = userMapper.selectById(userId);
         if (user == null) {
@@ -133,6 +142,7 @@ public class AuthService {
         user.setLockedUntil(null);
         user.setUpdatedAt(LocalDateTime.now());
         userMapper.updateById(user);
+        log.info("password changed: employeeNo={}", user.getEmployeeNo());
     }
 
     public void validatePassword(String password) {

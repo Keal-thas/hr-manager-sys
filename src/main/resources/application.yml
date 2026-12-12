@@ -86,6 +86,9 @@ mybatis-plus:
 logging:
   level:
     com.hrmanager: info
+  pattern:
+    # trace_id 由 RequestLogFilter 写入 MDC (或由 OpenTelemetry Agent 注入), 响应头 X-Trace-Id 同值
+    level: "%5p [%X{trace_id:-}]"
 
 app:
   storage:

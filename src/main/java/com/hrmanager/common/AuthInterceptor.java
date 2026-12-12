@@ -28,6 +28,8 @@ public class AuthInterceptor implements HandlerInterceptor {
             write(response, HttpServletResponse.SC_UNAUTHORIZED, "未登录");
             return false;
         }
+        // 先记下登录用户, 请求被拒绝时日志也能看到是谁
+        request.setAttribute(SessionKeys.LOGIN_USER, user);
         String path = request.getRequestURI();
         if (user.isMustChangePassword()
                 && !path.equals("/api/auth/change-password")
@@ -43,7 +45,6 @@ public class AuthInterceptor implements HandlerInterceptor {
                 return false;
             }
         }
-        request.setAttribute(SessionKeys.LOGIN_USER, user);
         return true;
     }
 

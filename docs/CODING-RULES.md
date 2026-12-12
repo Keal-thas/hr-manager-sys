@@ -10,6 +10,8 @@
 - 写操作加 `@Transactional`.
 - 时间统一 `LocalDateTime`.
 - 不打印密码, token, 密钥.
+- 日志用 `@Slf4j` 和占位符 `{}`, 不拼字符串. 写操作的审计由 `RequestLogFilter` 统一记录, 业务代码不要重复记; 只有登录, 锁定这类过滤器看不到结果细节的事件才在 Service 里补一行. 级别: 预期的业务失败 WARN, 系统错误 ERROR 并带异常.
+- 抛出 `BusinessException` 之前如果已经写库且必须保留 (如登录失败计数), 事务要加 `noRollbackFor = BusinessException.class`, 否则会被回滚. 测试类的 `@Transactional` 会掩盖这个问题, 这类用例不要加事务, 见 `LoginLockoutPersistenceTests`.
 
 ## 命名
 

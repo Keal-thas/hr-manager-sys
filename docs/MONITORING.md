@@ -251,12 +251,29 @@ IMAGE_REGISTRY=harbor.example.com/proxy/
 
 ### 6.2 应用日志
 
-prod profile 把日志写到 `${LOG_DIR:logs}/hr-manager.log`, 按 100MB 滚动, 保留 30 天, 总量上限 5GB. 日志格式里预留了 `trace_id`, 接入 OpenTelemetry Java Agent 后自动填充, 未接入时为空.
+**格式**: 所有 profile 的日志级别后面带 `[trace_id]`, 例如 `INFO [0af7...] 17623 --- ...`.
 
-日志集中 (可选): `COMPOSE_PROFILES=logs bash scripts/monitoring.sh` 启动 Loki 和 Alloy. Alloy 读取 `LOG_DIR` (默认仓库根目录的 `logs`) 下的 `*.log`, 推给 Loki, 保留 30 天; Grafana 里选 Loki 数据源, 查询示例:
+**trace_id**: `RequestLogFilter` 给每个 `/api` 请求生成 (32 位十六进制), 写进日志 MDC 和响应头 `X-Trace-Id`. 用户反馈问题时让他给出这个值, 可以串起这次请求的全部日志. 请求带标准头 `traceparent` 时沿用其中的 trace id; 将来接入 OpenTelemetry Agent 后由 Agent 注入同名字段, 过滤器会沿用, 日志格式不用改.
+
+**记录什么**:
+
+| 来源 | 内容 |
+|---|---|
+| logger `audit` | 每个 POST (写操作): 操作人工号, IP, 路径, 查询参数, 状态码, 耗时. 不记请求体, 避免带出密码和个人信息. 2xx 为 INFO, 4xx 为 WARN, 5xx 为 ERROR |
+| 普通请求日志 | GET 只记失败 (>= 400) 和慢请求 (>= 1s) |
+| 登录 | 成功, 失败原因 (工号不存在, 停用, 密码错误及次数), 账号锁定, 被锁拒绝, 修改密码. 只记工号, 不记密码 |
+| 业务异常 | `BusinessException` 的提示, 级别 WARN |
+| 未处理异常 | ERROR 带堆栈 |
+
+写日志的约定见 `docs/CODING-RULES.md`.
+
+**文件**: prod profile 把日志写到 `${LOG_DIR:logs}/hr-manager.log`, 按 100MB 滚动, 保留 30 天, 总量上限 5GB.
+
+**日志集中 (可选)**: `COMPOSE_PROFILES=logs bash scripts/monitoring.sh` 启动 Loki 和 Alloy. Alloy 读取 `LOG_DIR` (默认仓库根目录的 `logs`) 下的 `*.log`, 推给 Loki, 保留 30 天; Grafana 里选 Loki 数据源, 查询示例:
 
 ```text
 {app="hr-manager-sys", level="ERROR"}
+{app="hr-manager-sys"} |= "audit"
 {app="hr-manager-sys"} |= "trace_id 的值"
 ```
 
