@@ -70,7 +70,9 @@ public class RequestLogFilter extends OncePerRequestFilter {
     private void logRequest(HttpServletRequest request, HttpServletResponse response, long millis) {
         int status = response.getStatus();
         boolean write = "POST".equalsIgnoreCase(request.getMethod());
-        if (!write && status < 400 && millis < SLOW_MILLIS) {
+        // GET 的 401 是前端启动时探测登录状态的正常结果, 不记
+        boolean expected = !write && status == HttpServletResponse.SC_UNAUTHORIZED;
+        if (!write && (status < 400 || expected) && millis < SLOW_MILLIS) {
             return;
         }
         String user = "-";

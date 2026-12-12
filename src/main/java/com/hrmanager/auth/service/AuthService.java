@@ -5,6 +5,7 @@ import com.hrmanager.auth.dto.LoginResult;
 import com.hrmanager.common.Menus;
 import com.hrmanager.user.dto.UserBrief;
 import com.hrmanager.common.BusinessException;
+import com.hrmanager.common.LogText;
 import com.hrmanager.common.LoginUser;
 import com.hrmanager.dept.entity.SysDepartment;
 import com.hrmanager.dept.mapper.SysDepartmentMapper;
@@ -44,7 +45,7 @@ public class AuthService {
                 .eq(SysUser::getEmployeeNo, employeeNo.trim())
                 .last("limit 1"));
         if (user == null) {
-            log.warn("login failed: employeeNo={}, reason=not_found", employeeNo.trim());
+            log.warn("login failed: employeeNo={}, reason=not_found", LogText.safe(employeeNo.trim()));
             throw new BusinessException("工号不存在，请重新输入");
         }
         if (!"ACTIVE".equals(user.getStatus())) {

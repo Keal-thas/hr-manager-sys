@@ -25,6 +25,10 @@ app:
   wecom:
     enabled: ${WECOM_ENABLED:false}
 
+server:
+  # 前面有反向代理时, 取 X-Forwarded-For 作为客户端 IP (只信任内网地址的代理), 日志里的 ip 才是真实来源
+  forward-headers-strategy: native
+
 management:
   server:
     # 监控端点单独监听, 只对内网或监控系统开放
