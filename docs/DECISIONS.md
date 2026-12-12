@@ -246,3 +246,27 @@
 - 原文件含个人信息, 保存期限和清理规则尚未决定.
 - 签名图片同样存对象存储, 替代 ADR-006 的存库方式; 旧列待核对后删除.
 - 数据库事务回滚时已写入的对象会残留.
+
+## ADR-016 生产日志输出 JSON
+
+状态: 已实施.
+
+背景:
+
+- 文本日志的异常堆栈是多行, 按行统计, 过滤, 采集都要靠正则猜每条的边界, 格式一变就乱.
+- 用户输入带换行时可以伪造日志行.
+- 计划接入 Loki, 需要按字段 (级别, trace_id, 记录器) 查询.
+
+决策:
+
+- prod 用 `logstash-logback-encoder` 输出 JSON, 每条日志一行, 堆栈放 `stack_trace` 字段; 其他环境保持文本, 方便阅读.
+- trace_id 通过 MDC 成为 JSON 字段, 由 `RequestLogFilter` 写入, 将来可由 OpenTelemetry Agent 接管.
+- 数量和告警靠 Prometheus 指标, 日志只用于排查.
+- 依赖固定在 7.2: 7.3 起要求 Logback 1.3, Spring Boot 2.7 使用 1.2; 升级 Spring Boot 后再升级该依赖.
+
+后果:
+
+- 日志采集只需按 JSON 解析, 不用合并多行.
+- 在服务器上直接看文件需要 `jq`, 没有文本格式直观.
+- 日志格式由 `logback-spring.xml` 管理, 原先 `application-prod.yml` 里的滚动配置已移除.
+

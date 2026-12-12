@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  日志输出:
+  - prod: JSON, 每条日志一行, 堆栈在 stack_trace 字段里; 写文件 (按大小和天数滚动) 同时输出到控制台.
+  - 其他环境: Spring Boot 默认的文本格式, 方便本地阅读.
+  trace_id 来自 MDC, 由 RequestLogFilter 写入, 自动成为 JSON 字段.
+-->
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <springProfile name="prod">
+        <property name="LOG_HOME" value="${LOG_DIR:-logs}"/>
+
+        <appender name="JSON_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>${LOG_HOME}/hr-manager.log</file>
+            <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                <!-- 归档文件是 .gz, 日志采集只读当前的 hr-manager.log -->
+                <fileNamePattern>${LOG_HOME}/hr-manager.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+                <maxFileSize>100MB</maxFileSize>
+                <maxHistory>30</maxHistory>
+                <totalSizeCap>5GB</totalSizeCap>
+            </rollingPolicy>
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <timeZone>Asia/Shanghai</timeZone>
+                <customFields>{"app":"hr-manager-sys"}</customFields>
+                <fieldNames>
+                    <version>[ignore]</version>
+                    <levelValue>[ignore]</levelValue>
+                </fieldNames>
+                <throwableConverter class="net.logstash.logback.stacktrace.ShortenedThrowableConverter">
+                    <maxDepthPerThrowable>30</maxDepthPerThrowable>
+                    <rootCauseFirst>true</rootCauseFirst>
+                    <exclude>^sun\.reflect\..*$</exclude>
+                    <exclude>^java\.lang\.reflect\..*$</exclude>
+                    <exclude>^org\.apache\.(catalina|tomcat|coyote)\..*$</exclude>
+                    <exclude>^org\.springframework\.(web\.servlet|web\.filter|aop|cglib)\..*$</exclude>
+                </throwableConverter>
+            </encoder>
+        </appender>
+
+        <appender name="JSON_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <timeZone>Asia/Shanghai</timeZone>
+                <customFields>{"app":"hr-manager-sys"}</customFields>
+                <fieldNames>
+                    <version>[ignore]</version>
+                    <levelValue>[ignore]</levelValue>
+                </fieldNames>
+            </encoder>
+        </appender>
+
+        <root level="INFO">
+            <appender-ref ref="JSON_FILE"/>
+            <appender-ref ref="JSON_CONSOLE"/>
+        </root>
+    </springProfile>
+
+    <springProfile name="!prod">
+        <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+    </springProfile>
+</configuration>

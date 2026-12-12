@@ -251,7 +251,17 @@ IMAGE_REGISTRY=harbor.example.com/proxy/
 
 ### 6.2 应用日志
 
-**格式**: 所有 profile 的日志级别后面带 `[trace_id]`, 例如 `INFO [0af7...] 17623 --- ...`.
+**格式** (配置在 `src/main/resources/logback-spring.xml`, 决策见 ADR-016):
+
+- **prod**: JSON, 每条日志一行, 同时写文件和控制台. 字段: `@timestamp`, `level`, `message`, `logger_name`, `thread_name`, `trace_id`, `app`, 有异常时多一个 `stack_trace`. 堆栈限制 30 层并折叠框架内部帧.
+- **其他环境**: 文本, 日志级别后面带 `[trace_id]`, 例如 `INFO [0af7...] 17623 --- ...`, 方便本地阅读.
+
+在服务器上直接看 JSON 日志可以用 `jq`:
+
+```bash
+tail -f logs/hr-manager.log | jq -r '[.["@timestamp"], .level, .trace_id, .message] | @tsv'
+grep '"level":"ERROR"' logs/hr-manager.log | jq .
+```
 
 **trace_id**: `RequestLogFilter` 给每个 `/api` 请求生成 (32 位十六进制), 写进日志 MDC 和响应头 `X-Trace-Id`. 用户反馈问题时让他给出这个值, 可以串起这次请求的全部日志. 请求带标准头 `traceparent` 时沿用其中的 trace id; 将来接入 OpenTelemetry Agent 后由 Agent 注入同名字段, 过滤器会沿用, 日志格式不用改.
 
@@ -263,18 +273,18 @@ IMAGE_REGISTRY=harbor.example.com/proxy/
 | 普通请求日志 | GET 只记失败 (>= 400) 和慢请求 (>= 1s) |
 | 登录 | 成功, 失败原因 (工号不存在, 停用, 密码错误及次数), 账号锁定, 被锁拒绝, 修改密码. 只记工号, 不记密码 |
 | 业务异常 | `BusinessException` 的提示, 级别 WARN |
-| 未处理异常 | ERROR 带堆栈 |
+| 未处理异常 | ERROR 带堆栈, 在 `stack_trace` 字段 |
 
 写日志的约定见 `docs/CODING-RULES.md`.
 
-**文件**: prod profile 把日志写到 `${LOG_DIR:logs}/hr-manager.log`, 按 100MB 滚动, 保留 30 天, 总量上限 5GB.
+**文件**: prod 写到 `${LOG_DIR:logs}/hr-manager.log`, 按 100MB 和天滚动, 归档为 `.log.gz`, 保留 30 天, 总量上限 5GB. 采集只读当前的 `hr-manager.log`. 控制台输出同样是 JSON; 用 Docker 运行时记得给容器日志设上限 (`max-size`), 否则会写满磁盘.
 
 **日志集中 (可选)**: `COMPOSE_PROFILES=logs bash scripts/monitoring.sh` 启动 Loki 和 Alloy. Alloy 读取 `LOG_DIR` (默认仓库根目录的 `logs`) 下的 `*.log`, 推给 Loki, 保留 30 天; Grafana 里选 Loki 数据源, 查询示例:
 
 ```text
 {app="hr-manager-sys", level="ERROR"}
-{app="hr-manager-sys"} |= "audit"
-{app="hr-manager-sys"} |= "trace_id 的值"
+{app="hr-manager-sys"} | json | logger_name="audit"
+{app="hr-manager-sys"} | trace_id="trace_id 的值"
 ```
 
 Loki 和 Grafana 数据源已在本机验证; Alloy 读文件那段配置还没有真实运行过 (需要拉 `grafana/alloy` 镜像).

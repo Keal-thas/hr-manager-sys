@@ -1,5 +1,5 @@
-// 读取应用日志文件并推给 Loki. 应用日志格式见 application-prod.yml:
-// 2026-12-10 00:31:26.121  INFO [<trace_id>] 17623 --- [thread] logger : message
+// 读取应用日志文件并推给 Loki. prod 日志是 JSON, 每条一行 (堆栈在 stack_trace 字段里), 不需要合并多行.
+// 字段: @timestamp, level, trace_id, logger_name, message, stack_trace, app 等, 见 logback-spring.xml.
 local.file_match "app" {
   path_targets = [{"__path__" = "/logs/*.log", "app" = "hr-manager-sys"}]
 }
@@ -10,16 +10,15 @@ loki.source.file "app" {
 }
 
 loki.process "app" {
-  // 堆栈等多行内容并入上一条日志
-  stage.multiline {
-    firstline = "^\\d{4}-\\d{2}-\\d{2} "
+  stage.json {
+    expressions = {level = "level", trace_id = "trace_id"}
   }
-  // level 是低基数标签; trace_id 不做标签, 用文本搜索
-  stage.regex {
-    expression = "^\\S+ \\S+\\s+(?P<level>[A-Z]+) \\["
-  }
+  // level 是低基数标签. trace_id 每次都不同, 只作为 structured metadata, 不做标签
   stage.labels {
     values = {level = ""}
+  }
+  stage.structured_metadata {
+    values = {trace_id = ""}
   }
   forward_to = [loki.write.default.receiver]
 }
