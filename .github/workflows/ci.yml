@@ -14,6 +14,14 @@ permissions:
   contents: read
 
 jobs:
+  line-endings:
+    name: Line endings (LF)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/check-eol.sh
+
   backend:
     name: Backend (JDK 8)
     runs-on: ubuntu-latest

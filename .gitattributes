@@ -1,10 +1,21 @@
-* text=auto
+# 文本文件统一用 LF: 仓库里是 LF, 各系统检出的工作区也是 LF. 只有 Windows 批处理用 CRLF.
+* text=auto eol=lf
 *.sh text eol=lf
 *.bat text eol=crlf
 *.cmd text eol=crlf
+
+# 二进制, 不做换行转换
 *.jar binary
 *.png binary
 *.jpg binary
 *.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.zip binary
+*.7z binary
+*.woff binary
+*.woff2 binary
 *.xlsx binary
 *.docx binary

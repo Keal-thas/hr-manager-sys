@@ -9,6 +9,7 @@
 - 统一 `ApiResponse<T>`, 分页 `PageResult<T>`, 业务错误抛 `BusinessException`.
 - 写操作加 `@Transactional`.
 - 时间统一 `LocalDateTime`.
+- 文本文件换行统一 LF (`.gitattributes` 的 `eol=lf`, `.editorconfig` 的 `end_of_line = lf`); `scripts/check-eol.sh` 在 pre-commit, pre-push 和 CI 里检查, 发现 CRLF 会失败. 用脚本或 Python 改文件时不要把换行改掉.
 - 不打印密码, token, 密钥.
 - 日志用 `@Slf4j` 和占位符 `{}`, 不拼字符串. 写操作的审计由 `RequestLogFilter` 统一记录, 业务代码不要重复记; 只有登录, 锁定这类过滤器看不到结果细节的事件才在 Service 里补一行. 级别: 预期的业务失败 WARN, 系统错误 ERROR 并带异常.
 - 抛出 `BusinessException` 之前如果已经写库且必须保留 (如登录失败计数), 事务要加 `noRollbackFor = BusinessException.class`, 否则会被回滚. 测试类的 `@Transactional` 会掩盖这个问题, 这类用例不要加事务, 见 `LoginLockoutPersistenceTests`.

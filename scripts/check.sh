@@ -8,6 +8,9 @@ if [ ! -d web/node_modules ]; then
   exit 1
 fi
 
+echo "[check] line endings"
+bash scripts/check-eol.sh
+
 echo "[check] frontend tests"
 (cd web && npm test)
 
