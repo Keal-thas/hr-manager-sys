@@ -12,7 +12,9 @@
 | Prometheus + Grafana | 容器 | 建议 | `ops/monitoring`, 指标和看板 |
 | node-exporter, mysqld-exporter | 容器 | 建议 | 磁盘, 内存, MySQL 监控, `COMPOSE_PROFILES=deps` |
 | Loki + Alloy | 容器 | 可选 | 日志集中, `COMPOSE_PROFILES=logs` |
-| 反向代理 | Nginx 等 | 建议 | HTTPS, 挡住管理端口 |
+| Redis | 独立部署, 需高可用 | 是 | 会话, 分布式锁, 共享缓存, 见 ADR-017 |
+| RabbitMQ | 独立部署 | 是 | 通知和企微推送的异步任务, 见 ADR-018 |
+| 反向代理 / 负载均衡 | Nginx 等 | 是 | HTTPS, 转发到至少两台应用, 挡住管理端口 |
 
 本机一条命令起对象存储和监控: `bash scripts/ops.sh up|down|status`. 容器都不自动重启.
 
@@ -27,7 +29,18 @@
 | `HRMS_WECOM_ENABLED` | 企微消息开关, 默认 false |
 | `HRMS_IMAGE_REGISTRY` | 镜像前缀, 如 `harbor.example.com/proxy/` |
 
-## 3. 上线检查清单
+## 3. 多实例部署
+
+至少两台应用服务器, 前面放负载均衡:
+
+- 不需要粘性会话: 会话在 Redis 里 (ADR-017).
+- 文件在对象存储, 数据在 MySQL, 应用本身无状态.
+- 定时任务和一次性任务要加分布式锁, 只让一个实例执行.
+- 监控的 `targets.yml` 列出所有实例; 每台各自采集自己的日志.
+- 滚动升级时新旧版本短暂共存, 数据库迁移要向前兼容 (先加列再改代码, 不要先删列).
+- 首次部署先执行成员初始化命令 (ADR-019), 再启动所有应用实例.
+
+## 4. 上线检查清单
 
 - [ ] 把用到的镜像推到 Harbor: `prom/prometheus`, `grafana/grafana`, `pgsty/silo`, 以及按需的 `prom/node-exporter`, `prom/mysqld-exporter`, `grafana/loki`, `grafana/alloy`; 版本见各 compose 文件.
 - [ ] 设置 `HRMS_IMAGE_REGISTRY`, 在 `ops/monitoring/.env` 和 `ops/storage/.env`.
@@ -36,12 +49,12 @@
 - [ ] Grafana 管理员密码已设置; `HRMS_MONITORING_BIND` 按需改成内网地址, 不要对外.
 - [ ] MySQL 建只读监控账号, 填 `ops/monitoring/mysqld-exporter.cnf`.
 - [ ] 日志目录有足够空间 (滚动上限 5GB), Alloy 挂载同一目录.
-- [ ] MySQL 备份已加入定时任务并做过一次恢复演练 (见第 4 节).
-- [ ] 对象存储的备份方案已定 (见第 5 节待决策).
+- [ ] MySQL 备份已加入定时任务并做过一次恢复演练 (见第 5 节).
+- [ ] 对象存储的备份方案已定 (见第 6 节待决策).
 - [ ] 反向代理配置 HTTPS, 只转发 8080.
 - [ ] 磁盘规划: Prometheus 90 天, Loki 30 天, 备份 14 天, 都可调, 见各配置.
 
-## 4. MySQL 备份与恢复
+## 5. MySQL 备份与恢复
 
 ```bash
 # 备份, 沿用应用的 DB_* 环境变量; 默认写到 backups/, 保留 14 天
@@ -56,7 +69,7 @@ gunzip -c backups/hr_manager-20261210-023000.sql.gz | mysql -h <host> -u <user> 
 
 备份文件和 MySQL 不要放在同一块磁盘, 定期拷到另一台机器.
 
-## 5. 待决策
+## 6. 待决策
 
 这些不影响现有功能, 上线前需要定. 每项给了倾向, 可以直接改.
 
@@ -70,3 +83,8 @@ gunzip -c backups/hr_manager-20261210-023000.sql.gz | mysql -h <host> -u <user> 
 8. **Spring Boot 2.7 已结束开源支持**: 要不要升到 4.x (需要 JDK 17, `javax` 改 `jakarta`), 是一次独立的升级工作, 不带来新业务功能.
 9. **第三方对象存储 `pgsty/silo` 上线前评估**: 社区维护的 MinIO 分支, 评估许可证, 维护活跃度, 是否要换成别的 S3 实现.
 10. **链路追踪**: 单体暂不做. 日志已预留 `trace_id`; 拆成多服务时用 OpenTelemetry Java Agent + Collector + Tempo.
+11. **Redis 高可用方案**: 会话依赖它 (ADR-017). 倾向主从加哨兵; 会话丢了只是让大家重新登录, 但 Redis 整体不可用时所有人登不上, 要有监控和告警.
+12. **会话超时时间**: 倾向 30 分钟无操作过期, 最长保留 8 小时.
+13. **消息队列最终确认**: 倾向 RabbitMQ (ADR-018), 如果你们团队已经在运维 RocketMQ 则选它.
+14. **成员初始化名单格式**: 工号, 姓名, 部门, 角色, 企微账号等字段的 CSV 模板, 由 HR 提供数据 (ADR-019).
+
