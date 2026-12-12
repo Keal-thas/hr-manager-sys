@@ -124,7 +124,7 @@ git log --oneline -5
 
 - AntD 两个汉字的按钮可访问名会变成"保 存", E2E 用 `data-testid`
 - AntD Form 的 `getByLabel` 在 Modal 内要限定 modal 范围
-- 前端构建产物在 `src/main/resources/static`, 不要提交
+- 前端构建产物在 `web/dist`, 不要提交; 后端 jar 不含页面
 - 数据库迁移只维护 `db/migration/mysql`, 不修改已应用迁移
 - JDK 8 不支持 `var`, records, text blocks, `List.of`
 - 新增 admin 接口时必须同步更新 `AuthInterceptor.requiredPermission`

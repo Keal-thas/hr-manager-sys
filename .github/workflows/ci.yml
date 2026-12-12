@@ -126,17 +126,17 @@ jobs:
         run: npm run build
       - name: Verify generated assets are not tracked
         run: |
-          tracked="$(git ls-files -- src/main/resources/static)"
+          tracked="$(git ls-files -- src/main/resources/static web/dist)"
           if [ -n "$tracked" ]; then
-            echo "src/main/resources/static must not be tracked:"
+            echo "generated frontend output must not be tracked:"
             echo "$tracked"
             exit 1
           fi
-      - name: Upload static assets
+      - name: Upload web build
         uses: actions/upload-artifact@v7
         with:
-          name: frontend-static
-          path: src/main/resources/static
+          name: frontend-dist
+          path: web/dist
           if-no-files-found: error
           retention-days: 7
 
@@ -194,9 +194,9 @@ jobs:
           retention-days: 7
 
   package:
-    name: Package jar
+    name: Package jar (API only)
     runs-on: ubuntu-latest
-    needs: [backend, frontend]
+    needs: [backend]
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -205,11 +205,6 @@ jobs:
           distribution: temurin
           java-version: '8'
           cache: maven
-      - name: Download static assets
-        uses: actions/download-artifact@v8
-        with:
-          name: frontend-static
-          path: src/main/resources/static
       - name: Package
         run: mvn -B -ntp -DskipTests package
       - name: Upload application jar

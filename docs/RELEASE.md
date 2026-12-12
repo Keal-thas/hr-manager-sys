@@ -50,9 +50,10 @@ git push origin v1.0.0
 4. 使用 JDK 8 执行 `mvn -B -ntp verify`
 5. 复制 jar 为 `hr-manager-sys-<tag>.jar`
 6. 生成 sha256 校验文件
-7. 创建 GitHub Release 并附加 jar 和校验文件
+7. 把 `web/dist` 打包为 `hr-manager-web-<tag>.tar.gz` 并生成校验文件
+8. 创建 GitHub Release, 附加 jar, 前端压缩包和它们的校验文件
 
-自动 Release 只发布可执行 jar. 公有 Release 仓库的加密源码压缩包仍然手动维护.
+自动 Release 发布两个产物: 只含接口的可执行 jar, 和前端静态文件压缩包 (解压到 Nginx 的静态目录). 公有 Release 仓库的加密源码压缩包仍然手动维护.
 
 ## 4. 压缩包
 
@@ -62,7 +63,7 @@ git push origin v1.0.0
 
 - 项目源码
 - 前端源码
-- 构建后的 `src/main/resources/static` (不在 git 中, 需要先执行 `npm run build`)
+- 构建后的 `web/dist` (不在 git 中, 需要先执行 `npm run build`)
 - README
 - SESSION-NOTES
 - DOCX 转换工具

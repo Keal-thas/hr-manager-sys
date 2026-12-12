@@ -36,7 +36,7 @@
 - React 19 函数组件 + hooks, Ant Design 6.
 - 统一用 `web/src/api.js`, 不在组件里直接写 axios.
 - 新交互元素加 `data-testid`.
-- `src/main/resources/static` 是构建产物, 不手工编辑, 不提交.
+- `web/dist` 是构建产物, 不手工编辑, 不提交; 后端 jar 不含页面, 前端单独部署 (ADR-020).
 
 ## 企业微信
 

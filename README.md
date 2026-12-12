@@ -50,16 +50,7 @@ bash scripts/storage.sh
 
 应用需在仓库根目录启动才会读取该文件, 否则用环境变量传入.
 
-前端构建产物不提交到 git. 先构建前端:
-
-```bash
-cd web
-npm ci
-npm run build
-cd ..
-```
-
-打包时会检查 `src/main/resources/static/index.html`, 缺失会直接失败.
+后端 jar 只提供接口, 不包含页面. 前端单独构建 (产物在 `web/dist`, 不提交到 git), 部署方式见 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 开发模式:
 
@@ -120,7 +111,7 @@ Grafana: `http://127.0.0.1:3000` (密码见 `ops/monitoring/.env`), Prometheus: 
 
 ## 前端开发
 
-前端源码在 `web/`, 构建产物输出到 `src/main/resources/static/`. 这个目录只用于本地构建和打包, 已被 git 忽略.
+前端源码在 `web/`, 构建产物输出到 `web/dist/`, 已被 git 忽略. 前端和后端在同一个仓库, 但分开构建, 分开部署 (ADR-020).
 
 ```bash
 cd web
@@ -133,9 +124,8 @@ npm run dev
 端口约定:
 
 - 开发: 页面访问 5173 (改代码即时生效), 8080 只提供接口和接口文档.
-- 部署: 前端打进 jar, 页面和接口都走 8080 一个端口.
-
-开发时如果本地留有旧的构建产物, 8080 会显示过期页面, 删掉 `src/main/resources/static` 和 `target/classes/static` 即可.
+- 部署: Nginx 提供 `web/dist` 里的静态文件, 并把 `/api` 转发给应用 (示例 `ops/nginx/hr-manager.conf.example`). 后端 jar 不含页面.
+- 只想用一个端口 (沙箱, E2E, 临时演示): 先 `cd web && npm run build`, 再用 `HRMS_WEB_DIR=file:$(pwd)/web/dist/` 启动后端, 8080 同时提供页面和接口.
 
 修改前端后重新构建:
 
@@ -143,8 +133,6 @@ npm run dev
 cd web
 npm test
 npm run build
-cd ..
-mvn -DskipTests package
 ```
 
 浏览器 E2E:
@@ -168,11 +156,11 @@ CI 使用 Playwright Chromium.
 
 1. 创建数据库 `hr_manager`
 2. 设置 `HRMS_DB_HOST` / `HRMS_DB_PORT` / `HRMS_DB_NAME` / `HRMS_DB_USERNAME` / `HRMS_DB_PASSWORD` 环境变量, 以及对象存储的 `HRMS_S3_ENDPOINT` / `HRMS_S3_ACCESS_KEY` / `HRMS_S3_SECRET_KEY`
-3. 构建前端并打包:
+3. 打包后端 (jar 只含接口) 和构建前端 (`web/dist`):
 
 ```bash
-cd web && npm ci && npm run build && cd ..
 mvn -DskipTests package
+cd web && npm ci && npm run build && cd ..
 ```
 
 4. 启动:
@@ -248,9 +236,8 @@ src/main/java/com/hrmanager
   config      初始化数据, MyBatis Plus, 密码
 src/main/resources
   db/migration/mysql  Flyway MySQL 迁移
-  static/             React 构建产物, git 忽略
 src/test/java        后端集成测试和单元测试
-web/                  React 源码
+web/                  React 源码, 构建产物在 web/dist (git 忽略)
 web/e2e/              Playwright E2E
 ops/monitoring/       Prometheus, Grafana, 告警规则
 ops/storage/          本地对象存储
@@ -297,7 +284,7 @@ mvn -q -DskipTests compile
 bash scripts/check.sh
 ```
 
-`check.sh` 会依次执行前端 `npm test`, 前端构建, 检查 `src/main/resources/static` 没有被 git 跟踪, 最后执行后端 `mvn verify`.
+`check.sh` 会依次执行前端 `npm test`, 前端构建, 检查 `src/main/resources/static` 和 `web/dist` 没有被 git 跟踪, 最后执行后端 `mvn verify`.
 
 CI 在 `.github/workflows/ci.yml`, 打 `v*` tag 时由 `.github/workflows/release.yml` 自动构建并发布 jar. 依赖更新由 Dependabot 每周检查.
 
@@ -359,5 +346,5 @@ https://github.com/Keal-thas/hr-manager-sys-release
 ## 说明
 
 - 仓库不包含原始需求文档和 docx 文件.
-- `data/`, `target/`, `web/node_modules/`, `src/main/resources/static/` 已在 `.gitignore` 中忽略.
+- `data/`, `target/`, `web/node_modules/`, `web/dist/`, `src/main/resources/static/` 已在 `.gitignore` 中忽略.
 - git 只跟踪源码, 构建产物不提交.

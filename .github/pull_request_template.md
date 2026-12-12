@@ -11,7 +11,7 @@
 - [ ] 技术指标变更已更新 `docs/MONITORING.md`
 - [ ] 没有为监控在业务 service 中新增埋点
 - [ ] 企业微信 secret 没有提交, 配置来自环境变量
-- [ ] `src/main/resources/static` 没有被 git 跟踪
+- [ ] `src/main/resources/static` 和 `web/dist` 没有被 git 跟踪
 - [ ] 数据库变更已新增 MySQL Flyway 迁移, 并更新实体
 - [ ] 没有修改已应用的迁移
 - [ ] 模块或流程变更已更新 `docs/ARCHITECTURE.md`

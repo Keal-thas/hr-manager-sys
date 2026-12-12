@@ -6,13 +6,14 @@
 
 | 组件 | 形态 | 必需 | 说明 |
 |---|---|---|---|
-| 后端 | jar (含前端静态文件) | 是 | prod profile, 业务端口 8080, 管理端口 8081 |
+| 后端 | jar (只含接口) | 是 | prod profile, 业务端口 8080, 管理端口 8081 |
+| 前端 | 静态文件 (`web/dist` 或 Release 的 `hr-manager-web-<tag>.tar.gz`) | 是 | 由 Nginx 提供, 与后端分开发布, 见 ADR-020 |
 | MySQL 8 | 独立部署 | 是 | 业务数据, Flyway 自动迁移 |
 | 对象存储 | `pgsty/silo` (S3 协议) | 是 | 自建, 存签名和上传原件, 见 `ops/storage` |
 | Prometheus + Grafana | 容器 | 建议 | `ops/monitoring`, 指标和看板 |
 | node-exporter, mysqld-exporter | 容器 | 建议 | 磁盘, 内存, MySQL 监控, `COMPOSE_PROFILES=deps` |
 | Loki + Alloy | 容器 | 可选 | 日志集中, `COMPOSE_PROFILES=logs` |
-| 反向代理 / 负载均衡 | Nginx 等 | 是 | HTTPS, 转发到至少两台应用, 挡住管理端口 |
+| 反向代理 / 负载均衡 | Nginx 等 | 是 | 提供前端静态文件, `/api` 转发到至少两台应用, HTTPS, 挡住管理端口. 示例 `ops/nginx/hr-manager.conf.example` |
 
 本机一条命令起对象存储和监控: `bash scripts/ops.sh up|down|status`. 容器都不自动重启.
 
@@ -50,7 +51,8 @@
 - [ ] 日志目录有足够空间 (滚动上限 5GB), Alloy 挂载同一目录.
 - [ ] MySQL 备份已加入定时任务并做过一次恢复演练 (见第 5 节).
 - [ ] 对象存储的备份方案已定 (见第 6 节待决策).
-- [ ] 反向代理配置 HTTPS, 只转发 8080, 超时按 [TIMEOUTS.md](TIMEOUTS.md) (读超时 300 秒, 大于批量操作的 180 秒).
+- [ ] 前端静态文件解压到 Nginx 的静态目录 (`root`), 参考 `ops/nginx/hr-manager.conf.example`.
+- [ ] 反向代理配置 HTTPS, `/api` 只转发 8080, 超时按 [TIMEOUTS.md](TIMEOUTS.md) (读超时 300 秒, 大于批量操作的 180 秒).
 - [ ] 磁盘规划: Prometheus 90 天, Loki 30 天, 备份 14 天, 都可调, 见各配置.
 
 ## 5. MySQL 备份与恢复

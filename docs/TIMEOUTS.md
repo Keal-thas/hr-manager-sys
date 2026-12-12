@@ -38,16 +38,12 @@
 
 代理的超时必须**大于**应用的最长请求 (批量 180 秒), 否则会在应用处理完之前就被切断, 用户看到 502 或 504, 而数据其实已经写入. Nginx 示例:
 
-```nginx
-upstream hr_app {
-    server 10.0.0.11:8080;
-    server 10.0.0.12:8080;
-    keepalive 32;
-    keepalive_timeout 15s;   # 必须小于 Tomcat 的 20 秒, 否则会复用已被后端关闭的连接, 出现偶发 502
-}
+完整示例见 `ops/nginx/hr-manager.conf.example`, 关键几项:
 
+```nginx
+keepalive_timeout     15s;    # upstream 里, 必须小于 Tomcat 的 20 秒, 否则偶发 502
 proxy_connect_timeout 3s;
-proxy_send_timeout    300s;
+proxy_send_timeout    300s;   # 大于批量操作的 180 秒
 proxy_read_timeout    300s;
 client_max_body_size  10m;
 ```

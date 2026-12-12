@@ -18,7 +18,7 @@ echo "[check] frontend build"
 (cd web && npm run build)
 
 echo "[check] generated assets not tracked"
-tracked="$(git ls-files -- src/main/resources/static)"
+tracked="$(git ls-files -- src/main/resources/static web/dist)"
 if [ -n "$tracked" ]; then
   echo "ERROR: generated frontend assets are tracked by git:"
   echo "$tracked"

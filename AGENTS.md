@@ -85,6 +85,7 @@ This file is mandatory for AI agents working in this repository.
 - `data/`
 - `target/`
 - `web/node_modules/`
+- `web/dist/`
 - `src/main/resources/static/`
 - `__pycache__/`
 - `.env`, private keys, tokens, passwords
@@ -119,9 +120,9 @@ The Flyway migrations are the schema source of truth. Keep `docs/DATA-SCOPE.md` 
   ```bash
   cd web && npm test && npm run build
   ```
-- `src/main/resources/static` is generated and git-ignored. Do not commit it.
-- Build the frontend before packaging the jar, otherwise the jar has no UI.
-- Do not edit `src/main/resources/static` by hand.
+- `web/dist` is generated and git-ignored. Do not commit it or edit it by hand.
+- The jar is API only; the UI is built and deployed separately (ADR-020). The repository stays one monorepo: backend in `src/`, web in `web/`, a future mini program in `miniapp/`.
+- To serve the UI from the backend port locally, set `HRMS_WEB_DIR=file:/abs/path/web/dist/`.
 
 ## Tests
 

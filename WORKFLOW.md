@@ -43,7 +43,7 @@ bash scripts/check.sh
 
 1. `cd web && npm test`: 前端单元测试
 2. `cd web && npm run build`
-3. 检查 `src/main/resources/static` 没有被 git 跟踪
+3. 检查 `src/main/resources/static` 和 `web/dist` 没有被 git 跟踪
 4. `mvn -B -ntp verify`: 后端测试 + JaCoCo 覆盖率 + 打包
 
 先构建前端再执行 Maven, 保证打出的 jar 包含最新前端.
@@ -66,7 +66,7 @@ cd web && npm run e2e
 
 ### pre-commit
 
-- 拒绝 `tmp.docx`, `data/`, `target/`, `web/node_modules/`, `src/main/resources/static/`, `__pycache__/`, 私钥, `.env`
+- 拒绝 `tmp.docx`, `data/`, `target/`, `web/node_modules/`, `web/dist/`, `src/main/resources/static/`, `__pycache__/`, 私钥, `.env`
 - 拒绝大于 10 MB 的文件
 - 扫描疑似密钥
 - `git diff --check` 空白检查
@@ -76,7 +76,7 @@ cd web && npm run e2e
 
 - `npm test`
 - `npm run build`
-- 如果 `src/main/resources/static` 被 git 跟踪, 拒绝推送
+- 如果 `src/main/resources/static` 或 `web/dist` 被 git 跟踪, 拒绝推送
 - `mvn -B -ntp verify`
 
 ## 5. 分支和提交
@@ -139,7 +139,7 @@ CI 包含:
 
 - 后端 JDK 8: `mvn -B -ntp test`, 上传 surefire 和 JaCoCo 报告
 - 前端 Node 20: `npm ci`, `npm test`, `npm run build`
-- 校验 `src/main/resources/static` 没有被 git 跟踪
+- 校验 `src/main/resources/static` 和 `web/dist` 没有被 git 跟踪
 - e2e job 安装 Playwright Chromium 后执行 `npm run e2e`
 - package job 下载前端产物后执行 `mvn -DskipTests package`, 上传 jar
 - 同一分支新的 push 会取消旧的 CI 运行

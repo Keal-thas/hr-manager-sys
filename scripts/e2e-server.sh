@@ -8,10 +8,12 @@ if [ ! -d web/node_modules ]; then
   exit 1
 fi
 
-if [ ! -f src/main/resources/static/index.html ]; then
+if [ ! -f web/dist/index.html ]; then
   echo "[e2e] frontend build missing, building"
   (cd web && npm run build)
 fi
+# 后端只提供接口; E2E 让它顺便从 web/dist 提供页面, 省去单独的静态服务器
+export HRMS_WEB_DIR="file:$(pwd)/web/dist/"
 
 if ! command -v mysql >/dev/null 2>&1; then
   echo "[e2e] mysql client not found, cannot reset e2e schema; install it (e.g. brew install mysql-client)"

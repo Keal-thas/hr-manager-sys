@@ -54,6 +54,9 @@ spring:
     time-zone: Asia/Shanghai
   web:
     resources:
+      # 默认后端只提供接口. 本地, 沙箱, E2E 想让 8080 同时提供页面时, 设置 HRMS_WEB_DIR=file:/绝对路径/web/dist/ (末尾要有斜杠).
+      # 生产由 Nginx 提供静态文件, 见 ops/nginx.
+      static-locations: ${HRMS_WEB_DIR:classpath:/static/}
       cache:
         cachecontrol:
           # 每次向服务器校验, 避免浏览器继续显示旧版页面

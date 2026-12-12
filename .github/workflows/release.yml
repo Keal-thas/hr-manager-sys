@@ -55,11 +55,15 @@ jobs:
           asset="hr-manager-sys-${GITHUB_REF_NAME}.jar"
           cp target/hr-manager-sys-0.0.1-SNAPSHOT.jar "$asset"
           sha256sum "$asset" > "$asset.sha256"
+          web="hr-manager-web-${GITHUB_REF_NAME}.tar.gz"
+          tar -czf "$web" -C web/dist .
+          sha256sum "$web" > "$web.sha256"
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           asset="hr-manager-sys-${GITHUB_REF_NAME}.jar"
-          gh release create "$GITHUB_REF_NAME" "$asset" "$asset.sha256" \
+          web="hr-manager-web-${GITHUB_REF_NAME}.tar.gz"
+          gh release create "$GITHUB_REF_NAME" "$asset" "$asset.sha256" "$web" "$web.sha256" \
             --title "$GITHUB_REF_NAME" \
             --generate-notes

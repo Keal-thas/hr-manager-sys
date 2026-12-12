@@ -11,8 +11,8 @@ Vitest (单元测试)
 Playwright (E2E)
 ```
 
-前端源码在 `web/`, 构建产物输出到 `src/main/resources/static/`.
-该目录被 git 忽略, 只用于本地运行和打包.
+前端源码在 `web/`, 构建产物输出到 `web/dist/`, 该目录被 git 忽略.
+前端和后端在同一个仓库, 但分开构建, 分开部署, 后端 jar 不含页面 (ADR-020). 生产由 Nginx 提供静态文件, 见 `ops/nginx`.
 
 ## 2. 目录结构
 
@@ -173,10 +173,12 @@ npm run build
 构建产物:
 
 ```text
-src/main/resources/static/
+web/dist/
 ```
 
-不要手工编辑该目录, 不要提交到 git.
+不要手工编辑该目录, 不要提交到 git. 本地想让后端 8080 同时提供页面: `HRMS_WEB_DIR=file:/绝对路径/web/dist/` (末尾要有斜杠).
+
+接口调用的超时见 [TIMEOUTS.md](TIMEOUTS.md): 普通请求 30 秒, 批量请求用 `BATCH_TIMEOUT` (180 秒).
 
 依赖拆分:
 

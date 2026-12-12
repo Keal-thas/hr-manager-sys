@@ -59,7 +59,7 @@ cd "$REPO_DIR"
 : > "$LOG_DIR/opencode.log"
 
 echo "[run] app on :$APP_PORT ($JAR)"
-java -jar "$JAR" --server.port="$APP_PORT" > "$LOG_DIR/app.log" 2>&1 &
+HRMS_WEB_DIR="file:$REPO_DIR/web/dist/" java -jar "$JAR" --server.port="$APP_PORT" > "$LOG_DIR/app.log" 2>&1 &
 APP_PID=$!
 
 echo "[run] opencode serve on :$OC_PORT"

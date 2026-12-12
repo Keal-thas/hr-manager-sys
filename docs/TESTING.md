@@ -240,7 +240,7 @@ npm run e2e
 bash scripts/check.sh
 ```
 
-`check.sh` 会先跑前端测试和构建, 再检查 `src/main/resources/static` 没有被 git 跟踪, 最后跑 `mvn verify`.
+`check.sh` 会先跑前端测试和构建, 再检查 `src/main/resources/static` 和 `web/dist` 没有被 git 跟踪, 最后跑 `mvn verify`.
 
 分档检查:
 
@@ -316,7 +316,7 @@ class SomeControllerTest {
 
 - 后端 JDK 8: `mvn -B -ntp test`, 上传 surefire 和 JaCoCo 报告; job 起 MySQL 8 service 容器, 用 `scripts/storage.sh` 起对象存储
 - 前端 Node 20: `npm ci`, `npm test`, `npm run build`
-- 校验 `src/main/resources/static` 没有被 git 跟踪
+- 校验 `src/main/resources/static` 和 `web/dist` 没有被 git 跟踪
 - package job 下载前端产物后打包 jar 并上传
 - e2e job 安装 Playwright Chromium 后执行 `npm run e2e`, 失败时上传报告
 
