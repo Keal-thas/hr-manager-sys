@@ -259,7 +259,7 @@
 
 决策:
 
-- 所有环境默认用 `logstash-logback-encoder` 输出 JSON, 每条日志一行, 堆栈放 `stack_trace` 字段, 开发和生产格式一致; prod 另外写滚动文件. 本地想看文本时启用 `textlog` profile.
+- 所有环境默认用 `logstash-logback-encoder` 输出 JSON, 每条日志一行, 堆栈放 `stack_trace` 字段, 开发和生产格式一致; prod 另外写滚动文件. 格式由配置项 `app.log.format` (环境变量 `APP_LOG_FORMAT`, 取值 `json` 或 `text`) 决定, 与运行环境 (profile) 无关, 本地想看文本时设为 `text`.
 - trace_id 通过 MDC 成为 JSON 字段, 由 `RequestLogFilter` 写入, 将来可由 OpenTelemetry Agent 接管.
 - 数量和告警靠 Prometheus 指标, 日志只用于排查.
 - 依赖固定在 7.2: 7.3 起要求 Logback 1.3, Spring Boot 2.7 使用 1.2; 升级 Spring Boot 后再升级该依赖.
@@ -267,6 +267,6 @@
 后果:
 
 - 日志采集只需按 JSON 解析, 不用合并多行.
-- 直接看日志需要 `jq`, 没有文本格式直观; 临时看文本用 `textlog` profile.
+- 直接看日志需要 `jq`, 没有文本格式直观; 临时看文本设 `APP_LOG_FORMAT=text`.
 - 日志格式由 `logback-spring.xml` 管理, 原先 `application-prod.yml` 里的滚动配置已移除.
 

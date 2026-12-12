@@ -255,7 +255,7 @@ IMAGE_REGISTRY=harbor.example.com/proxy/
 
 - **所有环境默认 JSON**, 每条日志一行, 开发和生产格式一致, 采集和排查的方式也一致. 字段: `@timestamp`, `level`, `message`, `logger_name`, `thread_name`, `trace_id`, `app`, 有异常时多一个 `stack_trace`. 堆栈限制 30 层并折叠框架内部帧.
 - prod 除了控制台, 还写滚动文件, 见下文.
-- 本地想临时看文本: 启用 `textlog` profile, 如 `SPRING_PROFILES_ACTIVE=textlog`, 日志级别后面带 `[trace_id]`, 例如 `INFO [0af7...] 17623 --- ...`.
+- 格式由配置项 `app.log.format` 决定 (环境变量 `APP_LOG_FORMAT`, `json` 或 `text`), 与运行环境无关. 本地想临时看文本时设 `APP_LOG_FORMAT=text`, 日志级别后面带 `[trace_id]`, 例如 `INFO [0af7...] 17623 --- ...`. 文本格式只输出控制台, 不写文件, 不要用于需要日志采集的环境.
 
 看 JSON 日志可以用 `jq`:
 

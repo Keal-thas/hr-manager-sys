@@ -1,75 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  日志输出, 所有环境格式一致:
-  - 默认: JSON, 每条日志一行, 堆栈在 stack_trace 字段里, 输出到控制台; prod 另外写滚动文件.
-  - 想临时看文本: 启用 textlog profile (SPRING_PROFILES_ACTIVE=textlog), 用 Spring Boot 默认文本格式.
-  trace_id 来自 MDC, 由 RequestLogFilter 写入, 自动成为 JSON 字段.
+  日志格式由配置项 app.log.format 决定 (环境变量 APP_LOG_FORMAT), 与运行环境 (profile) 无关:
+    json (默认): 每条日志一行 JSON, 堆栈在 stack_trace 字段里. 见 logback-json.xml
+    text:        Spring Boot 默认文本格式, 本地临时阅读用. 见 logback-text.xml
+  trace_id 来自 MDC, 由 RequestLogFilter 写入.
 -->
 <configuration>
     <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
-
-    <springProfile name="textlog">
-        <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
-        <root level="INFO">
-            <appender-ref ref="CONSOLE"/>
-        </root>
-    </springProfile>
-
-    <springProfile name="!textlog">
-        <appender name="JSON_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
-            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
-                <timeZone>Asia/Shanghai</timeZone>
-                <customFields>{"app":"hr-manager-sys"}</customFields>
-                <fieldNames>
-                    <version>[ignore]</version>
-                    <levelValue>[ignore]</levelValue>
-                </fieldNames>
-                <throwableConverter class="net.logstash.logback.stacktrace.ShortenedThrowableConverter">
-                    <maxDepthPerThrowable>30</maxDepthPerThrowable>
-                    <rootCauseFirst>true</rootCauseFirst>
-                    <exclude>^sun\.reflect\..*$</exclude>
-                    <exclude>^java\.lang\.reflect\..*$</exclude>
-                    <exclude>^org\.apache\.(catalina|tomcat|coyote)\..*$</exclude>
-                    <exclude>^org\.springframework\.(web\.servlet|web\.filter|aop|cglib)\..*$</exclude>
-                </throwableConverter>
-            </encoder>
-        </appender>
-
-        <springProfile name="prod">
-            <property name="LOG_HOME" value="${LOG_DIR:-logs}"/>
-            <appender name="JSON_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-                <file>${LOG_HOME}/hr-manager.log</file>
-                <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-                    <!-- 归档文件是 .gz, 日志采集只读当前的 hr-manager.log -->
-                    <fileNamePattern>${LOG_HOME}/hr-manager.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
-                    <maxFileSize>100MB</maxFileSize>
-                    <maxHistory>30</maxHistory>
-                    <totalSizeCap>5GB</totalSizeCap>
-                </rollingPolicy>
-                <encoder class="net.logstash.logback.encoder.LogstashEncoder">
-                    <timeZone>Asia/Shanghai</timeZone>
-                    <customFields>{"app":"hr-manager-sys"}</customFields>
-                    <fieldNames>
-                        <version>[ignore]</version>
-                        <levelValue>[ignore]</levelValue>
-                    </fieldNames>
-                    <throwableConverter class="net.logstash.logback.stacktrace.ShortenedThrowableConverter">
-                        <maxDepthPerThrowable>30</maxDepthPerThrowable>
-                        <rootCauseFirst>true</rootCauseFirst>
-                        <exclude>^sun\.reflect\..*$</exclude>
-                        <exclude>^java\.lang\.reflect\..*$</exclude>
-                        <exclude>^org\.apache\.(catalina|tomcat|coyote)\..*$</exclude>
-                        <exclude>^org\.springframework\.(web\.servlet|web\.filter|aop|cglib)\..*$</exclude>
-                    </throwableConverter>
-                </encoder>
-            </appender>
-        </springProfile>
-
-        <root level="INFO">
-            <appender-ref ref="JSON_CONSOLE"/>
-            <springProfile name="prod">
-                <appender-ref ref="JSON_FILE"/>
-            </springProfile>
-        </root>
-    </springProfile>
+    <springProperty scope="context" name="LOG_FORMAT" source="app.log.format" defaultValue="json"/>
+    <include resource="logback-${LOG_FORMAT}.xml"/>
 </configuration>

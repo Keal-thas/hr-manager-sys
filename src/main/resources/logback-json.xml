@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- JSON 日志: 控制台输出, prod 另外写滚动文件. 由 logback-spring.xml 按 app.log.format 引入. -->
+<included>
+    <appender name="JSON_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <timeZone>Asia/Shanghai</timeZone>
+            <customFields>{"app":"hr-manager-sys"}</customFields>
+            <fieldNames>
+                <version>[ignore]</version>
+                <levelValue>[ignore]</levelValue>
+            </fieldNames>
+            <throwableConverter class="net.logstash.logback.stacktrace.ShortenedThrowableConverter">
+                <maxDepthPerThrowable>30</maxDepthPerThrowable>
+                <rootCauseFirst>true</rootCauseFirst>
+                <exclude>^sun\.reflect\..*$</exclude>
+                <exclude>^java\.lang\.reflect\..*$</exclude>
+                <exclude>^org\.apache\.(catalina|tomcat|coyote)\..*$</exclude>
+                <exclude>^org\.springframework\.(web\.servlet|web\.filter|aop|cglib)\..*$</exclude>
+            </throwableConverter>
+        </encoder>
+    </appender>
+
+    <springProfile name="prod">
+        <property name="LOG_HOME" value="${LOG_DIR:-logs}"/>
+        <appender name="JSON_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>${LOG_HOME}/hr-manager.log</file>
+            <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                <!-- 归档文件是 .gz, 日志采集只读当前的 hr-manager.log -->
+                <fileNamePattern>${LOG_HOME}/hr-manager.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+                <maxFileSize>100MB</maxFileSize>
+                <maxHistory>30</maxHistory>
+                <totalSizeCap>5GB</totalSizeCap>
+            </rollingPolicy>
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <timeZone>Asia/Shanghai</timeZone>
+                <customFields>{"app":"hr-manager-sys"}</customFields>
+                <fieldNames>
+                    <version>[ignore]</version>
+                    <levelValue>[ignore]</levelValue>
+                </fieldNames>
+                <throwableConverter class="net.logstash.logback.stacktrace.ShortenedThrowableConverter">
+                    <maxDepthPerThrowable>30</maxDepthPerThrowable>
+                    <rootCauseFirst>true</rootCauseFirst>
+                    <exclude>^sun\.reflect\..*$</exclude>
+                    <exclude>^java\.lang\.reflect\..*$</exclude>
+                    <exclude>^org\.apache\.(catalina|tomcat|coyote)\..*$</exclude>
+                    <exclude>^org\.springframework\.(web\.servlet|web\.filter|aop|cglib)\..*$</exclude>
+                </throwableConverter>
+            </encoder>
+        </appender>
+    </springProfile>
+
+    <root level="INFO">
+        <appender-ref ref="JSON_CONSOLE"/>
+        <springProfile name="prod">
+            <appender-ref ref="JSON_FILE"/>
+        </springProfile>
+    </root>
+</included>

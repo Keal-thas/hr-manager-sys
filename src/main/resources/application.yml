@@ -91,6 +91,9 @@ logging:
     level: "%5p [%X{trace_id:-}]"
 
 app:
+  log:
+    # 日志格式: json (默认) 或 text. 环境变量 APP_LOG_FORMAT. 与运行环境无关, 见 logback-spring.xml
+    format: ${APP_LOG_FORMAT:json}
   storage:
     # 任意 S3 协议对象存储
     endpoint: ${S3_ENDPOINT:http://127.0.0.1:9000}
