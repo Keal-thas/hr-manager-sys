@@ -20,7 +20,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -139,8 +138,6 @@ public class UserService {
         body.setMustChangePassword(true);
         body.setFailedAttempts(0);
         body.setLockedUntil(null);
-        body.setCreatedAt(LocalDateTime.now());
-        body.setUpdatedAt(LocalDateTime.now());
         userMapper.insert(body);
         return body;
     }
@@ -176,7 +173,6 @@ public class UserService {
         if (StringUtils.hasText(body.getStatus())) {
             user.setStatus(body.getStatus());
         }
-        user.setUpdatedAt(LocalDateTime.now());
         userMapper.updateById(user);
         return user;
     }
@@ -192,7 +188,6 @@ public class UserService {
         user.setMustChangePassword(true);
         user.setFailedAttempts(0);
         user.setLockedUntil(null);
-        user.setUpdatedAt(LocalDateTime.now());
         userMapper.updateById(user);
     }
 
@@ -204,7 +199,6 @@ public class UserService {
         SysUser user = get(id);
         requireCovers(operator, user.getRoleId());
         user.setStatus(status);
-        user.setUpdatedAt(LocalDateTime.now());
         userMapper.updateById(user);
     }
 
@@ -232,7 +226,6 @@ public class UserService {
         SysUser user = get(id);
         user.setPhone(phone);
         user.setEmail(email);
-        user.setUpdatedAt(LocalDateTime.now());
         userMapper.updateById(user);
     }
 

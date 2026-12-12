@@ -1,6 +1,8 @@
 package com.hrmanager.integration.transfer.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -61,6 +63,7 @@ public class FileTransferLog {
     private String operatorName;
 
     @Schema(description = "操作时间")
+    @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 
     @Schema(description = "是否保存了原文件, 可下载")

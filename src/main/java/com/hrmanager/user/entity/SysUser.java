@@ -1,7 +1,9 @@
 package com.hrmanager.user.entity;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -50,7 +52,9 @@ public class SysUser {
     @Schema(hidden = true)
     private LocalDateTime lockedUntil;
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updatedAt;
 }

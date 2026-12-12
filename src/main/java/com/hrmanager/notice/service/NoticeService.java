@@ -21,7 +21,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -67,7 +66,6 @@ public class NoticeService {
         notice.setTargetIds(targetIds);
         notice.setPublisherId(publisherId);
         notice.setStatus("PUBLISHED");
-        notice.setCreatedAt(LocalDateTime.now());
         noticeMapper.insert(notice);
         for (SysUser user : users) {
             messageService.send(user.getId(), "NOTICE", title, content, notice.getId());
@@ -77,7 +75,6 @@ public class NoticeService {
             template.setTitle(title);
             template.setContent(content);
             template.setStatus("ACTIVE");
-            template.setCreatedAt(LocalDateTime.now());
             templateMapper.insert(template);
         }
         PublishNoticeResult result = new PublishNoticeResult();
@@ -148,7 +145,6 @@ public class NoticeService {
     public NoticeTemplate createTemplate(NoticeTemplate body) {
         validateTemplate(body);
         body.setStatus("ACTIVE");
-        body.setCreatedAt(LocalDateTime.now());
         templateMapper.insert(body);
         return body;
     }

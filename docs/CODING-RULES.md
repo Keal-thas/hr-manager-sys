@@ -8,7 +8,7 @@
 - Controller 只做参数接收和返回, 业务规则放 Service, 数据访问用 Mapper.
 - 统一 `ApiResponse<T>`, 分页 `PageResult<T>`, 业务错误抛 `BusinessException`.
 - 写操作加 `@Transactional`.
-- 时间统一 `LocalDateTime`.
+- 时间统一 `LocalDateTime`. `created_at` 和 `updated_at` 由 `TimestampMetaObjectHandler` 自动维护, 实体字段加 `@TableField(fill = ...)`, 业务代码不要手写; 用 `lambdaUpdate().set(...)` 这类不带实体的更新不会触发自动填充, 需要自己 set `updated_at`.
 - 文本文件换行统一 LF (`.gitattributes` 的 `eol=lf`, `.editorconfig` 的 `end_of_line = lf`); `scripts/check-eol.sh` 在 pre-commit, pre-push 和 CI 里检查, 发现 CRLF 会失败. 用脚本或 Python 改文件时不要把换行改掉.
 - 不打印密码, token, 密钥.
 - 日志用 `@Slf4j` 和占位符 `{}`, 不拼字符串. 写操作的审计由 `RequestLogFilter` 统一记录, 业务代码不要重复记; 只有登录, 锁定这类过滤器看不到结果细节的事件才在 Service 里补一行. 级别: 预期的业务失败 WARN, 系统错误 ERROR 并带异常.

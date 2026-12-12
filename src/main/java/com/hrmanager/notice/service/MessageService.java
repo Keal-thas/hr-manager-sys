@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -35,7 +34,6 @@ public class MessageService {
         message.setContent(content);
         message.setBizId(bizId);
         message.setReadFlag(false);
-        message.setCreatedAt(LocalDateTime.now());
         messageMapper.insert(message);
         if (weComNotifier.isEnabled()) {
             weComNotifier.send(userId, type, title, content);

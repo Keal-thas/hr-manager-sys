@@ -8,7 +8,6 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDateTime;
 
 @Slf4j
 @Component
@@ -41,7 +40,6 @@ public class WeComNotifier {
         entry.setScene(scene);
         entry.setTitle(title);
         entry.setContent(truncate(content));
-        entry.setCreatedAt(LocalDateTime.now());
 
         if (!StringUtils.hasText(wecomUserId)) {
             entry.setStatus(WeComMessageLog.STATUS_SKIPPED);

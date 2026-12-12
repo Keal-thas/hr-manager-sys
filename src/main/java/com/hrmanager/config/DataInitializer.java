@@ -88,7 +88,6 @@ public class DataInitializer implements CommandLineRunner {
         batch.setStatus("PUBLISHED");
         batch.setUploadMode("NEW");
         batch.setCreatedBy(admin.getId());
-        batch.setCreatedAt(LocalDateTime.now());
         batch.setPublishedAt(LocalDateTime.now());
         batch.setLatest(true);
         batchMapper.insert(batch);
@@ -110,7 +109,6 @@ public class DataInitializer implements CommandLineRunner {
         notice.setTargetType("ALL");
         notice.setPublisherId(admin.getId());
         notice.setStatus("PUBLISHED");
-        notice.setCreatedAt(LocalDateTime.now());
         noticeMapper.insert(notice);
         for (SysUser user : Arrays.asList(admin, hrUser, zhang, li)) {
             messageService.send(user.getId(), "NOTICE", notice.getTitle(), notice.getContent(), notice.getId());
@@ -120,7 +118,6 @@ public class DataInitializer implements CommandLineRunner {
         template.setTitle("新员工入职通知");
         template.setContent("欢迎加入公司！请尽快完成入职资料填写并关注考勤确认。");
         template.setStatus("ACTIVE");
-        template.setCreatedAt(LocalDateTime.now());
         templateMapper.insert(template);
 
         log.info("seed data created: admin=10001/Admin1234, hr=10002/Hr123456, employee=10003/Emp123456");
@@ -132,7 +129,6 @@ public class DataInitializer implements CommandLineRunner {
         role.setName(name);
         role.setPermissions(permissions);
         role.setStatus("ACTIVE");
-        role.setCreatedAt(LocalDateTime.now());
         roleMapper.insert(role);
         return role;
     }
@@ -145,8 +141,6 @@ public class DataInitializer implements CommandLineRunner {
         department.setLevel(level);
         department.setStatus("ACTIVE");
         department.setSort(0);
-        department.setCreatedAt(LocalDateTime.now());
-        department.setUpdatedAt(LocalDateTime.now());
         departmentMapper.insert(department);
         return department;
     }
@@ -166,8 +160,6 @@ public class DataInitializer implements CommandLineRunner {
         user.setStatus("ACTIVE");
         user.setMustChangePassword(false);
         user.setFailedAttempts(0);
-        user.setCreatedAt(LocalDateTime.now());
-        user.setUpdatedAt(LocalDateTime.now());
         userMapper.insert(user);
         return user;
     }
@@ -187,8 +179,6 @@ public class DataInitializer implements CommandLineRunner {
             record.setSignatureKey(signatureStorage.saveDataUrl("data:image/png;base64,iVBORw0KGgo="));
             record.setSignatureTime(LocalDateTime.now());
         }
-        record.setCreatedAt(LocalDateTime.now());
-        record.setUpdatedAt(LocalDateTime.now());
         recordMapper.insert(record);
     }
 

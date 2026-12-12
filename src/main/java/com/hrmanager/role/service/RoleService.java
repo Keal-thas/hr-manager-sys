@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -48,7 +47,6 @@ public class RoleService {
             throw new BusinessException("角色编码已存在");
         }
         body.setStatus("ACTIVE");
-        body.setCreatedAt(LocalDateTime.now());
         if (body.getPermissions() == null) {
             body.setPermissions("");
         }

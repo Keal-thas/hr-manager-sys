@@ -17,7 +17,6 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.util.Locale;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
@@ -146,7 +145,6 @@ public class TransferLogService {
 
     /** 记录写入失败只告警: 此时业务结果已经确定, 不应再改变返回给用户的结果. */
     private void save(FileTransferLog entry) {
-        entry.setCreatedAt(LocalDateTime.now());
         try {
             mapper.insert(entry);
         } catch (RuntimeException ex) {

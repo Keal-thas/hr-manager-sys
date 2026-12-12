@@ -57,18 +57,24 @@ public class RequestLogFilter extends OncePerRequestFilter {
         }
         response.setHeader(TRACE_HEADER, traceId);
         long start = System.currentTimeMillis();
+        boolean failed = false;
         try {
             chain.doFilter(request, response);
+        } catch (ServletException | IOException | RuntimeException ex) {
+            // 异常直接穿出过滤器链时响应状态还没设置, 按 500 记录
+            failed = true;
+            throw ex;
         } finally {
-            logRequest(request, response, System.currentTimeMillis() - start);
+            logRequest(request, response, failed, System.currentTimeMillis() - start);
             if (created) {
                 MDC.remove(TRACE_ID);
             }
         }
     }
 
-    private void logRequest(HttpServletRequest request, HttpServletResponse response, long millis) {
-        int status = response.getStatus();
+    private void logRequest(HttpServletRequest request, HttpServletResponse response, boolean failed, long millis) {
+        int status = failed && response.getStatus() < HttpServletResponse.SC_BAD_REQUEST
+                ? HttpServletResponse.SC_INTERNAL_SERVER_ERROR : response.getStatus();
         boolean write = "POST".equalsIgnoreCase(request.getMethod());
         // GET 的 401 是前端启动时探测登录状态的正常结果, 不记
         boolean expected = !write && status == HttpServletResponse.SC_UNAUTHORIZED;

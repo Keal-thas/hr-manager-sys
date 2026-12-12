@@ -1,6 +1,8 @@
 package com.hrmanager.integration.storage;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -20,6 +22,7 @@ public class FileObject {
     private String contentType;
     private Long fileSize;
     private String sha256;
+    @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
     /** 为空表示不过期. */
     private LocalDateTime expiresAt;

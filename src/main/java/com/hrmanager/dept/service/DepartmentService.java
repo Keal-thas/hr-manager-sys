@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -92,8 +91,6 @@ public class DepartmentService {
         department.setCode(nextCode(parent, level));
         department.setStatus("ACTIVE");
         department.setSort(body.getSort() == null ? 0 : body.getSort());
-        department.setCreatedAt(LocalDateTime.now());
-        department.setUpdatedAt(LocalDateTime.now());
         departmentMapper.insert(department);
         return department;
     }
@@ -108,7 +105,6 @@ public class DepartmentService {
         if (body.getSort() != null) {
             department.setSort(body.getSort());
         }
-        department.setUpdatedAt(LocalDateTime.now());
         departmentMapper.updateById(department);
         return department;
     }
@@ -129,7 +125,6 @@ public class DepartmentService {
             throw new BusinessException("部门下存在子部门，请先删除子部门");
         }
         department.setStatus("DELETED");
-        department.setUpdatedAt(LocalDateTime.now());
         departmentMapper.updateById(department);
     }
 

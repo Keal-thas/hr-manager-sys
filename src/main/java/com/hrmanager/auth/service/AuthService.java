@@ -141,7 +141,6 @@ public class AuthService {
         user.setMustChangePassword(false);
         user.setFailedAttempts(0);
         user.setLockedUntil(null);
-        user.setUpdatedAt(LocalDateTime.now());
         userMapper.updateById(user);
         log.info("password changed: employeeNo={}", user.getEmployeeNo());
     }

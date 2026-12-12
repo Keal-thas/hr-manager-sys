@@ -197,7 +197,6 @@ public class AttendanceService {
             batch.setStatus("PUBLISHED");
             batch.setUploadMode("NEW");
             batch.setCreatedBy(userId);
-            batch.setCreatedAt(LocalDateTime.now());
             batch.setPublishedAt(LocalDateTime.now());
             batchMapper.insert(batch);
         } else {
@@ -236,7 +235,6 @@ public class AttendanceService {
                 record = new AttendanceRecord();
                 record.setBatchId(batch.getId());
                 record.setEmployeeNo(row.getEmployeeNo());
-                record.setCreatedAt(LocalDateTime.now());
                 record.setStatus("UNREAD");
                 record.setAgree(false);
             }
@@ -244,7 +242,6 @@ public class AttendanceService {
             record.setName(user.getName());
             record.setDepartmentName(deptNames.get(user.getDepartmentId()));
             record.setDataJson(excelService.toJson(row.getData()));
-            record.setUpdatedAt(LocalDateTime.now());
             // 待业务决策: 已确认员工被覆盖/修改后是否重置, 见 docs/BUSINESS-DECISIONS.md 决策 1
             if (!"CONFIRMED".equals(record.getStatus())) {
                 record.setStatus("UNREAD");
@@ -376,7 +373,6 @@ public class AttendanceService {
         record.setSignatureTime(LocalDateTime.now());
         record.setAgree(true);
         record.setStatus("CONFIRMED");
-        record.setUpdatedAt(LocalDateTime.now());
         recordMapper.updateById(record);
         return recordView(record, batch, true);
     }
@@ -469,7 +465,6 @@ public class AttendanceService {
                 penalty.setImportType("NEW");
                 penalty.setCode(code);
                 penalty.setEmployeeNo(row.getEmployeeNo());
-                penalty.setCreatedAt(LocalDateTime.now());
             }
             penalty.setName(user.getName());
             penalty.setDepartmentName(deptNames.get(user.getDepartmentId()));
@@ -573,7 +568,6 @@ public class AttendanceService {
         }
         if ("UNREAD".equals(record.getStatus())) {
             record.setStatus("READ");
-            record.setUpdatedAt(LocalDateTime.now());
             recordMapper.updateById(record);
         }
         return recordView(record, batch, true);
@@ -612,7 +606,6 @@ public class AttendanceService {
             record.setSignatureKey(signatureStorage.saveDataUrl(signatureImage));
             record.setSignatureTime(LocalDateTime.now());
             record.setAgree(true);
-            record.setUpdatedAt(LocalDateTime.now());
             recordMapper.updateById(record);
         }
         return recordView(record, batch, true);

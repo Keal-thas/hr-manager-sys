@@ -1,7 +1,9 @@
 package com.hrmanager.notice.entity;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -29,5 +31,6 @@ public class MessageNotice {
     @Schema(description = "状态", allowableValues = {"PUBLISHED"})
     private String status;
     @Schema(description = "发布时间")
+    @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 }
