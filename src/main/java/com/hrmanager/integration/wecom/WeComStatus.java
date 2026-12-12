@@ -21,4 +21,10 @@ public class WeComStatus {
 
     @Schema(description = "未映射 UserID 时是否用工号代替")
     private boolean useEmployeeNoFallback;
+
+    @Schema(description = "待发送的任务数 (含等待重试)")
+    private long pendingTasks;
+
+    @Schema(description = "重试用尽的任务数, 需要人工处理")
+    private long deadTasks;
 }

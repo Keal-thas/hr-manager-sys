@@ -135,3 +135,12 @@ hrms:
     read-timeout-ms: 5000
     use-employee-no-fallback: true
     max-content-length: 2000
+    # 推送任务队列 (ADR-018): 每个应用实例都会运行, 靠数据库行锁互不重复
+    task:
+      poll-interval-ms: 2000
+      batch-size: 50
+      max-attempts: 4
+      retry-delays-seconds: 10,60,300
+      lease-seconds: 300
+      finished-retention-days: 7
+      dead-retention-days: 90

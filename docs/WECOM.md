@@ -39,20 +39,29 @@
 业务动作
   -> MessageService.send
      -> 写入 sys_message
-     -> WeComNotifier.send (异步)
-        -> 查 sys_user.wecom_user_id
-        -> WeComClient
-           -> 获取并缓存 access_token
-           -> POST /cgi-bin/message/send
-        -> 写入 wecom_message_log
+     -> WeComTaskService.enqueue: 同一个事务里写入 wecom_task (PENDING)
+
+每个应用实例的定时任务 WeComTaskWorker (默认每 2 秒)
+  -> WeComTaskService.claim: FOR UPDATE SKIP LOCKED 认领一批, 标记 SENDING 并设租约
+  -> WeComNotifier.deliver (事务之外)
+     -> 查 sys_user.wecom_user_id
+     -> WeComClient
+        -> 获取并缓存 access_token
+        -> POST /cgi-bin/message/send
+  -> WeComTaskService.complete
+     -> 成功: SENT; 无账号: SKIPPED; 都写入 wecom_message_log
+     -> 失败: 退避后重试; 次数用尽或错误不可重试: DEAD, 写入 wecom_message_log (FAILED)
 ```
 
 关键点:
 
-- 站内消息同步落库, 不依赖企业微信
-- 企业微信在独立线程池异步发送
+- 站内消息同步落库, 不依赖企业微信; 任务和站内消息在同一个事务里, 业务回滚则任务也不存在
+- 多个应用实例同时运行, 任务靠数据库行锁认领, 不会重复发送; 实例越多处理越快
+- 实例崩溃: 任务停在 SENDING, 租约 (默认 5 分钟) 到期后自动回到待发, 由别的实例重新发送. 这时可能出现极少量重复推送 (崩溃时正在发送的那一条), 企微接口本身没有幂等键, 属于可接受范围
 - 企业微信失败不回滚业务事务
-- 每次发送都有日志
+- 发送日志只记最终结果, 中间的重试看 `wecom_task.attempts` 和 `last_error`
+- 提交任务时的 trace_id 保存在任务里, 发送的日志沿用它, 能和发布通知的那次请求对上
+- 限速: 每次最多认领 `batch-size` 条, 顺序发送; 想降低对企微的调用频率就调小批量或加大间隔
 
 ## 3. 配置
 
@@ -155,9 +164,27 @@ reject=CallerRunsPolicy
 
 生产建议:
 
-- 5000 人通知改批量接口或消息队列
-- 增加失败重试表和定时补偿
-- 监控 `wecom_message_log` 的失败率
+- 同一条通知发给很多人时, 企微的发送接口支持一次传入多个接收人, 可以合并请求, 大幅减少调用次数 (现在是每人一次, 5000 人约 5000 次调用)
+- 监控 `wecom_task` 的 DEAD 数量和 `wecom_message_log` 的失败率; 管理端 `GET /api/admin/wecom/status` 返回待发和死信条数
+- 排除故障 (如企微配置, 网络) 后, 用 `POST /api/admin/wecom/tasks/retry-dead` 把死信放回队列重发
+
+## 7.1 推送任务表和参数
+
+`wecom_task`: id, user_id, scene, title, content, trace_id, status (PENDING / SENDING / SENT / SKIPPED / DEAD), attempts, next_attempt_at, locked_until, last_error, created_at, updated_at.
+
+`hrms.wecom.task` (见 `application.yml`):
+
+| 配置 | 默认 | 说明 |
+|---|---|---|
+| `poll-interval-ms` | 2000 | 定时任务间隔 |
+| `batch-size` | 50 | 每次认领条数, 同时限制发送速度 |
+| `max-attempts` | 4 | 最多尝试次数, 用尽进入 DEAD |
+| `retry-delays-seconds` | 10,60,300 | 第 1, 2, 3 次失败后等多久再试, 之后沿用最后一个 |
+| `lease-seconds` | 300 | 认领后的租约, 要大于一批的最长处理时间 |
+| `finished-retention-days` | 7 | 成功和跳过的任务保留天数, 每天 03:30 分批清理 |
+| `dead-retention-days` | 90 | 死信保留天数 |
+
+不重试的企微错误: 60111 (UserID 不存在), 81013 (UserID 全部非法), 直接进入 DEAD.
 
 ## 8. 发送日志
 
@@ -242,7 +269,7 @@ AuthorizationApiTests
   员工不能访问 WeCom 管理接口
   HR 和管理员可以访问
 
-后端集成测试在 MySQL 上校验 Flyway 创建 wecom_user_id 和 wecom_message_log.
+后端集成测试在 MySQL 上校验 Flyway 创建 wecom_user_id, wecom_message_log 和 wecom_task, 并验证任务队列的认领, 重试, 死信和租约恢复 (`WeComTaskServiceTests`).
 ```
 
 本地默认 `hrms.wecom.enabled=false`, 不会请求真实企业微信.

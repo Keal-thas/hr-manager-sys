@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hrmanager.common.BusinessException;
 import com.hrmanager.common.PageResult;
-import com.hrmanager.integration.wecom.WeComNotifier;
+import com.hrmanager.integration.wecom.WeComTaskService;
 import com.hrmanager.notice.entity.SysMessage;
 import com.hrmanager.notice.mapper.SysMessageMapper;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +20,7 @@ import java.util.List;
 public class MessageService {
 
     private final SysMessageMapper messageMapper;
-    private final WeComNotifier weComNotifier;
+    private final WeComTaskService weComTaskService;
 
     @Transactional
     public void send(Long userId, String type, String title, String content, Long bizId) {
@@ -35,9 +35,8 @@ public class MessageService {
         message.setBizId(bizId);
         message.setReadFlag(false);
         messageMapper.insert(message);
-        if (weComNotifier.isEnabled()) {
-            weComNotifier.send(userId, type, title, content);
-        }
+        // 和站内消息在同一个事务里写入推送任务; 企微未启用时不会写
+        weComTaskService.enqueue(userId, type, title, content);
     }
 
     public void sendBatch(List<Long> userIds, String type, String title, String content, Long bizId) {

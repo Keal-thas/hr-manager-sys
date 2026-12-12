@@ -9,6 +9,7 @@ import com.hrmanager.common.ApiResponse;
 import com.hrmanager.common.PageResult;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,6 +23,7 @@ public class WeComController {
 
     private final WeComProperties properties;
     private final WeComMessageLogMapper logMapper;
+    private final WeComTaskService taskService;
 
     @Operation(summary = "接入状态")
     @GetMapping("/status")
@@ -32,7 +34,15 @@ public class WeComController {
         data.setReady(properties.isReady());
         data.setAgentId(properties.getAgentId());
         data.setUseEmployeeNoFallback(properties.isUseEmployeeNoFallback());
+        data.setPendingTasks(taskService.count(WeComTask.PENDING));
+        data.setDeadTasks(taskService.count(WeComTask.DEAD));
         return ApiResponse.ok(data);
+    }
+
+    @Operation(summary = "重发死信任务", description = "把重试用尽的任务放回队列, 返回条数. 先确认失败原因 (如企微配置, 网络) 已经排除.")
+    @PostMapping("/tasks/retry-dead")
+    public ApiResponse<Integer> retryDead() {
+        return ApiResponse.ok(taskService.reviveDead());
     }
 
     @Operation(summary = "发送日志")

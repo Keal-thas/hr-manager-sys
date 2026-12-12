@@ -16,7 +16,7 @@
 - 日志用 `@Slf4j` 和占位符 `{}`, 不拼字符串. 写操作的审计由 `RequestLogFilter` 统一记录, 业务代码不要重复记; 只有登录, 锁定这类过滤器看不到结果细节的事件才在 Service 里补一行. 级别: 预期的业务失败 WARN, 系统错误 ERROR 并带异常.
 - 日志默认是 JSON (本地可设 `HRMS_LOG_FORMAT=text` 看文本), 不要在消息里自己拼 JSON 或堆栈; 需要查询的信息放进 MDC (如 `trace_id`) 而不是写成特殊格式的文本.
 - 把请求里的不可信字符串 (工号, 搜索词等) 放进日志前用 `LogText.safe(...)`, 防止换行伪造日志行和超长内容.
-- 新建线程池 (`@Async` 或 `ThreadPoolTaskExecutor`) 必须设置 `setTaskDecorator(new MdcTaskDecorator())`, 否则异步线程的日志没有 trace_id. 直接 `new Thread` 或 `CompletableFuture` 默认线程池不会带, 不要用.
+- 异步工作不要用进程内线程池 (重启会丢, 多实例各自为政), 统一写任务表并由定时任务认领 (见 ADR-018). 任务里保存提交时的 `trace_id`, 处理时放回 MDC, 日志才能和原请求对上.
 - 抛出 `BusinessException` 之前如果已经写库且必须保留 (如登录失败计数), 事务要加 `noRollbackFor = BusinessException.class`, 否则会被回滚. 测试类的 `@Transactional` 会掩盖这个问题, 这类用例不要加事务, 见 `LoginLockoutPersistenceTests`.
 
 ## 命名
@@ -41,7 +41,7 @@
 ## 企业微信
 
 - 只在 `integration/wecom` 调用企业微信接口; token 内存缓存; secret 用环境变量.
-- 企业微信失败不能回滚站内消息; 新增推送场景必须写 `wecom_message_log`.
+- 企业微信失败不能回滚站内消息; 新增推送场景通过 `WeComTaskService.enqueue` 写任务 (和业务在同一个事务), 不要直接调用企微接口; 发送结果由任务队列写入 `wecom_message_log`.
 
 ## DOCX 工具
 
