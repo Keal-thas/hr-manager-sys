@@ -82,8 +82,8 @@ services:
     pid: host
     network_mode: host
     volumes:
-      # rslave 让单独挂载的数据盘也能统计到. Docker Desktop 不支持, scripts/monitoring.sh 在 Mac 上改成 ro
-      - /:/host:${HRMS_HOST_MOUNT_MODE:-ro,rslave}
+      # rslave 让单独挂载的数据盘也能统计到
+      - /:/host:ro,rslave
 
   mysqld-exporter:
     profiles: ["deps"]

@@ -16,12 +16,6 @@ set -a; . "$env_file"; set +a
 prom_port=${HRMS_PROMETHEUS_PORT:-9090}
 grafana_port=${HRMS_GRAFANA_PORT:-3000}
 
-# Docker Desktop (Mac, Windows) 的虚拟机不支持 rslave; Linux 服务器用 compose 文件里的默认值
-case "$(uname -s)" in
-  Linux) ;;
-  *) export HRMS_HOST_MOUNT_MODE="${HRMS_HOST_MOUNT_MODE:-ro}" ;;
-esac
-
 docker compose -f ops/monitoring/docker-compose.yml --env-file "$env_file" up -d
 
 for _ in $(seq 1 60); do

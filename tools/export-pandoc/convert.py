@@ -41,15 +41,7 @@ def find_pandoc():
     p = shutil.which("pandoc")
     if p:
         return p
-    for key in ("LOCALAPPDATA", "ProgramFiles", "ProgramFiles(x86)"):
-        base = os.environ.get(key)
-        if not base:
-            continue
-        for sub in ("Pandoc/pandoc.exe", "Pandoc/pandoc"):
-            cand = Path(base) / sub
-            if cand.exists():
-                return str(cand)
-    raise SystemExit("pandoc not found. install with: winget install JohnMacFarlane.Pandoc")
+    raise SystemExit("pandoc not found, install it and make sure it is on PATH")
 
 
 def find_pages(z):

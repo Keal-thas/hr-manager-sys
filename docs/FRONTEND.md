@@ -195,14 +195,13 @@ cd web
 npm run e2e
 ```
 
-默认使用本机 Chrome (`channel: 'chrome'`), 避免下载 Playwright 自带浏览器.
+使用 Playwright 自带的 Chromium.
 E2E 只跑 Chromium, 这是有意选择, 不维护跨浏览器矩阵.
-CI 或本机没有 Chrome 时:
+首次运行前下载浏览器:
 
 ```bash
 cd web
 npx playwright install chromium
-E2E_CHANNEL=bundled npm run e2e
 ```
 
 或者一键安装并运行:

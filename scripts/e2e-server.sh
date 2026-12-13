@@ -16,7 +16,7 @@ fi
 export HRMS_WEB_DIR="file:$(pwd)/web/dist/"
 
 if ! command -v mysql >/dev/null 2>&1; then
-  echo "[e2e] mysql client not found, cannot reset e2e schema; install it (e.g. brew install mysql-client)"
+  echo "[e2e] mysql client not found, cannot reset e2e schema; install the MySQL client"
   exit 1
 fi
 

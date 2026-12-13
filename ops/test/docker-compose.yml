@@ -1,9 +1,5 @@
-# 全量测试环境: 电脑上只需要 Docker, 不依赖本机的 JDK, Node, MySQL 或浏览器.
-# 用 scripts/docker-test.sh 运行; 没有 bash 时 (PowerShell) 依次执行:
-#   docker compose -f ops/test/docker-compose.yml run --rm backend-test
-#   docker compose -f ops/test/docker-compose.yml run --rm web-test
-#   docker compose -f ops/test/docker-compose.yml run --rm e2e
-#   docker compose -f ops/test/docker-compose.yml down
+# 全量测试环境: 只需要 Docker, 不依赖宿主机的 JDK, Node, MySQL 或浏览器.
+# 用 scripts/docker-test.sh 运行.
 # 不对宿主机开端口, 账号密码只在这套临时容器的内部网络里使用.
 name: hr-test
 

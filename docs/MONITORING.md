@@ -215,7 +215,7 @@ cp ops/monitoring/mysqld-exporter.cnf.example ops/monitoring/mysqld-exporter.cnf
 COMPOSE_PROFILES=deps bash scripts/monitoring.sh
 ```
 
-- `node-exporter` 采集所在主机的磁盘, 内存, CPU. 在 Linux 服务器上才有意义; 挂载默认带 `rslave` (单独挂载的数据盘也能统计), Docker Desktop 不支持, `scripts/monitoring.sh` 在非 Linux 上自动改成 `ro`, 不用脚本直接 `docker compose up` 时要设 `HRMS_HOST_MOUNT_MODE=ro`; Docker Desktop (Mac) 里看到的是虚拟机, 且宿主机网络在虚拟机里, Prometheus 连不上它, `hr-node` 目标会一直 down, 本机开发可忽略; 已验证 Alloy 采集 JSON 日志 (level, trace_id 可查) 和 mysqld-exporter (`mysql_up`=1) 正常.
+- `node-exporter` 采集所在主机的磁盘, 内存, CPU. 只在 Linux 服务器上运行, 开发机上不要开 `deps` 里的这一项.
 - `mysqld-exporter` 用只读账号连 MySQL, 账号建法见 `mysqld-exporter.cnf.example`.
 - 没启动时对应 job 显示 down, 相关告警会触发, 本机开发可忽略.
 

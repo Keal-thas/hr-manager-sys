@@ -4,16 +4,15 @@
 
 ## 在 Docker 里跑全量测试 (推荐)
 
-电脑上只需要 Docker, 不用装 JDK, Node, MySQL 或浏览器:
+Linux 上只需要 Docker, 不用装 JDK, Node, MySQL 或浏览器:
 
 ```bash
 bash scripts/docker-test.sh
 ```
 
-依次跑后端 `mvn verify`, 前端单测和构建, E2E, 结束后删掉容器; 依赖缓存留在数据卷里, 第二次快很多. 也可以只跑一步, 如 `bash scripts/docker-test.sh backend-test`. 环境定义见 `ops/test/docker-compose.yml`, Windows PowerShell 下的命令写在该文件开头.
+依次跑后端 `mvn verify`, 前端单测和构建, E2E, 结束后删掉容器; 依赖缓存留在数据卷里, 第二次快很多. 也可以只跑一步, 如 `bash scripts/docker-test.sh backend-test`. 环境定义见 `ops/test/docker-compose.yml`.
 
-- macOS, Windows, Linux 用的是同一套 Linux 容器, 版本和浏览器一致. 仍可能有差异的是 CPU 架构 (arm64 / amd64) 和机器快慢.
-- Linux 宿主机上, `web/test-results` 等报告文件归 root 所有.
+- 以 Linux 为准. `web/test-results` 等报告文件归 root 所有.
 - 换行符和产物是否误入库的检查在宿主机做 (`scripts/check.sh`, CI).
 
 ### 镜像拉得慢怎么办
@@ -249,7 +248,7 @@ scripts/e2e-server.sh
 ```
 
 默认端口 `18080`, 连接本机 MySQL 8 的 `hr_e2e` 库, `scripts/e2e-server.sh` 每次启动会重置该库并写入种子数据.
-本机默认使用系统 Chrome. CI 使用 `npx playwright install --with-deps chromium`.
+本机先执行 `npx playwright install chromium`. CI 使用 `npx playwright install --with-deps chromium`.
 
 另有一份 Python Playwright 示例, 单独构建成镜像 `py-e2e/Dockerfile`, 基于微软 Playwright 镜像. 前后端系统镜像不需要改动, 测试容器只访问系统暴露的 Web 地址:
 

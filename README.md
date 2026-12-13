@@ -142,15 +142,7 @@ cd web
 npm run e2e
 ```
 
-默认使用本机 Chrome. 没有 Chrome 时:
-
-```bash
-cd web
-npx playwright install chromium
-E2E_CHANNEL=bundled npm run e2e
-```
-
-CI 使用 Playwright Chromium.
+使用 Playwright 自带的 Chromium, 首次运行前执行 `npx playwright install chromium`.
 
 ## MySQL 部署
 
