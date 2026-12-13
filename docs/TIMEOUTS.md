@@ -23,6 +23,7 @@
 | 会话 | 无操作过期 | 30 分钟 | `HRMS_SESSION_IDLE_TIMEOUT` | `server.servlet.session.timeout` |
 | | 绝对上限 | 8 小时 | `HRMS_SESSION_ABSOLUTE_TIMEOUT` | 从登录算起, 一直在操作也要重新登录 |
 | | 过期清理 | 每分钟 | `spring.session.jdbc.cleanup-cron` | 读取时已按过期时间判断, 清理只是回收空间 |
+| 文件 | 过期文件清理 | 每天 04:00 | `HRMS_STORAGE_CLEANUP_CRON` | 只删配置了保留天数且已到期的文件 |
 | 登录锁定 | 连错 5 次 | 锁 15 分钟 | 代码常量 `AuthService` | 业务规则 |
 | Tomcat | 连接超时 | 20 秒 | `server.tomcat.connection-timeout` | 接入后等待请求数据的时间 |
 | 对象存储 (S3) | 建立连接 | 2 秒 | `hrms.storage.connect-timeout-ms` | |

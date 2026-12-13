@@ -14,7 +14,6 @@ README.md
 WORKFLOW.md
 docs/ARCHITECTURE.md
 docs/TESTING.md
-SESSION-NOTES.md
 ```
 
 然后确认:
@@ -95,7 +94,7 @@ git log --oneline -5
 
 ### 2.7 发布/流程
 
-1. 更新 `README.md`, `SESSION-NOTES.md`
+1. 更新 `README.md`
 2. 更新相关 docs
 3. 检查 git 只包含源码
 4. 提交并 push

@@ -65,7 +65,6 @@ git push origin v1.0.0
 - 前端源码
 - 构建后的 `web/dist` (不在 git 中, 需要先执行 `npm run build`)
 - README
-- SESSION-NOTES
 - DOCX 转换工具
 
 不要包含:

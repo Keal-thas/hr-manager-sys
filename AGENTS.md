@@ -31,7 +31,6 @@ This file is mandatory for AI agents working in this repository.
 8. `docs/MONITORING.md`
 9. `docs/WECOM.md`
 10. `docs/AGENT-WORKFLOW.md`
-11. `SESSION-NOTES.md`
 
 ## Stack constraints
 
