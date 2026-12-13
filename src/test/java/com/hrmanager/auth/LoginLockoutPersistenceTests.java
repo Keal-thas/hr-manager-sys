@@ -14,6 +14,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -47,6 +48,21 @@ class LoginLockoutPersistenceTests extends AbstractApiTest {
         SysUser locked = find();
         assertNotNull(locked.getLockedUntil());
         assertEquals(0, locked.getFailedAttempts().intValue());
+    }
+
+    @Test
+    void adminPasswordResetUnlocksTheAccount() throws Exception {
+        for (int i = 0; i < 5; i++) {
+            wrongLogin();
+        }
+
+        mockMvc.perform(post("/api/admin/users/reset-password?id=" + find().getId())
+                        .session(login("10001", "Admin1234"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"password\":\"Emp123456\"}"))
+                .andExpect(status().isOk());
+
+        assertNull(find().getLockedUntil());
     }
 
     private void wrongLogin() throws Exception {
