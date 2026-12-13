@@ -10,6 +10,13 @@ server:
 spring:
   application:
     name: hr-manager-sys
+  session:
+    # 会话存数据库, 多实例共享; 表由 Flyway 建 (V8), 过期会话每分钟清理一次
+    store-type: jdbc
+    jdbc:
+      initialize-schema: never
+      cleanup-cron: "0 * * * * *"
+      flush-mode: on-save
   config:
     # 本地开发的对象存储密钥, 与 ops/storage 的容器共用一份; 文件不入库, 不存在时忽略
     import: "optional:file:ops/storage/.env[.properties]"
