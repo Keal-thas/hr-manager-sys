@@ -5,6 +5,7 @@ import com.hrmanager.user.entity.SysUser;
 import com.hrmanager.user.mapper.SysUserMapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -29,12 +30,17 @@ class LoginLockoutPersistenceTests extends AbstractApiTest {
     @Autowired
     private SysUserMapper userMapper;
 
+    private SysUser original;
+
+    @BeforeEach
+    void remember() {
+        original = find();
+    }
+
+    /** 这里的改动都真正提交了, 整行还原, 不影响别的用例用这个账号登录. */
     @AfterEach
-    void unlock() {
-        SysUser user = find();
-        user.setFailedAttempts(0);
-        user.setLockedUntil(null);
-        userMapper.updateById(user);
+    void restore() {
+        userMapper.updateById(original);
     }
 
     @Test
@@ -59,7 +65,7 @@ class LoginLockoutPersistenceTests extends AbstractApiTest {
         mockMvc.perform(post("/api/admin/users/reset-password?id=" + find().getId())
                         .session(login("10001", "Admin1234"))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"password\":\"Emp123456\"}"))
+                        .content("{\"newPassword\":\"Another123\"}"))
                 .andExpect(status().isOk());
 
         assertNull(find().getLockedUntil());
