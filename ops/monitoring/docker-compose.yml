@@ -82,7 +82,8 @@ services:
     pid: host
     network_mode: host
     volumes:
-      - /:/host:ro,rslave
+      # Linux 生产可改成 /:/host:ro,rslave 以包含子挂载; Docker Desktop (Mac) 不支持 rslave, 且看到的是虚拟机而不是 Mac 本身
+      - /:/host:ro
 
   mysqld-exporter:
     profiles: ["deps"]
