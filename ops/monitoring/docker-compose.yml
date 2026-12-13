@@ -82,8 +82,8 @@ services:
     pid: host
     network_mode: host
     volumes:
-      # Linux 生产可改成 /:/host:ro,rslave 以包含子挂载; Docker Desktop (Mac) 不支持 rslave, 且看到的是虚拟机而不是 Mac 本身
-      - /:/host:ro
+      # rslave 让单独挂载的数据盘也能统计到. Docker Desktop 不支持, scripts/monitoring.sh 在 Mac 上改成 ro
+      - /:/host:${HRMS_HOST_MOUNT_MODE:-ro,rslave}
 
   mysqld-exporter:
     profiles: ["deps"]
