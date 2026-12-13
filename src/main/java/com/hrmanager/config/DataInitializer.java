@@ -3,6 +3,8 @@ package com.hrmanager.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hrmanager.attendance.entity.AttendanceBatch;
 import com.hrmanager.attendance.entity.AttendanceRecord;
+import com.hrmanager.attendance.entity.AttendanceStatus;
+import com.hrmanager.attendance.entity.UploadMode;
 import com.hrmanager.attendance.mapper.AttendanceBatchMapper;
 import com.hrmanager.attendance.mapper.AttendanceRecordMapper;
 import com.hrmanager.attendance.service.SignatureStorage;
@@ -86,16 +88,15 @@ public class DataInitializer implements CommandLineRunner {
         batch.setBatchYear(ym.getYear());
         batch.setBatchMonth(ym.getMonthValue());
         batch.setStatus("PUBLISHED");
-        batch.setUploadMode("NEW");
+        batch.setUploadMode(UploadMode.NEW);
         batch.setCreatedBy(admin.getId());
         batch.setPublishedAt(LocalDateTime.now());
-        batch.setLatest(true);
         batchMapper.insert(batch);
 
-        record(batch, admin, it.getName(), "UNREAD", false);
-        record(batch, hrUser, hr.getName(), "READ", false);
-        record(batch, zhang, rd.getName(), "CONFIRMED", true);
-        record(batch, li, hrService.getName(), "UNREAD", false);
+        record(batch, admin, it.getName(), AttendanceStatus.UNREAD, false);
+        record(batch, hrUser, hr.getName(), AttendanceStatus.READ, false);
+        record(batch, zhang, rd.getName(), AttendanceStatus.CONFIRMED, true);
+        record(batch, li, hrService.getName(), AttendanceStatus.UNREAD, false);
 
         for (SysUser user : Arrays.asList(admin, hrUser, zhang, li)) {
             messageService.send(user.getId(), "ATTENDANCE", "考勤通知",
@@ -164,7 +165,8 @@ public class DataInitializer implements CommandLineRunner {
         return user;
     }
 
-    private void record(AttendanceBatch batch, SysUser user, String departmentName, String status, boolean confirmed)
+    private void record(AttendanceBatch batch, SysUser user, String departmentName, AttendanceStatus status,
+                        boolean confirmed)
             throws Exception {
         AttendanceRecord record = new AttendanceRecord();
         record.setBatchId(batch.getId());

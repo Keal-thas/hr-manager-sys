@@ -1,5 +1,8 @@
 package com.hrmanager.attendance;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.hrmanager.attendance.service.AttendanceBatchService;
+import com.hrmanager.attendance.entity.AttendanceStatus;
 import com.hrmanager.attendance.entity.AttendanceBatch;
 import com.hrmanager.attendance.entity.AttendanceRecord;
 import com.hrmanager.notice.entity.SysMessage;
@@ -23,6 +26,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class AttendanceUploadApiTests extends AttendanceApiTestSupport {
 
+    @Autowired
+    private AttendanceBatchService batchService;
+
     @Test
     void newUploadCreatesBatchWithUnreadRecords() throws Exception {
         MockHttpSession admin = admin();
@@ -43,13 +49,13 @@ class AttendanceUploadApiTests extends AttendanceApiTestSupport {
 
         AttendanceBatch batch = batchOf(yearMonth);
         assertNotNull(batch);
-        assertFalse(batch.getLatest());
+        assertFalse(batchService.isLatest(batch));
         assertNotNull(batch.getPublishedAt());
 
         List<AttendanceRecord> records = recordsOf(batch.getId());
         assertEquals(2, records.size());
         AttendanceRecord zhang = recordOf(batch.getId(), "10003");
-        assertEquals("UNREAD", zhang.getStatus());
+        assertEquals(AttendanceStatus.UNREAD, zhang.getStatus());
         assertEquals(Boolean.FALSE, zhang.getAgree());
         assertEquals("研发中心", zhang.getDepartmentName());
         assertEquals("3.5", dataOf(zhang).get("工作日缺勤天数"));
@@ -174,10 +180,10 @@ class AttendanceUploadApiTests extends AttendanceApiTestSupport {
         assertEquals(2, recordsOf(batch.getId()).size());
         assertNull(recordOf(batch.getId(), "10001"));
         AttendanceRecord zhang = recordOf(batch.getId(), "10003");
-        assertEquals("UNREAD", zhang.getStatus());
+        assertEquals(AttendanceStatus.UNREAD, zhang.getStatus());
         assertEquals("4", dataOf(zhang).get("工作日缺勤天数"));
         assertEquals("2.5", dataOf(zhang).get("加班小时数"));
-        assertTrue(batchOf(current).getLatest());
+        assertTrue(batchService.isLatest(batchOf(current)));
 
         List<SysMessage> zhangMessages = messagesOf(userId("10003"), "ATTENDANCE", batch.getId());
         assertEquals(1, zhangMessages.size());
@@ -234,7 +240,7 @@ class AttendanceUploadApiTests extends AttendanceApiTestSupport {
 
         assertEquals(4, recordsOf(batch.getId()).size());
         AttendanceRecord added = recordOf(batch.getId(), "10003");
-        assertEquals("UNREAD", added.getStatus());
+        assertEquals(AttendanceStatus.UNREAD, added.getStatus());
         AttendanceRecord updated = recordOf(batch.getId(), "10004");
         assertEquals("7", dataOf(updated).get("工作日缺勤天数"));
 

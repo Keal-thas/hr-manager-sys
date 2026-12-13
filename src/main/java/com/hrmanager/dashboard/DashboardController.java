@@ -3,7 +3,8 @@ package com.hrmanager.dashboard;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hrmanager.attendance.service.AttendanceService;
+import com.hrmanager.attendance.service.AttendanceBatchService;
+import com.hrmanager.attendance.service.AttendanceRecordService;
 import com.hrmanager.common.ApiResponse;
 import com.hrmanager.common.LoginUser;
 import com.hrmanager.common.SessionUtil;
@@ -33,7 +34,8 @@ public class DashboardController {
     private final SysRoleMapper roleMapper;
     private final MessageNoticeMapper noticeMapper;
     private final MessageService messageService;
-    private final AttendanceService attendanceService;
+    private final AttendanceBatchService batchService;
+    private final AttendanceRecordService recordService;
 
     @Operation(summary = "首页概览数据")
     @GetMapping
@@ -46,9 +48,8 @@ public class DashboardController {
         result.setRoleCount(roleMapper.selectCount(Wrappers.<SysRole>lambdaQuery().eq(SysRole::getStatus, "ACTIVE")));
         result.setNoticeCount(noticeMapper.selectCount(null));
         result.setUnreadCount(messageService.unreadCount(loginUser.getId()));
-        result.setLatestBatch(attendanceService.latestBatch() == null ? null
-                : attendanceService.batchView(attendanceService.latestBatch()));
-        result.setMyAttendance(attendanceService.myCurrent(loginUser.getId(), null, null));
+        result.setLatestBatch(batchService.latestView());
+        result.setMyAttendance(recordService.myCurrent(loginUser.getId(), null, null));
         return ApiResponse.ok(result);
     }
 }

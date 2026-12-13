@@ -14,6 +14,8 @@ import com.hrmanager.role.entity.SysRole;
 import com.hrmanager.role.mapper.SysRoleMapper;
 import com.hrmanager.user.entity.SysUser;
 import com.hrmanager.user.mapper.SysUserMapper;
+import java.util.Collection;
+import java.util.TreeMap;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -237,6 +239,19 @@ public class UserService {
         return userMapper.selectOne(Wrappers.<SysUser>lambdaQuery()
                 .eq(SysUser::getEmployeeNo, employeeNo)
                 .last("limit 1"));
+    }
+
+    /** 按工号批量查询, 工号大小写不敏感 (与库的排序规则一致); 不存在的工号不在结果里. */
+    public Map<String, SysUser> mapByEmployeeNo(Collection<String> employeeNos) {
+        Map<String, SysUser> users = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        if (employeeNos.isEmpty()) {
+            return users;
+        }
+        for (SysUser user : userMapper.selectList(Wrappers.<SysUser>lambdaQuery()
+                .in(SysUser::getEmployeeNo, employeeNos))) {
+            users.put(user.getEmployeeNo(), user);
+        }
+        return users;
     }
 
     private void validatePhone(String phone) {

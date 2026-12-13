@@ -1,5 +1,6 @@
 package com.hrmanager.attendance.dto;
 
+import com.hrmanager.attendance.entity.UploadMode;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -21,8 +22,8 @@ public class BatchView {
     @Schema(description = "批次状态", allowableValues = {"PUBLISHED"})
     private String status;
 
-    @Schema(description = "最近一次上传方式", allowableValues = {"NEW", "OVERWRITE", "INCREMENTAL"})
-    private String uploadMode;
+    @Schema(description = "最近一次上传方式")
+    private UploadMode uploadMode;
 
     @Schema(description = "是否最新批次")
     private Boolean latest;

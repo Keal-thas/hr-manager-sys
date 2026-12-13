@@ -1,5 +1,6 @@
 package com.hrmanager.attendance;
 
+import com.hrmanager.attendance.entity.AttendanceStatus;
 import com.hrmanager.attendance.entity.AttendanceBatch;
 import com.hrmanager.attendance.entity.AttendanceRecord;
 import com.hrmanager.support.AttendanceSheetFixture;
@@ -89,7 +90,7 @@ class AttendanceRemindApiTests extends AttendanceApiTestSupport {
         deleteMessagesOfBatch(batch.getId());
         List<AttendanceRecord> records = recordsOf(batch.getId());
         for (AttendanceRecord record : records) {
-            record.setStatus("CONFIRMED");
+            record.setStatus(AttendanceStatus.CONFIRMED);
             recordMapper.updateById(record);
         }
 

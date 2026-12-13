@@ -1,5 +1,6 @@
 package com.hrmanager.attendance;
 
+import com.hrmanager.attendance.entity.AttendanceStatus;
 import com.hrmanager.attendance.entity.AttendanceBatch;
 import com.hrmanager.attendance.entity.AttendanceRecord;
 import com.hrmanager.attendance.service.SignatureStorage;
@@ -66,7 +67,7 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
                 .andExpect(jsonPath("$.data.status").value("CONFIRMED"));
 
         AttendanceRecord confirmed = recordOf(batch.getId(), "10004");
-        assertEquals("CONFIRMED", confirmed.getStatus());
+        assertEquals(AttendanceStatus.CONFIRMED, confirmed.getStatus());
         assertEquals(Boolean.TRUE, confirmed.getAgree());
         assertNotNull(confirmed.getSignatureTime());
 
@@ -88,7 +89,7 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("请完成签名"));
 
-        assertEquals("UNREAD", recordOf(batch.getId(), "10004").getStatus());
+        assertEquals(AttendanceStatus.UNREAD, recordOf(batch.getId(), "10004").getStatus());
     }
 
     @Test
@@ -127,7 +128,7 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data.status").value("CONFIRMED"));
         }
-        assertEquals("CONFIRMED", recordOf(batch.getId(), "10004").getStatus());
+        assertEquals(AttendanceStatus.CONFIRMED, recordOf(batch.getId(), "10004").getStatus());
     }
 
     @Test
@@ -146,7 +147,7 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
                 .andExpect(jsonPath("$.data.status").value("CONFIRMED"));
 
         AttendanceRecord confirmed = recordOf(batch.getId(), "10003");
-        assertEquals("CONFIRMED", confirmed.getStatus());
+        assertEquals(AttendanceStatus.CONFIRMED, confirmed.getStatus());
         assertEquals(Boolean.TRUE, confirmed.getAgree());
         assertTrue(signatureStorage.loadDataUrl(confirmed.getSignatureKey()).startsWith("data:image/png;base64,"));
         assertNotNull(confirmed.getSignatureTime());
@@ -176,7 +177,7 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
         assertNotNull(batch);
         AttendanceRecord unread = recordOf(batch.getId(), "10001");
         assertNotNull(unread);
-        assertEquals("UNREAD", unread.getStatus());
+        assertEquals(AttendanceStatus.UNREAD, unread.getStatus());
 
         MockMultipartFile file = new MockMultipartFile("file", "sign.png", "image/png", new byte[]{1});
         mockMvc.perform(multipart("/api/admin/attendance/records/offline-signature?id=" + unread.getId())
@@ -193,7 +194,7 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
         assertNotNull(batch);
         AttendanceRecord confirmed = recordOf(batch.getId(), "10003");
         assertNotNull(confirmed);
-        assertEquals("CONFIRMED", confirmed.getStatus());
+        assertEquals(AttendanceStatus.CONFIRMED, confirmed.getStatus());
 
         MockMultipartFile file = new MockMultipartFile("file", "sign.png", "image/png", new byte[]{1});
         mockMvc.perform(multipart("/api/admin/attendance/records/offline-signature?id=" + confirmed.getId())
@@ -223,7 +224,7 @@ class AttendanceStateMachineApiTests extends AttendanceApiTestSupport {
                         .session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("仅支持图片或PDF签字文件"));
-        assertEquals("UNREAD", recordOf(batch.getId(), "10003").getStatus());
+        assertEquals(AttendanceStatus.UNREAD, recordOf(batch.getId(), "10003").getStatus());
     }
 
     @Test

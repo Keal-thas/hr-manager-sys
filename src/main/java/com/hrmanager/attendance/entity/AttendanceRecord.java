@@ -21,7 +21,7 @@ public class AttendanceRecord {
     private Long userId;
     private String name;
     private String departmentName;
-    private String status;
+    private AttendanceStatus status;
 
     /** 签名文件在对象存储中的键. */
     @JsonIgnore

@@ -5,7 +5,8 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import com.hrmanager.attendance.dto.ConfirmRequest;
 import com.hrmanager.attendance.dto.RecordDetail;
-import com.hrmanager.attendance.service.AttendanceService;
+import com.hrmanager.attendance.service.AttendanceRecordService;
+import com.hrmanager.attendance.service.AttendanceSignService;
 import com.hrmanager.common.ApiResponse;
 import com.hrmanager.common.PageResult;
 import com.hrmanager.common.Req;
@@ -26,7 +27,8 @@ import javax.servlet.http.HttpServletRequest;
 @RequiredArgsConstructor
 public class MyAttendanceController {
 
-    private final AttendanceService attendanceService;
+    private final AttendanceRecordService recordService;
+    private final AttendanceSignService signService;
 
     @Operation(summary = "本人考勤", description = "year 和 month 都传时查指定月份, 否则查最新批次. 没有数据时 data 为空.")
     @GetMapping("/current")
@@ -36,7 +38,7 @@ public class MyAttendanceController {
             @Parameter(description = "考勤月份, 1 到 12")
             @RequestParam(required = false) Integer month,
             HttpServletRequest request) {
-        return ApiResponse.ok(attendanceService.myCurrent(SessionUtil.current(request).getId(), year, month));
+        return ApiResponse.ok(recordService.myCurrent(SessionUtil.current(request).getId(), year, month));
     }
 
     @Operation(summary = "本人历史考勤")
@@ -47,7 +49,7 @@ public class MyAttendanceController {
             @Parameter(description = "每页条数")
             @RequestParam(defaultValue = "10") int size,
             HttpServletRequest request) {
-        return ApiResponse.ok(attendanceService.myHistory(SessionUtil.current(request).getId(), page, size));
+        return ApiResponse.ok(recordService.myHistory(SessionUtil.current(request).getId(), page, size));
     }
 
     @Operation(summary = "本人考勤详情", description = "查看后未读状态会变为已读.")
@@ -56,7 +58,7 @@ public class MyAttendanceController {
             @Parameter(description = "考勤批次 ID")
             @RequestParam Long batchId,
             HttpServletRequest request) {
-        return ApiResponse.ok(attendanceService.myDetail(batchId, SessionUtil.current(request).getId()));
+        return ApiResponse.ok(signService.myDetail(batchId, SessionUtil.current(request).getId()));
     }
 
     @Operation(summary = "签字确认考勤", description = "已确认的记录重复提交不会覆盖原签字.")
@@ -66,7 +68,7 @@ public class MyAttendanceController {
             @RequestParam Long batchId,
             @RequestBody ConfirmRequest body,
             HttpServletRequest request) {
-        return ApiResponse.ok(attendanceService.confirm(batchId, SessionUtil.current(request).getId(),
+        return ApiResponse.ok(signService.confirm(batchId, SessionUtil.current(request).getId(),
                 Req.trim(body.getSignatureImage()), body.isAgree()));
     }
 }

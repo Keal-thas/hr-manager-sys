@@ -5,10 +5,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hrmanager.attendance.entity.AttendanceBatch;
 import com.hrmanager.attendance.entity.AttendancePenalty;
 import com.hrmanager.attendance.entity.AttendanceRecord;
+import com.hrmanager.attendance.entity.AttendanceStatus;
+import com.hrmanager.attendance.entity.UploadMode;
 import com.hrmanager.attendance.mapper.AttendanceBatchMapper;
 import com.hrmanager.attendance.mapper.AttendancePenaltyMapper;
 import com.hrmanager.attendance.mapper.AttendanceRecordMapper;
-import com.hrmanager.attendance.service.AttendanceService;
 import com.hrmanager.attendance.service.SignatureStorage;
 import com.hrmanager.dept.entity.SysDepartment;
 import com.hrmanager.dept.mapper.SysDepartmentMapper;
@@ -104,7 +105,6 @@ public class DemoDataInitializer implements CommandLineRunner {
     private final SysRoleMapper roleMapper;
     private final SysDepartmentMapper departmentMapper;
     private final DepartmentService departmentService;
-    private final AttendanceService attendanceService;
     private final AttendanceBatchMapper batchMapper;
     private final AttendanceRecordMapper recordMapper;
     private final SignatureStorage signatureStorage;
@@ -202,7 +202,6 @@ public class DemoDataInitializer implements CommandLineRunner {
         for (int back = MONTHS - 1; back >= 0; back--) {
             batches.add(batch(current.minusMonths(back), publisherId));
         }
-        attendanceService.refreshLatest();
 
         for (AttendanceBatch batch : batches) {
             YearMonth month = YearMonth.of(batch.getBatchYear(), batch.getBatchMonth());
@@ -230,11 +229,10 @@ public class DemoDataInitializer implements CommandLineRunner {
         batch.setBatchYear(month.getYear());
         batch.setBatchMonth(month.getMonthValue());
         batch.setStatus("PUBLISHED");
-        batch.setUploadMode("NEW");
+        batch.setUploadMode(UploadMode.NEW);
         batch.setCreatedBy(publisherId);
         batch.setCreatedAt(publishTime(month));
         batch.setPublishedAt(publishTime(month));
-        batch.setLatest(false);
         batchMapper.insert(batch);
         return batch;
     }
@@ -244,7 +242,8 @@ public class DemoDataInitializer implements CommandLineRunner {
         LocalDateTime publishedAt = publishTime(month);
         int roll = random.nextInt(100);
         // 历史月份大多已确认, 最新月份三种状态都有
-        String status = roll < (latest ? 50 : 92) ? "CONFIRMED" : roll < (latest ? 75 : 96) ? "READ" : "UNREAD";
+        AttendanceStatus status = roll < (latest ? 50 : 92) ? AttendanceStatus.CONFIRMED
+                : roll < (latest ? 75 : 96) ? AttendanceStatus.READ : AttendanceStatus.UNREAD;
         String[] penalty = chance(latest ? 8 : 4) ? PENALTIES[random.nextInt(PENALTIES.length)] : null;
 
         AttendanceRecord record = new AttendanceRecord();
@@ -256,8 +255,8 @@ public class DemoDataInitializer implements CommandLineRunner {
         record.setStatus(status);
         record.setDataJson(objectMapper.writeValueAsString(
                 attendanceData(month, user, departmentName, penalty)));
-        record.setAgree("CONFIRMED".equals(status));
-        if ("CONFIRMED".equals(status)) {
+        record.setAgree(status == AttendanceStatus.CONFIRMED);
+        if (status == AttendanceStatus.CONFIRMED) {
             record.setSignatureKey(signatureStorage.save(signature(), "image/png"));
             record.setSignatureTime(notAfterNow(publishedAt.plusHours(between(1, 72))));
         }
@@ -271,7 +270,7 @@ public class DemoDataInitializer implements CommandLineRunner {
         message(user.getId(), "ATTENDANCE", "考勤通知",
                 user.getName() + "您好，您" + month.getYear() + "年" + month.getMonthValue()
                         + "月的考勤已生成，请尽快前往员工自助-我的考勤中签收，若有疑问请联系人事部门。",
-                batch.getId(), !"UNREAD".equals(status), publishedAt);
+                batch.getId(), status != AttendanceStatus.UNREAD, publishedAt);
     }
 
     private Map<String, String> attendanceData(YearMonth month, SysUser user, String departmentName, String[] penalty) {

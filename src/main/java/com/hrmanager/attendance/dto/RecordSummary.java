@@ -1,5 +1,6 @@
 package com.hrmanager.attendance.dto;
 
+import com.hrmanager.attendance.entity.AttendanceStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -25,8 +26,8 @@ public class RecordSummary {
     @Schema(description = "部门名称")
     private String departmentName;
 
-    @Schema(description = "确认状态", allowableValues = {"UNREAD", "READ", "CONFIRMED"})
-    private String status;
+    @Schema(description = "确认状态")
+    private AttendanceStatus status;
 
     @Schema(description = "签字时间")
     private LocalDateTime signatureTime;

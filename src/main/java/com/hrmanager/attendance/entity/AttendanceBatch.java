@@ -18,10 +18,9 @@ public class AttendanceBatch {
     private Integer batchYear;
     private Integer batchMonth;
     private String status;
-    private String uploadMode;
+    private UploadMode uploadMode;
     private Long createdBy;
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
     private LocalDateTime publishedAt;
-    private Boolean latest;
 }

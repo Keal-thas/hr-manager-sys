@@ -33,7 +33,8 @@
 
 - 登录: 工号 + 密码 -> 校验锁定和密码 -> 载入权限 -> Session (存数据库, 多实例共享) 保存 `LoginUser`.
 - 用户管理: 操作人只能分配和管理权限不超过自己的角色.
-- 考勤上传: 解析 Excel -> 校验 -> 按 NEW / OVERWRITE / INCREMENTAL 落库 -> 刷新 `latest` -> 生成站内消息.
+- 考勤上传: 解析 Excel -> 校验 -> 按 NEW / OVERWRITE / INCREMENTAL 落库 -> 生成站内消息. "最新批次" 按年月最大实时判断, 不存标记.
+- 考勤代码按职责分开: `AttendanceImportService` (导入), `AttendanceSignService` (阅读和签字, 状态只在这里流转), `AttendanceNotifier` (消息文案和提醒), `AttendanceBatchService` / `AttendanceRecordService` (查询).
 - 考勤状态: UNREAD -> READ -> CONFIRMED. 员工查看变 READ, 勾选同意并签名变 CONFIRMED; 管理员线下签字也变 CONFIRMED.
 - 签名: 在线和线下签名都写对象存储, 记录只存键, 查看详情时读取.
 - 导入导出: 上传先保存原文件, 再执行导入, 成败都写 `file_transfer_log` (业务事务之外); 导出只记录; 原文件经后端鉴权下载, 下载也记录.

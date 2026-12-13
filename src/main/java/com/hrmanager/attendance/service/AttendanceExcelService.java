@@ -6,6 +6,7 @@ import com.hrmanager.attendance.dto.AttendanceColumn;
 import com.hrmanager.attendance.dto.AttendanceRow;
 import com.hrmanager.attendance.dto.PenaltyRow;
 import com.hrmanager.attendance.entity.AttendanceRecord;
+import com.hrmanager.attendance.entity.AttendanceStatus;
 import com.hrmanager.common.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.BorderStyle;
@@ -254,7 +255,7 @@ public class AttendanceExcelService {
                     String header = HEADERS[i];
                     String value;
                     if ("员工本人签字确认".equals(header)) {
-                        value = "CONFIRMED".equals(record.getStatus()) ? "已确认" : "未确认";
+                        value = record.getStatus() == AttendanceStatus.CONFIRMED ? "已确认" : "未确认";
                     } else {
                         Object raw = data.get(header);
                         value = raw == null ? "" : String.valueOf(raw);
