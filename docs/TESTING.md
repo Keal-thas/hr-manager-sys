@@ -250,7 +250,7 @@ scripts/e2e-server.sh
 默认端口 `18080`, 连接本机 MySQL 8 的 `hr_e2e` 库, `scripts/e2e-server.sh` 每次启动会重置该库并写入种子数据.
 本机先执行 `npx playwright install chromium`. CI 使用 `npx playwright install --with-deps chromium`.
 
-另有一份 Python Playwright 示例, 单独构建成镜像 `py-e2e/Dockerfile`, 基于微软 Playwright 镜像. 前后端系统镜像不需要改动, 测试容器只访问系统暴露的 Web 地址:
+**已标记删除, 不再维护, 仅供演示参考** (见 `py-e2e/README.md`). 另有一份 Python Playwright 示例, 单独构建成镜像 `py-e2e/Dockerfile`, 基于微软 Playwright 镜像. 前后端系统镜像不需要改动, 测试容器只访问系统暴露的 Web 地址:
 
 ```bash
 E2E_BASE_URL=http://<system-host>:18080 bash py-e2e/run.sh
