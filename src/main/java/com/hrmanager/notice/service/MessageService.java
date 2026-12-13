@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -37,15 +36,6 @@ public class MessageService {
         messageMapper.insert(message);
         // 和站内消息在同一个事务里写入推送任务; 企微未启用时不会写
         weComTaskService.enqueue(userId, type, title, content);
-    }
-
-    public void sendBatch(List<Long> userIds, String type, String title, String content, Long bizId) {
-        if (userIds == null) {
-            return;
-        }
-        for (Long userId : userIds) {
-            send(userId, type, title, content, bizId);
-        }
     }
 
     public PageResult<SysMessage> page(Long userId, int page, int size, String type, String status,

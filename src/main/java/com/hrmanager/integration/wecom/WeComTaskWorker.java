@@ -18,6 +18,9 @@ import java.util.List;
 @RequiredArgsConstructor
 public class WeComTaskWorker {
 
+    /** 要大于发一条消息的最长耗时 (取令牌和发送的超时之和, 含一次重试). */
+    private static final int LEASE_MARGIN_SECONDS = 30;
+
     private final WeComProperties properties;
     private final WeComTaskService taskService;
     private final WeComNotifier notifier;
@@ -27,11 +30,19 @@ public class WeComTaskWorker {
         if (!properties.isReady()) {
             return;
         }
+        // 企微变慢时一批可能发不完就超过租约, 别的实例会接手同一批; 所以留出余量提前停手,
+        // 没发的任务等租约到期后重新认领
+        long deadline = System.currentTimeMillis()
+                + (properties.getTask().getLeaseSeconds() - LEASE_MARGIN_SECONDS) * 1000L;
         List<WeComTask> tasks = taskService.claim(properties.getTask().getBatchSize());
         if (!tasks.isEmpty()) {
             log.info("wecom tasks claimed: {}", tasks.size());
         }
         for (WeComTask task : tasks) {
+            if (System.currentTimeMillis() >= deadline) {
+                log.warn("wecom batch stopped before its lease expires, remaining tasks will be claimed again");
+                break;
+            }
             deliverOne(task);
         }
     }

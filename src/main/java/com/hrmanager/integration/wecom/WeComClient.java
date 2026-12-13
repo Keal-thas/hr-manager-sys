@@ -42,10 +42,6 @@ public class WeComClient {
         }
     }
 
-    public boolean isConfigured() {
-        return properties.isConfigured();
-    }
-
     private void doSend(String toUser, String content, String token) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("touser", toUser);

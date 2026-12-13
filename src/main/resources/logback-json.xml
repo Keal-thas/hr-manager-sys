@@ -22,6 +22,7 @@
 
     <springProfile name="prod">
         <property name="LOG_HOME" value="${HRMS_LOG_DIR:-logs}"/>
+        <!-- 编码器与上面控制台的一致, 改一处要同时改另一处 (Logback 1.2 不支持在 appender 里 include) -->
         <appender name="JSON_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
             <file>${LOG_HOME}/hr-manager.log</file>
             <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">

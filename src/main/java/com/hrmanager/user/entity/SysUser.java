@@ -2,6 +2,7 @@ package com.hrmanager.user.entity;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -49,7 +50,9 @@ public class SysUser {
     private Boolean mustChangePassword;
     @Schema(hidden = true)
     private Integer failedAttempts;
+    /** 解锁时要写回 NULL, 而 updateById 默认跳过 null 字段. */
     @Schema(hidden = true)
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private LocalDateTime lockedUntil;
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     @TableField(fill = FieldFill.INSERT)

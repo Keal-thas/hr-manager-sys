@@ -25,10 +25,6 @@ public class WeComNotifier {
     private final WeComClient client;
     private final SysUserMapper userMapper;
 
-    public boolean isEnabled() {
-        return properties.isReady();
-    }
-
     /** 同步发送. 网络调用在这里, 不要放进数据库事务里. */
     public Delivery deliver(WeComTask task) {
         WeComMessageLog entry = new WeComMessageLog();
