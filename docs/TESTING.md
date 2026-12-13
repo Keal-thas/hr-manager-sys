@@ -16,6 +16,49 @@ bash scripts/docker-test.sh
 - Linux 宿主机上, `web/test-results` 等报告文件归 root 所有.
 - 换行符和产物是否误入库的检查在宿主机做 (`scripts/check.sh`, CI).
 
+### 镜像拉得慢怎么办
+
+慢的通常只有 E2E 用的 Playwright 镜像: 它只发布在微软仓库 `mcr.microsoft.com` (下载约 1 GB), Docker 的 `registry-mirrors` 加速设置只对 Docker Hub 生效, 管不到它. 按推荐顺序:
+
+**1. 公司 Harbor (团队长期用)**. 找一台能同时访问外网和 Harbor 的电脑做一次, `docker login` 后用下面的命令复制, 它会带上 arm64 和 amd64 两种架构 (`pull` 再 `push` 只有本机架构). `mysql:8.0`, `maven:3.9-eclipse-temurin-8`, `node:20-bookworm`, `pgsty/silo` 同样复制进去, 保持原名.
+
+```bash
+docker buildx imagetools create -t harbor.example.com/hr/playwright:v1.65.1-noble mcr.microsoft.com/playwright:v1.65.1-noble
+```
+
+然后每台电脑建一次 `ops/test/.env` (不入库):
+
+```text
+HRMS_IMAGE_REGISTRY=harbor.example.com/hr/
+HRMS_PLAYWRIGHT_IMAGE=harbor.example.com/hr/playwright:v1.65.1-noble
+```
+
+**2. 第三方镜像站 (临时用)**. 拉下来后打上官方名字, 之后脚本直接用缓存:
+
+```bash
+docker pull m.daocloud.io/mcr.microsoft.com/playwright:v1.65.1-noble
+```
+
+```bash
+docker tag m.daocloud.io/mcr.microsoft.com/playwright:v1.65.1-noble mcr.microsoft.com/playwright:v1.65.1-noble
+```
+
+用之前核对内容和官方一致: 下面第一条输出的 `Digest` 要和第二条里的摘要相同.
+
+```bash
+docker buildx imagetools inspect mcr.microsoft.com/playwright:v1.65.1-noble
+```
+
+```bash
+docker image inspect m.daocloud.io/mcr.microsoft.com/playwright:v1.65.1-noble --format '{{.RepoDigests}}'
+```
+
+2026-12-14 实测 (macOS arm64): 走镜像站下载完成且摘要与官方一致 (`sha256:1507cbfc...5579`), 直接从微软仓库拉超过一小时没有完成.
+
+下载中途明显变慢时, 按 Ctrl-C 再执行一次同样的 `docker pull`, 已下载的部分会保留.
+
+Harbor 和镜像站只解决镜像. Maven 和 npm 依赖第一次仍要联网下载.
+
 下面其余内容是直接用本机环境运行时的要求.
 
 ## 1. 测试分层
