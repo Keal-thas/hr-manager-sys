@@ -1,0 +1,33 @@
+# 可选: 宿主机和数据库监控. 叠加在 ops/monitoring 之上, 用同目录的 up.sh 启动, 只支持 Linux.
+# 叠加文件里的相对路径按第一个 compose 文件所在目录 (ops/monitoring) 解析, 所以写成 ../host-db-monitoring/.
+services:
+  prometheus:
+    volumes:
+      - ../host-db-monitoring/prometheus-jobs.yml:/etc/prometheus/scrape.d/host-db.yml:ro
+      - ../host-db-monitoring/alert-rules.yml:/etc/prometheus/rules.d/host-db.yml:ro
+
+  node-exporter:
+    image: ${HRMS_IMAGE_REGISTRY:-}prom/node-exporter:v1.8.2
+    container_name: hr-node-exporter
+    restart: "no"
+    command:
+      - --path.rootfs=/host
+    pid: host
+    network_mode: host
+    volumes:
+      # rslave 让单独挂载的数据盘也能统计到
+      - /:/host:ro,rslave
+
+  mysqld-exporter:
+    image: ${HRMS_IMAGE_REGISTRY:-}prom/mysqld-exporter:v0.16.0
+    container_name: hr-mysqld-exporter
+    restart: "no"
+    # 连接信息放在 mysqld-exporter.cnf (不入库, 模板见 mysqld-exporter.cnf.example)
+    command:
+      - --config.my-cnf=/etc/mysqld-exporter.cnf
+    volumes:
+      - ../host-db-monitoring/mysqld-exporter.cnf:/etc/mysqld-exporter.cnf:ro
+    ports:
+      - "127.0.0.1:9104:9104"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

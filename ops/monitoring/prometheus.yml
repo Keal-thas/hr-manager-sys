@@ -4,6 +4,11 @@ global:
 
 rule_files:
   - /etc/prometheus/alert-rules.yml
+  # 可选部分的告警和采集目标挂到这两个目录里, 没有挂载时匹配不到文件, 不影响启动
+  - /etc/prometheus/rules.d/*.yml
+
+scrape_config_files:
+  - /etc/prometheus/scrape.d/*.yml
 
 scrape_configs:
   - job_name: hr-manager-technical
@@ -17,16 +22,3 @@ scrape_configs:
       - source_labels: [__name__]
         regex: hr_business_.*
         action: drop
-
-  # 以下两个 job 需要 COMPOSE_PROFILES=deps 启动对应 exporter, 否则显示 down.
-  - job_name: hr-node
-    static_configs:
-      - targets: ["host.docker.internal:9100"]
-        labels:
-          application: hr-manager-sys
-
-  - job_name: hr-mysql
-    static_configs:
-      - targets: ["mysqld-exporter:9104"]
-        labels:
-          application: hr-manager-sys

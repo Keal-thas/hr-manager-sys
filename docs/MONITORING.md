@@ -206,18 +206,9 @@ Grafana      http://127.0.0.1:3000   账号 admin, 密码见 ops/monitoring/.env
 
 Grafana 自动加载 `ops/monitoring/grafana/dashboards/hr-manager-technical.json`, 其中包含按 uri 的请求速率, 最慢的 10 个接口 (P95), 近 1 小时出现 5xx 的接口.
 
-### 6.1 依赖监控和镜像仓库
+### 6.1 镜像仓库
 
-主机和 MySQL 的监控默认不启动, 需要时:
-
-```bash
-cp ops/monitoring/mysqld-exporter.cnf.example ops/monitoring/mysqld-exporter.cnf   # 填 MySQL 监控账号, 不入库
-COMPOSE_PROFILES=deps bash scripts/monitoring.sh
-```
-
-- `node-exporter` 采集所在主机的磁盘, 内存, CPU. 只在 Linux 服务器上运行, 开发机上不要开 `deps` 里的这一项.
-- `mysqld-exporter` 用只读账号连 MySQL, 账号建法见 `mysqld-exporter.cnf.example`.
-- 没启动时对应 job 显示 down, 相关告警会触发, 本机开发可忽略.
+宿主机和数据库监控 (node-exporter, mysqld-exporter) 是可选部分, 单独放在 [ops/host-db-monitoring](../ops/host-db-monitoring/README.md).
 
 内网用 Harbor 等私有仓库时, 在 `ops/monitoring/.env` (对象存储在 `ops/storage/.env`) 设置镜像前缀, 末尾带斜杠:
 
@@ -238,13 +229,8 @@ HRMS_IMAGE_REGISTRY=harbor.example.com/proxy/
 | `HighP95Latency` | P95 > 1.5s 持续 10 分钟 | warning |
 | `HighProcessCpu` | 进程 CPU > 85% 持续 10 分钟 | warning |
 | `DruidPoolSaturation` | pending > 5 或 active/max > 90% | warning |
-| `HostDiskAlmostFull` | 任一分区剩余 < 15% 持续 10 分钟 | warning |
-| `HostMemoryLow` | 可用内存 < 10% 持续 10 分钟 | warning |
-| `MysqlDown` | exporter 连不上 MySQL 或抓取失败 2 分钟 | critical |
-| `MysqlTooManyConnections` | 连接数 > max_connections 的 80% | warning |
-| `NodeExporterDown` | 主机指标抓取失败 5 分钟 | warning |
 
-后 5 条依赖 exporter, 见 6.1.
+可选部分另有磁盘, 内存, MySQL 的告警, 见 `ops/host-db-monitoring/alert-rules.yml`.
 告警阈值是演示值, 生产按实际流量调整.
 
 **TODO: 告警通知.** 现在规则触发后只在 Prometheus 界面显示, 没有人会收到消息. 计划接 Alertmanager, 发到企微群机器人 (需要一个转换 webhook 格式的小服务, webhook 地址放不入库的 `.env`). 暂缓原因: 还没有企业微信环境可测, 申请到后再做. 注意通知链路必须独立于业务后端, 否则后端挂了就发不出来.

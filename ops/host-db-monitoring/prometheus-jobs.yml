@@ -1,0 +1,13 @@
+scrape_configs:
+  - job_name: hr-node
+    static_configs:
+      # 应用服务器和数据库服务器各装一个 node-exporter, 地址都加到这里
+      - targets: ["host.docker.internal:9100"]
+        labels:
+          application: hr-manager-sys
+
+  - job_name: hr-mysql
+    static_configs:
+      - targets: ["mysqld-exporter:9104"]
+        labels:
+          application: hr-manager-sys

@@ -11,7 +11,7 @@
 | MySQL 8 | 独立部署 | 是 | 业务数据, Flyway 自动迁移 |
 | 对象存储 | `pgsty/silo` (S3 协议) | 是 | 自建, 存签名和上传原件, 见 `ops/storage` |
 | Prometheus + Grafana | 容器 | 建议 | `ops/monitoring`, 指标和看板 |
-| node-exporter, mysqld-exporter | 容器 | 建议 | 磁盘, 内存, MySQL 监控, `COMPOSE_PROFILES=deps` |
+| node-exporter, mysqld-exporter | 容器 | 可选 (低优先级) | 磁盘, 内存, MySQL 监控, 见 `ops/host-db-monitoring` |
 | Loki + Alloy | 容器 | 可选 | 日志集中, `COMPOSE_PROFILES=logs` |
 | 反向代理 / 负载均衡 | Nginx 等 | 是 | 提供前端静态文件, `/api` 转发到至少两台应用, HTTPS, 挡住管理端口. 示例 `ops/nginx/hr-manager.conf.example` |
 
@@ -42,12 +42,11 @@
 
 ## 4. 上线检查清单
 
-- [ ] 把用到的镜像推到 Harbor: `prom/prometheus`, `grafana/grafana`, `pgsty/silo`, 以及按需的 `prom/node-exporter`, `prom/mysqld-exporter`, `grafana/loki`, `grafana/alloy`; 版本见各 compose 文件.
+- [ ] 把用到的镜像推到 Harbor: `prom/prometheus`, `grafana/grafana`, `pgsty/silo`, 以及按需的 `grafana/loki`, `grafana/alloy`, `prom/node-exporter`, `prom/mysqld-exporter`; 版本见各 compose 文件.
 - [ ] 设置 `HRMS_IMAGE_REGISTRY`, 在 `ops/monitoring/.env` 和 `ops/storage/.env`.
 - [ ] 管理端口 8081 只对监控机开放 (防火墙或反向代理不转发).
 - [ ] `ops/monitoring/targets.yml` 改成应用服务器内网地址 `<host>:8081`.
 - [ ] Grafana 管理员密码已设置; `HRMS_MONITORING_BIND` 按需改成内网地址, 不要对外.
-- [ ] MySQL 建只读监控账号, 填 `ops/monitoring/mysqld-exporter.cnf`.
 - [ ] 日志目录有足够空间 (滚动上限 5GB), Alloy 挂载同一目录.
 - [ ] MySQL 备份已加入定时任务并做过一次恢复演练 (见第 5 节).
 - [ ] 对象存储的备份方案已定 (见第 6 节待决策).
@@ -92,6 +91,12 @@ gunzip -c backups/hr_manager-20261210-023000.sql.gz | mysql -h <host> -u <user> 
 16. **负载均衡和网关的情况**: 先了解有没有负载均衡, CDN 或其他代理, 以及内外网入口能否分开, 再设计对外网关, 见 7.1.
 17. **H5 和小程序是否都要做**: 需求里同时出现"企微工作台员工自助小程序"和"企微 H5 员工页面 (适配手机企微和 PC 企微)". 需要向需求方确认是两者都要, 还是 H5 只是 PC 企微里的补充.
 
+
+## 低优先级
+
+记下来, 有空再做, 不影响上线.
+
+- **宿主机和数据库监控** (`ops/host-db-monitoring`, 可选): 先问运维公司是否已有服务器和数据库监控, 有就不需要. 要用的话: 每台服务器各装一个 node-exporter, 在真实 Linux 上确认数据盘有指标.
 
 ## 7. 网络暴露面
 
