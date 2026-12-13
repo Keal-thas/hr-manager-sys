@@ -13,6 +13,7 @@ This file is mandatory for AI agents working in this repository.
 - 允许提交或推送后的 CI 失败, 禁止为了 CI 结果返工.
 - 只做代码修改和必要文档更新, 然后直接提交并 push.
 - 最终用户会自己手动跑一次全量测试.
+- 用户要求 agent 跑测试时, 用 `bash scripts/docker-test.sh` (只依赖 Docker), 跑完确认容器已删除.
 
 ## 编码与文档原则
 

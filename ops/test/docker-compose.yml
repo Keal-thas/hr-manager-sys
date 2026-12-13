@@ -1,0 +1,116 @@
+# 全量测试环境: 电脑上只需要 Docker, 不依赖本机的 JDK, Node, MySQL 或浏览器.
+# 用 scripts/docker-test.sh 运行; 没有 bash 时 (PowerShell) 依次执行:
+#   docker compose -f ops/test/docker-compose.yml run --rm backend-test
+#   docker compose -f ops/test/docker-compose.yml run --rm web-test
+#   docker compose -f ops/test/docker-compose.yml run --rm e2e
+#   docker compose -f ops/test/docker-compose.yml down
+# 不对宿主机开端口, 账号密码只在这套临时容器的内部网络里使用.
+name: hr-test
+
+x-app-env: &app-env
+  HRMS_S3_ENDPOINT: http://storage:9000
+  HRMS_S3_ACCESS_KEY: hrtest
+  HRMS_S3_SECRET_KEY: hrtest-only-secret
+
+x-java: &java
+  image: ${HRMS_IMAGE_REGISTRY:-}maven:3.9-eclipse-temurin-8
+  working_dir: /src
+  volumes:
+    - ../..:/src
+    # 编译产物和依赖放数据卷: 不覆盖宿主机的 target, 第二次运行不用重新下载
+    - target:/src/target
+    - maven-repo:/root/.m2
+    - web-dist:/src/web/dist
+
+services:
+  mysql:
+    image: ${HRMS_IMAGE_REGISTRY:-}mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-proot"]
+      interval: 3s
+      retries: 40
+
+  storage:
+    image: ${HRMS_IMAGE_REGISTRY:-}pgsty/silo:RELEASE.2026-11-12T00-00-00Z
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: hrtest
+      MINIO_ROOT_PASSWORD: hrtest-only-secret
+    tmpfs:
+      - /data
+
+  backend-test:
+    <<: *java
+    command: mvn -B -ntp verify
+    environment:
+      <<: *app-env
+      HRMS_TEST_DB_HOST: mysql
+      HRMS_TEST_DB_PASSWORD: root
+    depends_on:
+      mysql:
+        condition: service_healthy
+      storage:
+        condition: service_started
+
+  web-test:
+    image: ${HRMS_IMAGE_REGISTRY:-}node:20-bookworm
+    working_dir: /src/web
+    # 顺便把 node 放进数据卷给 e2e 用
+    command: sh -c "cp /usr/local/bin/node /opt/node/ && npm ci && npm test && npm run build"
+    volumes:
+      - ../..:/src
+      # node_modules 含平台相关的二进制, 不能和宿主机混用
+      - node-modules:/src/web/node_modules
+      - web-dist:/src/web/dist
+      - npm-cache:/root/.npm
+      - node-bin:/opt/node
+
+  # E2E 的被测应用. 服务名不能叫 app: 浏览器会把 .app 域名强制改成 HTTPS
+  backend:
+    <<: *java
+    command: >
+      mvn -B -ntp -q -DskipTests spring-boot:run
+      -Dspring-boot.run.profiles=e2e
+      -Dspring-boot.run.arguments=--server.port=18080
+    environment:
+      <<: *app-env
+      HRMS_DB_HOST: mysql
+      HRMS_DB_PASSWORD: root
+      HRMS_WEB_DIR: file:/src/web/dist/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      storage:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:18080/api/health"]
+      interval: 5s
+      retries: 60
+
+  e2e:
+    # 只用镜像里的浏览器和系统库, Node 用 web-test 的同一个版本, 所以任何语言版本的 Playwright 镜像都行.
+    # 镜像的浏览器版本要和 web/package-lock.json 里的 @playwright/test 匹配 (同一个次版本号), 升级依赖时一起改
+    image: ${HRMS_PLAYWRIGHT_IMAGE:-mcr.microsoft.com/playwright/python:v1.65.2-noble}
+    working_dir: /src/web
+    command: /opt/node/node node_modules/@playwright/test/cli.js test
+    environment:
+      E2E_BASE_URL: http://backend:18080
+    volumes:
+      - ../..:/src
+      - node-modules:/src/web/node_modules
+      - node-bin:/opt/node
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  target:
+  maven-repo:
+  web-dist:
+  node-modules:
+  node-bin:
+  npm-cache:

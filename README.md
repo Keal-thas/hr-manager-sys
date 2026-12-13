@@ -289,6 +289,8 @@ CI 在 `.github/workflows/ci.yml`, 打 `v*` tag 时由 `.github/workflows/releas
 
 ## 测试
 
+推荐在 Docker 里跑全量测试, 不依赖本机环境: `bash scripts/docker-test.sh`, 见 [docs/TESTING.md](docs/TESTING.md). 下面是用本机环境运行的方式.
+
 后端:
 
 ```bash
