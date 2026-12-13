@@ -54,6 +54,11 @@ public class SysUser {
     @Schema(hidden = true)
     @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private LocalDateTime lockedUntil;
+    /** 登录时记进会话, 不一致即失效. 只由 {@code SysUserMapper.revokeSessions} 修改, 整行更新不会把它写回旧值. */
+    @Schema(hidden = true)
+    @JsonIgnore
+    @TableField(updateStrategy = FieldStrategy.NEVER)
+    private Integer sessionVersion;
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;

@@ -6,6 +6,7 @@
 - 密码 BCrypt 存储
 - Session Cookie 保存登录态
 - 登录成功后调用 `changeSessionId` 防止 session fixation
+- 停用账号或管理员重置密码后, 该账号已登录的会话立即失效 (每个请求核对 `sys_user.session_version` 和启用状态). 角色和权限变更仍要重新登录才生效
 - `/api/**` 由 `AuthInterceptor` 保护
 - 未登录返回 401
 - 初始密码未修改时, 只允许修改密码, me, logout

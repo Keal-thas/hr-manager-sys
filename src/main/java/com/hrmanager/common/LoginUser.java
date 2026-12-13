@@ -21,4 +21,6 @@ public class LoginUser implements Serializable {
     private String roleCode;
     private Set<String> permissions;
     private boolean mustChangePassword;
+    /** 登录时的 sys_user.session_version. */
+    private int sessionVersion;
 }

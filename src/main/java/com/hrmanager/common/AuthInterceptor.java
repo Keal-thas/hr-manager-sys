@@ -1,6 +1,7 @@
 package com.hrmanager.common;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hrmanager.user.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -17,6 +18,7 @@ public class AuthInterceptor implements HandlerInterceptor {
 
     private final ObjectMapper objectMapper;
     private final SessionPolicy sessionPolicy;
+    private final SysUserMapper userMapper;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
@@ -34,6 +36,11 @@ public class AuthInterceptor implements HandlerInterceptor {
         if (exceedsAbsoluteTimeout(session)) {
             session.invalidate();
             write(response, HttpServletResponse.SC_UNAUTHORIZED, "登录已过期，请重新登录");
+            return false;
+        }
+        if (userMapper.countValidSession(user.getId(), user.getSessionVersion()) == 0) {
+            session.invalidate();
+            write(response, HttpServletResponse.SC_UNAUTHORIZED, "登录已失效，请重新登录");
             return false;
         }
         String path = request.getRequestURI();

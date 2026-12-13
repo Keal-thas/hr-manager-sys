@@ -176,6 +176,7 @@ public class UserService {
             user.setStatus(body.getStatus());
         }
         userMapper.updateById(user);
+        revokeIfDisabled(user);
         return user;
     }
 
@@ -191,6 +192,7 @@ public class UserService {
         user.setFailedAttempts(0);
         user.setLockedUntil(null);
         userMapper.updateById(user);
+        userMapper.revokeSessions(id);
     }
 
     @Transactional
@@ -202,6 +204,14 @@ public class UserService {
         requireCovers(operator, user.getRoleId());
         user.setStatus(status);
         userMapper.updateById(user);
+        revokeIfDisabled(user);
+    }
+
+    /** 停用时就作废会话, 之后重新启用也要重新登录. */
+    private void revokeIfDisabled(SysUser user) {
+        if ("DISABLED".equals(user.getStatus())) {
+            userMapper.revokeSessions(user.getId());
+        }
     }
 
     /** 操作人可分配的角色: 启用且权限不超过自己. */

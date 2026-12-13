@@ -7,7 +7,6 @@ import com.hrmanager.auth.dto.ChangePasswordRequest;
 import com.hrmanager.auth.dto.CurrentUser;
 import com.hrmanager.auth.dto.LoginRequest;
 import com.hrmanager.auth.dto.LoginResult;
-import com.hrmanager.user.dto.UserBrief;
 import com.hrmanager.auth.service.AuthService;
 import com.hrmanager.common.ApiResponse;
 import com.hrmanager.common.LoginUser;
@@ -37,19 +36,9 @@ public class AuthController {
     @PostMapping("/login")
     public ApiResponse<LoginResult> login(@RequestBody LoginRequest body, HttpServletRequest request) {
         LoginResult result = authService.login(Req.trim(body.getEmployeeNo()), Req.trim(body.getPassword()));
-        UserBrief user = result.getUser();
-        LoginUser loginUser = new LoginUser(
-                user.getId(),
-                user.getEmployeeNo(),
-                user.getName(),
-                user.getDepartmentId(),
-                result.getRoleCode(),
-                result.getPermissions(),
-                result.isMustChangePassword()
-        );
         HttpSession session = request.getSession(true);
         request.changeSessionId();
-        session.setAttribute(SessionKeys.LOGIN_USER, loginUser);
+        session.setAttribute(SessionKeys.LOGIN_USER, result.getLoginUser());
         session.setAttribute(SessionKeys.LOGIN_AT, System.currentTimeMillis());
         return ApiResponse.ok(result);
     }

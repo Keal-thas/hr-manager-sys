@@ -78,6 +78,7 @@ public class AuthService {
         log.info("login success: employeeNo={}", user.getEmployeeNo());
         LoginUser loginUser = buildLoginUser(user);
         LoginResult result = new LoginResult();
+        result.setLoginUser(loginUser);
         result.setUser(view(user));
         result.setRoleCode(loginUser.getRoleCode());
         result.setPermissions(loginUser.getPermissions());
@@ -91,7 +92,7 @@ public class AuthService {
         SysRole role = user.getRoleId() == null ? null : roleMapper.selectById(user.getRoleId());
         return new LoginUser(user.getId(), user.getEmployeeNo(), user.getName(),
                 user.getDepartmentId(), role == null ? null : role.getCode(),
-                permissions, Boolean.TRUE.equals(user.getMustChangePassword()));
+                permissions, Boolean.TRUE.equals(user.getMustChangePassword()), user.getSessionVersion());
     }
 
     public CurrentUser me(LoginUser loginUser) {
