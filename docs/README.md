@@ -18,5 +18,5 @@
 14. [DECISIONS.md](DECISIONS.md): 关键决策记录
 15. [CODING-RULES.md](CODING-RULES.md): 编码约束
 16. [RELEASE.md](RELEASE.md): 私有源码和公有压缩包流程
-18. [AGENTS.md](../AGENTS.md): AI agent 必读规则
-19. [.github/workflows](../.github/workflows): CI, E2E 和 Release 工作流
+17. [AGENTS.md](../AGENTS.md): AI agent 必读规则
+18. [.github/workflows](../.github/workflows): CI, E2E 和 Release 工作流

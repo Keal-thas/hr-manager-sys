@@ -16,6 +16,7 @@
 - 日志用 `@Slf4j` 和占位符 `{}`, 不拼字符串. 写操作的审计由 `RequestLogFilter` 统一记录, 业务代码不要重复记; 只有登录, 锁定这类过滤器看不到结果细节的事件才在 Service 里补一行. 级别: 预期的业务失败 WARN, 系统错误 ERROR 并带异常.
 - 日志默认是 JSON (本地可设 `HRMS_LOG_FORMAT=text` 看文本), 不要在消息里自己拼 JSON 或堆栈; 需要查询的信息放进 MDC (如 `trace_id`) 而不是写成特殊格式的文本.
 - 把请求里的不可信字符串 (工号, 搜索词等) 放进日志前用 `LogText.safe(...)`, 防止换行伪造日志行和超长内容.
+- 固定取值的状态和类型用 Java 枚举 (库里存枚举名), 不要用字符串比较: 字段换成枚举后, `"X".equals(枚举)` 能编译但永远为 false.
 - 异步工作不要用进程内线程池 (重启会丢, 多实例各自为政), 统一写任务表并由定时任务认领 (见 ADR-018). 任务里保存提交时的 `trace_id`, 处理时放回 MDC, 日志才能和原请求对上.
 - 抛出 `BusinessException` 之前如果已经写库且必须保留 (如登录失败计数), 事务要加 `noRollbackFor = BusinessException.class`, 否则会被回滚. 测试类的 `@Transactional` 会掩盖这个问题, 这类用例不要加事务, 见 `LoginLockoutPersistenceTests`.
 
