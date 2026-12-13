@@ -4,7 +4,8 @@ import { defineConfig, devices } from '@playwright/test';
 const baseURL = process.env.E2E_BASE_URL || 'http://127.0.0.1:18080';
 const chromePaths = [
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 ];
 const hasLocalChrome = chromePaths.some((item) => existsSync(item));
 const useSystemChrome = process.env.E2E_CHANNEL !== 'bundled'

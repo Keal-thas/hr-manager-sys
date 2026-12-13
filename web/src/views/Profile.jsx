@@ -53,7 +53,8 @@ export default function Profile() {
       </Col>
       <Col xs={24} lg={12}>
         <Card title="联系方式">
-          <Form form={profileForm} layout="vertical" onFinish={saveProfile}>
+          {/* 资料加载完再允许输入, 否则回填会覆盖或拼接用户刚输入的内容 */}
+          <Form form={profileForm} layout="vertical" onFinish={saveProfile} disabled={!profile}>
             <Form.Item name="phone" label="手机号">
               <Input placeholder="请输入手机号" />
             </Form.Item>
