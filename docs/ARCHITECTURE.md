@@ -31,7 +31,7 @@
 
 ## 关键流程
 
-- 登录: 工号 + 密码 -> 校验锁定和密码 -> 载入权限 -> Session 保存 `LoginUser`.
+- 登录: 工号 + 密码 -> 校验锁定和密码 -> 载入权限 -> Session (存数据库, 多实例共享) 保存 `LoginUser`.
 - 用户管理: 操作人只能分配和管理权限不超过自己的角色.
 - 考勤上传: 解析 Excel -> 校验 -> 按 NEW / OVERWRITE / INCREMENTAL 落库 -> 刷新 `latest` -> 生成站内消息.
 - 考勤状态: UNREAD -> READ -> CONFIRMED. 员工查看变 READ, 勾选同意并签名变 CONFIRMED; 管理员线下签字也变 CONFIRMED.
@@ -64,7 +64,7 @@ Actuator 暴露 `/actuator/health`, `/actuator/metrics`, `/actuator/prometheus`.
 生产: MySQL 8 + S3 对象存储 + jar, Flyway 启动时执行 db/migration/mysql, Nginx 可选
 ```
 
-生产建议: 关闭或限制 Swagger, HTTPS, Session 用 Redis 或粘性会话.
+生产建议: 关闭或限制 Swagger, HTTPS, 会话已存数据库, 不需要粘性会话.
 
 ## 非目标
 

@@ -84,7 +84,7 @@ gunzip -c backups/hr_manager-20261210-023000.sql.gz | mysql -h <host> -u <user> 
 8. **Spring Boot 2.7 已结束开源支持**: 要不要升到 4.x (需要 JDK 17, `javax` 改 `jakarta`), 是一次独立的升级工作, 不带来新业务功能.
 9. **第三方对象存储 `pgsty/silo` 上线前评估**: 社区维护的 MinIO 分支, 评估许可证, 维护活跃度, 是否要换成别的 S3 实现.
 10. **链路追踪**: 单体暂不做. 日志已预留 `trace_id`; 拆成多服务时用 OpenTelemetry Java Agent + Collector + Tempo.
-11. **会话存储**: 已决定用数据库 (Spring Session JDBC), 不引入 Redis; 并发明显上升时再换 (ADR-017).
+11. **会话存储**: 已实现: 会话存数据库 (Spring Session JDBC), 不引入 Redis; 并发明显上升时再换 (ADR-017).
 12. **会话超时时间**: 倾向 30 分钟无操作过期, 最长保留 8 小时.
 13. **消息队列**: 已决定不引入, 用数据库任务表 (ADR-018); 将来拆服务或吞吐不足时再评估.
 14. **成员初始化名单格式**: 工号, 姓名, 部门, 角色, 企微账号等字段的 CSV 模板, 由 HR 提供数据 (ADR-019).
