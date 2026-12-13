@@ -9,7 +9,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 compose_down() {
-  local dir=$1 env_file=$dir/.env
+  local dir=$1
+  local env_file=$dir/.env
   if [ -f "$env_file" ]; then
     COMPOSE_PROFILES='*' docker compose -f "$dir/docker-compose.yml" --env-file "$env_file" down
   else
