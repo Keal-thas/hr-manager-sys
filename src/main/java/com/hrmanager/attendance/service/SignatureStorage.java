@@ -63,13 +63,18 @@ public class SignatureStorage {
         return store.store(CATEGORY, "." + extension, content, contentType);
     }
 
+    /** 签名文件已按保留期限删除时返回 null. */
     public String loadDataUrl(String key) {
+        byte[] content = store.load(key);
+        if (content == null) {
+            return null;
+        }
         String extension = key.substring(key.lastIndexOf('.') + 1);
         String contentType = EXTENSIONS.entrySet().stream()
                 .filter(entry -> entry.getValue().equals(extension))
                 .map(Map.Entry::getKey)
                 .findFirst()
                 .orElse("application/octet-stream");
-        return "data:" + contentType + ";base64," + Base64.getEncoder().encodeToString(store.load(key));
+        return "data:" + contentType + ";base64," + Base64.getEncoder().encodeToString(content);
     }
 }

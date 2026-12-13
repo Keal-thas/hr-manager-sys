@@ -11,8 +11,10 @@ import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.http.apache.ApacheHttpClient;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.NoSuchBucketException;
+import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import javax.annotation.PreDestroy;
@@ -20,7 +22,7 @@ import java.net.URI;
 import java.time.Duration;
 
 /**
- * S3 协议实现. 只使用建桶, 上传和下载这类基础接口, 便于更换存储服务.
+ * S3 协议实现. 只使用建桶, 上传, 下载和删除这类基础接口, 便于更换存储服务.
  */
 @Component
 @EnableConfigurationProperties(StorageProperties.class)
@@ -63,7 +65,16 @@ public class S3FileStorage implements FileStorage {
 
     @Override
     public byte[] get(String key) {
-        return client.getObjectAsBytes(GetObjectRequest.builder().bucket(bucket).key(key).build()).asByteArray();
+        try {
+            return client.getObjectAsBytes(GetObjectRequest.builder().bucket(bucket).key(key).build()).asByteArray();
+        } catch (NoSuchKeyException ex) {
+            return null;
+        }
+    }
+
+    @Override
+    public void delete(String key) {
+        client.deleteObject(DeleteObjectRequest.builder().bucket(bucket).key(key).build());
     }
 
     @PreDestroy

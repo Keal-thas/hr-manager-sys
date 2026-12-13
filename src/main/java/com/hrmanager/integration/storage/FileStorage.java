@@ -7,5 +7,9 @@ public interface FileStorage {
 
     void put(String key, byte[] content, String contentType);
 
+    /** 对象不存在时返回 null. */
     byte[] get(String key);
+
+    /** 删除对象, 对象本来就不存在也算成功. */
+    void delete(String key);
 }

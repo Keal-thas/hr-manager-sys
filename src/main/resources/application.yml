@@ -10,6 +10,11 @@ server:
 spring:
   application:
     name: hr-manager-sys
+  task:
+    scheduling:
+      pool:
+        # 定时任务 (企微推送轮询, 会话清理, 过期文件清理) 互不阻塞
+        size: 3
   session:
     # 会话存数据库, 多实例共享; 表由 Flyway 建 (V8), 过期会话每分钟清理一次
     store-type: jdbc
@@ -124,6 +129,8 @@ hrms:
     format: ${HRMS_LOG_FORMAT:json}
   storage:
     # 任意 S3 协议对象存储
+    # 过期文件清理时间; 只删设置了保留天数 (retention-days) 且已到期的文件
+    cleanup-cron: ${HRMS_STORAGE_CLEANUP_CRON:0 0 4 * * *}
     endpoint: ${HRMS_S3_ENDPOINT:http://127.0.0.1:9000}
     region: ${HRMS_S3_REGION:us-east-1}
     bucket: ${HRMS_S3_BUCKET:hr-files}

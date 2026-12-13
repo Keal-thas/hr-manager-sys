@@ -73,7 +73,13 @@ public class TransferLogService {
         FileTransferLog entry = entry("DOWNLOAD", operator, TransferBizType.valueOf(source.getBizType()),
                 source.getBizId(), "下载记录 " + id + " 的原文件");
         entry.setFileName(source.getFileName());
-        byte[] content = run(entry, () -> store.load(source.getStorageKey()));
+        byte[] content = run(entry, () -> {
+            byte[] stored = store.load(source.getStorageKey());
+            if (stored == null) {
+                throw new BusinessException("原文件已超过保留期限, 已删除");
+            }
+            return stored;
+        });
         describe(entry, content);
         save(entry);
         return new StoredFile(source.getFileName(), content);

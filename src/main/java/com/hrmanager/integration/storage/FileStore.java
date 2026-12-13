@@ -49,6 +49,7 @@ public class FileStore {
         return key;
     }
 
+    /** 文件不存在 (如超过保留期限已删除) 时返回 null. */
     public byte[] load(String key) {
         return storage.get(key);
     }
