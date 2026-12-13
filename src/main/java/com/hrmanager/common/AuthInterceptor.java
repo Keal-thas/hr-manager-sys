@@ -1,7 +1,7 @@
 package com.hrmanager.common;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hrmanager.user.mapper.SysUserMapper;
+import com.hrmanager.auth.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -18,7 +18,7 @@ public class AuthInterceptor implements HandlerInterceptor {
 
     private final ObjectMapper objectMapper;
     private final SessionPolicy sessionPolicy;
-    private final SysUserMapper userMapper;
+    private final AuthService authService;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
@@ -26,23 +26,24 @@ public class AuthInterceptor implements HandlerInterceptor {
             return true;
         }
         HttpSession session = request.getSession(false);
-        LoginUser user = session == null ? null : (LoginUser) session.getAttribute(SessionKeys.LOGIN_USER);
-        if (user == null) {
+        Long userId = session == null ? null : (Long) session.getAttribute(SessionKeys.USER_ID);
+        if (userId == null) {
             write(response, HttpServletResponse.SC_UNAUTHORIZED, "未登录");
             return false;
         }
-        // 先记下登录用户, 请求被拒绝时日志也能看到是谁
-        request.setAttribute(SessionKeys.LOGIN_USER, user);
         if (exceedsAbsoluteTimeout(session)) {
             session.invalidate();
             write(response, HttpServletResponse.SC_UNAUTHORIZED, "登录已过期，请重新登录");
             return false;
         }
-        if (userMapper.countValidSession(user.getId(), user.getSessionVersion()) == 0) {
+        LoginUser user = authService.resume(userId, (Integer) session.getAttribute(SessionKeys.SESSION_VERSION));
+        if (user == null) {
             session.invalidate();
             write(response, HttpServletResponse.SC_UNAUTHORIZED, "登录已失效，请重新登录");
             return false;
         }
+        // 先记下登录用户, 请求被拒绝时日志也能看到是谁
+        request.setAttribute(SessionKeys.LOGIN_USER, user);
         String path = request.getRequestURI();
         if (user.isMustChangePassword()
                 && !path.equals("/api/auth/change-password")

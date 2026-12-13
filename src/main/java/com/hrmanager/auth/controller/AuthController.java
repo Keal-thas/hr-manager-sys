@@ -38,7 +38,8 @@ public class AuthController {
         LoginResult result = authService.login(Req.trim(body.getEmployeeNo()), Req.trim(body.getPassword()));
         HttpSession session = request.getSession(true);
         request.changeSessionId();
-        session.setAttribute(SessionKeys.LOGIN_USER, result.getLoginUser());
+        session.setAttribute(SessionKeys.USER_ID, result.getLoginUser().getId());
+        session.setAttribute(SessionKeys.SESSION_VERSION, result.getLoginUser().getSessionVersion());
         session.setAttribute(SessionKeys.LOGIN_AT, System.currentTimeMillis());
         return ApiResponse.ok(result);
     }
@@ -64,9 +65,8 @@ public class AuthController {
     @PostMapping("/change-password")
     public ApiResponse<Void> changePassword(@RequestBody ChangePasswordRequest body, HttpServletRequest request) {
         LoginUser loginUser = SessionUtil.current(request);
-        authService.changePassword(loginUser.getId(), Req.trim(body.getOldPassword()), Req.trim(body.getNewPassword()));
-        loginUser.setMustChangePassword(false);
-        request.getSession(true).setAttribute(SessionKeys.LOGIN_USER, loginUser);
+        int sessionVersion = authService.changePassword(loginUser.getId(), Req.trim(body.getOldPassword()), Req.trim(body.getNewPassword()));
+        request.getSession(true).setAttribute(SessionKeys.SESSION_VERSION, sessionVersion);
         return ApiResponse.ok();
     }
 }

@@ -76,7 +76,7 @@ public class AuthService {
         user.setLockedUntil(null);
         userMapper.updateById(user);
         log.info("login success: employeeNo={}", user.getEmployeeNo());
-        LoginUser loginUser = buildLoginUser(user);
+        LoginUser loginUser = loginUser(user);
         LoginResult result = new LoginResult();
         result.setLoginUser(loginUser);
         result.setUser(view(user));
@@ -87,12 +87,21 @@ public class AuthService {
         return result;
     }
 
-    public LoginUser buildLoginUser(SysUser user) {
-        Set<String> permissions = roleService.permissions(user);
+    /** 按会话记录的用户和版本取当前身份; 账号不存在, 已停用或版本已变 (会话作废) 时返回 null. */
+    public LoginUser resume(Long userId, int sessionVersion) {
+        SysUser user = userMapper.selectById(userId);
+        if (user == null || !"ACTIVE".equals(user.getStatus()) || user.getSessionVersion() != sessionVersion) {
+            return null;
+        }
+        return loginUser(user);
+    }
+
+    private LoginUser loginUser(SysUser user) {
         SysRole role = user.getRoleId() == null ? null : roleMapper.selectById(user.getRoleId());
         return new LoginUser(user.getId(), user.getEmployeeNo(), user.getName(),
                 user.getDepartmentId(), role == null ? null : role.getCode(),
-                permissions, Boolean.TRUE.equals(user.getMustChangePassword()), user.getSessionVersion());
+                roleService.permissions(role), Boolean.TRUE.equals(user.getMustChangePassword()),
+                user.getSessionVersion());
     }
 
     public CurrentUser me(LoginUser loginUser) {
@@ -109,7 +118,7 @@ public class AuthService {
     }
 
     @Transactional(noRollbackFor = BusinessException.class)
-    public void changePassword(Long userId, String oldPassword, String newPassword) {
+    public int changePassword(Long userId, String oldPassword, String newPassword) {
         SysUser user = userMapper.selectById(userId);
         if (user == null) {
             throw new BusinessException(401, "用户不存在");
@@ -144,6 +153,9 @@ public class AuthService {
         user.setLockedUntil(null);
         userMapper.updateById(user);
         log.info("password changed: employeeNo={}", user.getEmployeeNo());
+        // 改密码后其他设备上的会话失效; 返回新版本, 让当前会话继续有效
+        userMapper.revokeSessions(userId);
+        return userMapper.selectById(userId).getSessionVersion();
     }
 
     public void validatePassword(String password) {

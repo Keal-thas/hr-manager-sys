@@ -78,10 +78,11 @@ public class RoleService {
     }
 
     public Set<String> permissions(Long roleId) {
-        if (roleId == null) {
-            return Collections.emptySet();
-        }
-        SysRole role = roleMapper.selectById(roleId);
+        return permissions(roleId == null ? null : roleMapper.selectById(roleId));
+    }
+
+    /** 没有角色或角色已停用时没有任何权限. */
+    public Set<String> permissions(SysRole role) {
         if (role == null || !"ACTIVE".equals(role.getStatus())) {
             return Collections.emptySet();
         }

@@ -15,7 +15,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** 停用账号或重置密码后, 已登录的会话立即失效. */
+/** 账号, 密码和权限的变更对已登录的会话立即生效. */
 @Transactional
 class SessionRevocationTests extends AbstractApiTest {
 
@@ -45,6 +45,34 @@ class SessionRevocationTests extends AbstractApiTest {
         assertRevoked(employee);
         mockMvc.perform(get("/api/auth/me").session(login("10003", "Another123"))).andExpect(status().isOk());
         mockMvc.perform(get("/api/auth/me").session(admin)).andExpect(status().isOk());
+    }
+
+    @Test
+    void changingOwnPasswordKeepsOnlyTheCurrentSession() throws Exception {
+        MockHttpSession current = login("10003", "Emp123456");
+        MockHttpSession other = login("10003", "Emp123456");
+
+        mockMvc.perform(post("/api/auth/change-password").session(current)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"oldPassword\":\"Emp123456\",\"newPassword\":\"Another123\"}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/auth/me").session(current)).andExpect(status().isOk());
+        assertRevoked(other);
+    }
+
+    @Test
+    void roleChangeAppliesToTheNextRequest() throws Exception {
+        MockHttpSession employee = login("10003", "Emp123456");
+        MockHttpSession admin = login("10001", "Admin1234");
+        mockMvc.perform(get("/api/admin/users").session(employee)).andExpect(status().isForbidden());
+
+        SysUser user = userMapper.selectById(userId());
+        user.setRoleId(userMapper.selectOne(Wrappers.<SysUser>lambdaQuery().eq(SysUser::getEmployeeNo, "10001"))
+                .getRoleId());
+        adminPost(admin, "/api/admin/users/update?id=" + user.getId(), json(user));
+
+        mockMvc.perform(get("/api/admin/users").session(employee)).andExpect(status().isOk());
     }
 
     private void adminPost(MockHttpSession admin, String path, String body) throws Exception {
