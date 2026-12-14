@@ -298,9 +298,9 @@ class NoticeTargetApiTests extends AbstractApiTest {
         mockMvc.perform(post("/api/admin/templates")
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json(titleBody(repeat("a", 201), "内容"))))
+                        .content(json(titleBody(repeat("a", 101), "内容"))))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("模板标题不能超过200个字符"));
+                .andExpect(jsonPath("$.message").value("模板标题不能超过100个字符"));
 
         mockMvc.perform(post("/api/admin/templates")
                         .session(admin)
