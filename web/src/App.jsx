@@ -11,7 +11,10 @@ import MyMessages from './views/MyMessages';
 import Profile from './views/Profile';
 import AdminAttendance from './views/AdminAttendance';
 import AdminNotices from './views/AdminNotices';
-import AdminSystem from './views/AdminSystem';
+import AdminTemplates from './views/AdminTemplates';
+import AdminDepartments from './views/AdminDepartments';
+import AdminRoles from './views/AdminRoles';
+import AdminUsers from './views/AdminUsers';
 import AdminTransfers from './views/AdminTransfers';
 
 const leafMenus = (menus) => menus.flatMap((item) => (item.children ? leafMenus(item.children) : [item]));
@@ -96,17 +99,17 @@ export default function App() {
       case 'admin-attendance':
         return <AdminAttendance />;
       case 'admin-notice':
-        return <AdminNotices key="notices" tab="notices" />;
+        return <AdminNotices />;
       case 'admin-template':
-        return <AdminNotices key="templates" tab="templates" />;
+        return <AdminTemplates />;
       case 'admin-dept':
-        return <AdminSystem key="departments" tab="departments" />;
+        return <AdminDepartments />;
       case 'admin-role':
-        return <AdminSystem key="roles" tab="roles" />;
+        return <AdminRoles />;
       case 'admin-transfer':
         return <AdminTransfers />;
       case 'admin-user':
-        return <AdminSystem key="users" tab="users" />;
+        return <AdminUsers />;
       default:
         return <Dashboard session={session} />;
     }

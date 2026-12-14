@@ -6,6 +6,7 @@
 
 - JDK 8 语法. 禁止 `var`, records, text blocks, `List.of`, `Map.of`, switch expression.
 - Controller 只做参数接收和返回, 业务规则放 Service, 数据访问用 Mapper.
+- 请求体用 `dto` 里的请求对象接收, 不直接绑定实体, 否则客户端能写 ID, 状态这类字段. 文件下载用 `Downloads` 组装响应.
 - 统一 `ApiResponse<T>`, 分页 `PageResult<T>`, 业务错误抛 `BusinessException`.
 - 写操作加 `@Transactional`.
 - 任何远程调用 (数据库, 对象存储, 企微, 新增的外部依赖) 都必须有显式超时, 不依赖默认值, 并登记到 `docs/TIMEOUTS.md`. 批量事务用 `TransactionTimeouts.BATCH_SECONDS`.
@@ -37,6 +38,7 @@
 - React 19 函数组件 + hooks, Ant Design 6.
 - 统一用 `web/src/api.js`, 不在组件里直接写 axios.
 - 新交互元素加 `data-testid`.
+- 分页表格用 `hooks/usePagedList`; 编码值的界面文字放 `labels.js`, 用 `CodeTag` 显示; 一个菜单一个页面组件.
 - `web/dist` 是构建产物, 不手工编辑, 不提交; 后端 jar 不含页面, 前端单独部署 (ADR-020).
 
 ## 企业微信

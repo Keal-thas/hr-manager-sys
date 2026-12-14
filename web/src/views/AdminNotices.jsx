@@ -2,43 +2,22 @@ import React, { useEffect, useState } from 'react';
 import {
   Alert, Button, Card, Checkbox, Form, Input, Modal, Select, Space, Table, Upload, message
 } from 'antd';
-import api, { BATCH_TIMEOUT } from '../api';
+import api, { BATCH_TIMEOUT, openDownload } from '../api';
 import CodeTag from '../components/CodeTag';
-import { formatTime, noticeStatus, noticeTarget, templateStatus as templateStatusMap } from '../labels';
+import usePagedList from '../hooks/usePagedList';
+import { formatTime, noticeStatus, noticeTarget } from '../labels';
 
 const mergeUsers = (base, extra) => [...base, ...extra.filter((item) => !base.some((user) => user.id === item.id))];
 
-export default function AdminNotices({ tab }) {
-  const [notices, setNotices] = useState([]);
-  const [noticePage, setNoticePage] = useState(1);
-  const [noticeSize, setNoticeSize] = useState(10);
-  const [noticeTotal, setNoticeTotal] = useState(0);
+export default function AdminNotices() {
+  const notices = usePagedList('/admin/notices');
   const [templates, setTemplates] = useState([]);
-  const [templateKeyword, setTemplateKeyword] = useState('');
-  const [templateStatus, setTemplateStatus] = useState('ALL');
   const [departments, setDepartments] = useState([]);
   const [users, setUsers] = useState([]);
   const [wecom, setWecom] = useState(null);
   const [publishOpen, setPublishOpen] = useState(false);
-  const [templateOpen, setTemplateOpen] = useState(false);
-  const [editingTemplate, setEditingTemplate] = useState(null);
   const [publishForm] = Form.useForm();
-  const [templateForm] = Form.useForm();
   const targetType = Form.useWatch('targetType', publishForm);
-
-  const loadNotices = async (page = noticePage, size = noticeSize) => {
-    const data = await api.get('/admin/notices', { params: { page, size } });
-    setNotices(data.records || []);
-    setNoticeTotal(data.total || 0);
-  };
-
-  const loadTemplates = async (keyword = templateKeyword, status = templateStatus) => {
-    setTemplates(await api.get('/admin/templates', { params: { keyword, status } }));
-  };
-
-  const loadOptions = async () => {
-    setDepartments(await api.get('/admin/departments'));
-  };
 
   // 员工按关键字向后端搜索; 已选中的人保留在选项里, 才能显示姓名
   const searchUsers = async (keyword) => {
@@ -48,12 +27,9 @@ export default function AdminNotices({ tab }) {
   };
 
   useEffect(() => {
-    loadTemplates();
-    if (tab === 'notices') {
-      loadNotices(1, noticeSize);
-      loadOptions();
-      api.get('/admin/wecom/status').then(setWecom).catch(() => {});
-    }
+    api.get('/admin/templates').then(setTemplates);
+    api.get('/admin/departments').then(setDepartments);
+    api.get('/admin/wecom/status').then(setWecom).catch(() => {});
   }, []);
 
   const publish = async (values) => {
@@ -70,7 +46,8 @@ export default function AdminNotices({ tab }) {
         message.success(`通知已发布，目标 ${result.targetCount} 人`);
         setPublishOpen(false);
         publishForm.resetFields();
-        loadNotices(1, noticeSize);
+        notices.search({});
+        if (values.saveAsTemplate) api.get('/admin/templates').then(setTemplates);
       }
     });
   };
@@ -84,39 +61,6 @@ export default function AdminNotices({ tab }) {
     const selected = publishForm.getFieldValue('targetIds') || [];
     publishForm.setFieldsValue({ targetIds: [...new Set([...selected, ...imported.map((item) => item.id)])] });
     message.success(`已导入 ${imported.length} 人`);
-  };
-
-  const openTemplate = (record) => {
-    setEditingTemplate(record || null);
-    setTemplateOpen(true);
-    if (record) {
-      templateForm.setFieldsValue({ title: record.title, content: record.content });
-    } else {
-      templateForm.resetFields();
-    }
-  };
-
-  const saveTemplate = async (values) => {
-    if (editingTemplate) {
-      await api.post('/admin/templates/update', values, { params: { id: editingTemplate.id } });
-    } else {
-      await api.post('/admin/templates', values);
-    }
-    message.success('模板已保存');
-    setTemplateOpen(false);
-    loadTemplates();
-  };
-
-  const disableTemplate = async (id) => {
-    await api.post('/admin/templates/disable', null, { params: { id } });
-    message.success('模板已停用');
-    loadTemplates();
-  };
-
-  const restoreTemplate = async (id) => {
-    await api.post('/admin/templates/restore', null, { params: { id } });
-    message.success('模板已恢复');
-    loadTemplates();
   };
 
   const applyTemplate = (id) => {
@@ -151,86 +95,19 @@ export default function AdminNotices({ tab }) {
               : '企业微信推送未启用, 当前仅发送站内消息'}
         />
       ) : null}
-      {tab === 'notices' ? (
-        <>
-          <Space style={{ marginBottom: 12 }}>
-            <Button type="primary" onClick={() => { publishForm.resetFields(); setPublishOpen(true); }}>发布通知</Button>
-          </Space>
-          <Table
-            rowKey="id"
-            dataSource={notices}
-            pagination={{
-              current: noticePage,
-              pageSize: noticeSize,
-              total: noticeTotal,
-              onChange: (p, s) => {
-                setNoticePage(p);
-                setNoticeSize(s);
-                loadNotices(p, s);
-              }
-            }}
-            columns={[
-              { title: '标题', dataIndex: 'title' },
-              { title: '目标', dataIndex: 'targetType', width: 100, render: (v) => <CodeTag map={noticeTarget} value={v} /> },
-              { title: '状态', dataIndex: 'status', width: 100, render: (v) => <CodeTag map={noticeStatus} value={v} /> },
-              { title: '发布时间', dataIndex: 'createdAt', width: 180, render: formatTime }
-            ]}
-          />
-        </>
-      ) : null}
-      {tab === 'templates' ? (
-        <>
-          <Space wrap style={{ marginBottom: 12 }}>
-            <Button type="primary" onClick={() => openTemplate(null)}>新建模板</Button>
-            <Input.Search
-              placeholder="模板标题"
-              allowClear
-              onSearch={(value) => {
-                setTemplateKeyword(value);
-                loadTemplates(value, templateStatus);
-              }}
-              style={{ width: 220 }}
-            />
-            <Select
-              value={templateStatus}
-              style={{ width: 120 }}
-              onChange={(value) => {
-                setTemplateStatus(value);
-                loadTemplates(templateKeyword, value);
-              }}
-              options={[
-                { value: 'ALL', label: '全部' },
-                { value: 'ACTIVE', label: '有效' },
-                { value: 'DISABLED', label: '失效' }
-              ]}
-            />
-          </Space>
-          <Table
-            rowKey="id"
-            dataSource={templates}
-            pagination={false}
-            columns={[
-              { title: '标题', dataIndex: 'title' },
-              { title: '内容', dataIndex: 'content' },
-              { title: '状态', dataIndex: 'status', width: 100, render: (v) => <CodeTag map={templateStatusMap} value={v} /> },
-              {
-                title: '操作',
-                width: 160,
-                render: (_, row) => (
-                  <Space>
-                    <Button size="small" onClick={() => openTemplate(row)}>编辑</Button>
-                    {row.status === 'ACTIVE' ? (
-                      <Button size="small" danger onClick={() => disableTemplate(row.id)}>停用</Button>
-                    ) : (
-                      <Button size="small" onClick={() => restoreTemplate(row.id)}>恢复</Button>
-                    )}
-                  </Space>
-                )
-              }
-            ]}
-          />
-        </>
-      ) : null}
+      <Space style={{ marginBottom: 12 }}>
+        <Button type="primary" onClick={() => { publishForm.resetFields(); setPublishOpen(true); }}>发布通知</Button>
+      </Space>
+      <Table
+        rowKey="id"
+        {...notices.tableProps}
+        columns={[
+          { title: '标题', dataIndex: 'title' },
+          { title: '目标', dataIndex: 'targetType', width: 100, render: (v) => <CodeTag map={noticeTarget} value={v} /> },
+          { title: '状态', dataIndex: 'status', width: 100, render: (v) => <CodeTag map={noticeStatus} value={v} /> },
+          { title: '发布时间', dataIndex: 'createdAt', width: 180, render: formatTime }
+        ]}
+      />
 
       <Modal
         title="发布通知"
@@ -249,7 +126,7 @@ export default function AdminNotices({ tab }) {
             <Select
               allowClear
               placeholder="选择模板后自动带入标题和内容"
-              options={templates.filter((item) => item.status === 'ACTIVE').map((item) => ({ value: item.id, label: item.title }))}
+              options={templates.map((item) => ({ value: item.id, label: item.title }))}
               onChange={applyTemplate}
             />
           </Form.Item>
@@ -266,10 +143,11 @@ export default function AdminNotices({ tab }) {
                 if (value === 'USER') searchUsers('');
               }}
               options={[
-              { value: 'ALL', label: '全员发送' },
-              { value: 'DEPT', label: '按部门发送' },
-              { value: 'USER', label: '指定员工发送' }
-            ]} />
+                { value: 'ALL', label: '全员发送' },
+                { value: 'DEPT', label: '按部门发送' },
+                { value: 'USER', label: '指定员工发送' }
+              ]}
+            />
           </Form.Item>
           {targetType && targetType !== 'ALL' ? (
             <Form.Item name="targetIds" label={targetType === 'DEPT' ? '选择部门' : '选择员工'} rules={[{ required: true }]}>
@@ -297,7 +175,7 @@ export default function AdminNotices({ tab }) {
               >
                 <Button data-testid="notice-recipients-import">批量导入</Button>
               </Upload>
-              <Button type="link" onClick={() => window.open('/api/admin/notices/recipients/template', '_blank')}>
+              <Button type="link" onClick={() => openDownload('/admin/notices/recipients/template')}>
                 下载名单模板
               </Button>
             </Space>
@@ -306,23 +184,6 @@ export default function AdminNotices({ tab }) {
             <Checkbox>保存为模板</Checkbox>
           </Form.Item>
           <Button type="primary" htmlType="submit" block data-testid="notice-publish-submit">发布</Button>
-        </Form>
-      </Modal>
-
-      <Modal
-        title={editingTemplate ? '编辑模板' : '新建模板'}
-        open={templateOpen}
-        onCancel={() => setTemplateOpen(false)}
-        footer={null}
-      >
-        <Form form={templateForm} layout="vertical" onFinish={saveTemplate}>
-          <Form.Item name="title" label="标题" rules={[{ required: true }]}>
-            <Input maxLength={200} showCount />
-          </Form.Item>
-          <Form.Item name="content" label="内容" rules={[{ required: true }]}>
-            <Input.TextArea rows={6} maxLength={10000} showCount />
-          </Form.Item>
-          <Button type="primary" htmlType="submit" block>保存</Button>
         </Form>
       </Modal>
     </Card>

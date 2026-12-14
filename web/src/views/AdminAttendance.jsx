@@ -1,13 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import {
-  Button, Card, Col, Descriptions, Form, Input, InputNumber, Modal, Row, Select, Space,
-  Table, Tag, Upload, message
-} from 'antd';
+import React, { useState } from 'react';
+import { Button, Card, Form, InputNumber, Select, Space, Table, Tag, Upload, message } from 'antd';
 import { DownloadOutlined, UploadOutlined } from '@ant-design/icons';
-import api, { BATCH_TIMEOUT } from '../api';
-import CodeTag from '../components/CodeTag';
-import { attendanceStatus, formatTime } from '../labels';
-import { columnLabel, fieldRows, tableColumn, useAttendanceColumns } from '../attendanceColumns';
+import api, { BATCH_TIMEOUT, openDownload } from '../api';
+import usePagedList from '../hooks/usePagedList';
+import { monthOptions } from '../labels';
+import { useAttendanceColumns } from '../attendanceColumns';
+import PenaltiesModal from './attendance/PenaltiesModal';
+import RecordsModal from './attendance/RecordsModal';
 
 const today = new Date();
 const defaultYear = today.getMonth() === 0 ? today.getFullYear() - 1 : today.getFullYear();
@@ -15,51 +14,12 @@ const defaultMonth = today.getMonth() === 0 ? 12 : today.getMonth();
 
 export default function AdminAttendance() {
   const columns = useAttendanceColumns();
-  const [batches, setBatches] = useState([]);
-  const [batchPage, setBatchPage] = useState(1);
-  const [batchSize, setBatchSize] = useState(10);
-  const [batchTotal, setBatchTotal] = useState(0);
-  const [batchYear, setBatchYear] = useState();
-  const [batchMonth, setBatchMonth] = useState();
-  const [loading, setLoading] = useState(false);
-  const [uploadForm] = Form.useForm();
+  const batches = usePagedList('/admin/attendance/batches');
+  const [filters, setFilters] = useState({});
   const [fileList, setFileList] = useState([]);
   const [uploading, setUploading] = useState(false);
-
-  const [recordQuery, setRecordQuery] = useState({ page: 1, size: 10 });
-  const [departments, setDepartments] = useState([]);
-  const [recordsOpen, setRecordsOpen] = useState(false);
   const [recordBatch, setRecordBatch] = useState(null);
-  const [records, setRecords] = useState([]);
-  const [recordTotal, setRecordTotal] = useState(0);
-  const [recordsLoading, setRecordsLoading] = useState(false);
-
-  const [detail, setDetail] = useState(null);
-  const [penaltiesOpen, setPenaltiesOpen] = useState(false);
   const [penaltyBatch, setPenaltyBatch] = useState(null);
-  const [penalties, setPenalties] = useState([]);
-  const [penaltyPage, setPenaltyPage] = useState(1);
-  const [penaltySize, setPenaltySize] = useState(10);
-  const [penaltyTotal, setPenaltyTotal] = useState(0);
-  const [penaltyFileList, setPenaltyFileList] = useState([]);
-  const [penaltyKeyword, setPenaltyKeyword] = useState('');
-  const [signRecord, setSignRecord] = useState(null);
-  const [signFileList, setSignFileList] = useState([]);
-
-  const loadBatches = async (page = batchPage, size = batchSize, year = batchYear, month = batchMonth) => {
-    setLoading(true);
-    try {
-      const data = await api.get('/admin/attendance/batches', { params: { page, size, year, month } });
-      setBatches(data.records || []);
-      setBatchTotal(data.total || 0);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadBatches(1, batchSize);
-  }, []);
 
   const submitUpload = async (values) => {
     if (!fileList.length) {
@@ -76,41 +36,10 @@ export default function AdminAttendance() {
       await api.post('/admin/attendance/upload', formData, { timeout: BATCH_TIMEOUT });
       message.success('上传成功');
       setFileList([]);
-      loadBatches(1, batchSize);
+      batches.search({});
     } finally {
       setUploading(false);
     }
-  };
-
-  const loadRecords = async (query = recordQuery, batch = recordBatch) => {
-    if (!batch) return;
-    setRecordsLoading(true);
-    try {
-      const data = await api.get('/admin/attendance/batches/records', { params: { ...query, batchId: batch.id } });
-      setRecords(data.records || []);
-      setRecordTotal(data.total || 0);
-    } finally {
-      setRecordsLoading(false);
-    }
-  };
-
-  const queryRecords = (patch) => {
-    const next = { ...recordQuery, page: 1, ...patch };
-    setRecordQuery(next);
-    loadRecords(next);
-  };
-
-  const openRecords = (batch) => {
-    const query = { page: 1, size: recordQuery.size };
-    setRecordBatch(batch);
-    setRecordsOpen(true);
-    setRecordQuery(query);
-    loadRecords(query, batch);
-    api.get('/admin/attendance/departments', { params: { batchId: batch.id } }).then(setDepartments).catch(() => {});
-  };
-
-  const openDetail = async (id) => {
-    setDetail(await api.get('/admin/attendance/records/detail', { params: { id } }));
   };
 
   const remind = async (batch, type) => {
@@ -118,54 +47,15 @@ export default function AdminAttendance() {
     message.success(`已发送 ${result.count} 条提醒`);
   };
 
-  const loadPenalties = async (batch, page = 1, size = penaltySize, keyword = penaltyKeyword) => {
-    const data = await api.get('/admin/attendance/batches/penalties', { params: { batchId: batch.id, page, size, keyword } });
-    setPenalties(data.records || []);
-    setPenaltyTotal(data.total || 0);
+  const resetFilters = () => {
+    setFilters({});
+    batches.search({ year: undefined, month: undefined });
   };
-
-  const openPenalties = (batch) => {
-    setPenaltyBatch(batch);
-    setPenaltiesOpen(true);
-    setPenaltyPage(1);
-    setPenaltyKeyword('');
-    loadPenalties(batch, 1, penaltySize, '');
-  };
-
-  const uploadPenalty = async () => {
-    if (!penaltyFileList.length) {
-      message.warning('请选择考勤异常 Excel 文件');
-      return;
-    }
-    const formData = new FormData();
-    formData.append('file', penaltyFileList[0].originFileObj);
-    await api.post('/admin/attendance/batches/penalties/upload', formData, { params: { batchId: penaltyBatch.id }, timeout: BATCH_TIMEOUT });
-    message.success('异常清单上传成功');
-    setPenaltyFileList([]);
-    loadPenalties(penaltyBatch, penaltyPage, penaltySize, penaltyKeyword);
-  };
-
-  const uploadOfflineSignature = async () => {
-    if (!signFileList.length) {
-      message.warning('请选择签字文件');
-      return;
-    }
-    const formData = new FormData();
-    formData.append('file', signFileList[0].originFileObj);
-    await api.post('/admin/attendance/records/offline-signature', formData, { params: { id: signRecord.id } });
-    message.success('线下签字已上传');
-    setSignRecord(null);
-    setSignFileList([]);
-    loadRecords();
-  };
-
-  const download = (path) => window.open(path, '_blank');
 
   return (
     <div data-testid="admin-attendance-page">
       <Card title="上传考勤">
         <Form
-          form={uploadForm}
           layout="inline"
           initialValues={{ year: defaultYear, month: defaultMonth, mode: 'NEW' }}
           onFinish={submitUpload}
@@ -174,7 +64,7 @@ export default function AdminAttendance() {
             <InputNumber min={2000} max={2100} style={{ width: 110 }} />
           </Form.Item>
           <Form.Item name="month" label="月份" rules={[{ required: true }]}>
-            <Select style={{ width: 100 }} options={Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: `${i + 1} 月` }))} />
+            <Select style={{ width: 100 }} options={monthOptions} />
           </Form.Item>
           <Form.Item name="mode" label="方式" rules={[{ required: true }]}>
             <Select style={{ width: 130 }} options={[
@@ -199,8 +89,8 @@ export default function AdminAttendance() {
           </Form.Item>
           <Form.Item>
             <Space>
-              <Button icon={<DownloadOutlined />} onClick={() => download('/api/admin/attendance/template')}>考勤模板</Button>
-              <Button icon={<DownloadOutlined />} onClick={() => download('/api/admin/attendance/penalty-template')}>异常模板</Button>
+              <Button icon={<DownloadOutlined />} onClick={() => openDownload('/admin/attendance/template')}>考勤模板</Button>
+              <Button icon={<DownloadOutlined />} onClick={() => openDownload('/admin/attendance/penalty-template')}>异常模板</Button>
             </Space>
           </Form.Item>
         </Form>
@@ -210,55 +100,26 @@ export default function AdminAttendance() {
         <Space wrap style={{ marginBottom: 12 }}>
           <InputNumber
             placeholder="年份"
-            value={batchYear}
-            onChange={setBatchYear}
+            value={filters.year}
+            onChange={(year) => setFilters((old) => ({ ...old, year }))}
             style={{ width: 110 }}
           />
           <Select
             placeholder="月份"
             allowClear
-            value={batchMonth}
-            onChange={setBatchMonth}
+            value={filters.month}
+            onChange={(month) => setFilters((old) => ({ ...old, month }))}
             style={{ width: 110 }}
-            options={Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: `${i + 1} 月` }))}
+            options={monthOptions}
           />
-          <Button
-            type="primary"
-            onClick={() => {
-              setBatchPage(1);
-              loadBatches(1, batchSize, batchYear, batchMonth);
-            }}
-          >
-            查询
-          </Button>
-          <Button
-            onClick={() => {
-              setBatchYear(undefined);
-              setBatchMonth(undefined);
-              setBatchPage(1);
-              loadBatches(1, batchSize, undefined, undefined);
-            }}
-          >
-            重置
-          </Button>
+          <Button type="primary" onClick={() => batches.search(filters)}>查询</Button>
+          <Button onClick={resetFilters}>重置</Button>
         </Space>
         <Table
           rowKey="id"
-          loading={loading}
-          dataSource={batches}
-          pagination={{
-            current: batchPage,
-            pageSize: batchSize,
-            total: batchTotal,
-            showSizeChanger: true,
-            onChange: (p, s) => {
-              setBatchPage(p);
-              setBatchSize(s);
-              loadBatches(p, s);
-            }
-          }}
+          {...batches.tableProps}
           columns={[
-            { title: '序号', width: 70, render: (_, row, index) => (batchPage - 1) * batchSize + index + 1 },
+            { title: '序号', width: 70, render: (_, row, index) => (batches.query.page - 1) * batches.query.size + index + 1 },
             { title: '考勤年份', dataIndex: 'batchYear', width: 100 },
             {
               title: '考勤月份',
@@ -274,15 +135,15 @@ export default function AdminAttendance() {
               title: '操作',
               render: (_, row) => (
                 <Space wrap>
-                  <Button size="small" onClick={() => openRecords(row)} data-testid="attendance-records-open">明细</Button>
-                  <Button size="small" onClick={() => openPenalties(row)}>异常</Button>
+                  <Button size="small" onClick={() => setRecordBatch(row)} data-testid="attendance-records-open">明细</Button>
+                  <Button size="small" onClick={() => setPenaltyBatch(row)}>异常</Button>
                   {row.latest ? (
                     <>
                       <Button size="small" onClick={() => remind(row, 'ATTENDANCE')}>提醒</Button>
                       <Button size="small" danger onClick={() => remind(row, 'ABNORMAL')}>异常提醒</Button>
                     </>
                   ) : null}
-                  <Button size="small" onClick={() => download(`/api/admin/attendance/batches/export?id=${row.id}`)}>导出</Button>
+                  <Button size="small" onClick={() => openDownload(`/admin/attendance/batches/export?id=${row.id}`)}>导出</Button>
                 </Space>
               )
             }
@@ -290,205 +151,12 @@ export default function AdminAttendance() {
         />
       </Card>
 
-      <Modal
-        title={recordBatch ? `${recordBatch.batchYear} 年 ${recordBatch.batchMonth} 月考勤明细` : '考勤明细'}
-        open={recordsOpen}
-        onCancel={() => setRecordsOpen(false)}
-        footer={null}
-        width="95vw"
-      >
-        <Space style={{ marginBottom: 12 }}>
-          <Select
-            allowClear
-            placeholder="状态"
-            style={{ width: 140 }}
-            value={recordQuery.status}
-            onChange={(status) => queryRecords({ status })}
-            options={Object.entries(attendanceStatus).map(([value, item]) => ({ value, label: item.text }))}
-          />
-          <Select
-            allowClear
-            showSearch
-            placeholder="部门"
-            style={{ width: 180 }}
-            value={recordQuery.departmentName}
-            onChange={(departmentName) => queryRecords({ departmentName })}
-            options={departments.map((name) => ({ value: name, label: name }))}
-          />
-          <Input.Search
-            key={recordBatch?.id}
-            placeholder="工号 / 姓名"
-            allowClear
-            onSearch={(keyword) => queryRecords({ keyword })}
-          />
-        </Space>
-        <Table
-          rowKey="id"
-          size="small"
-          loading={recordsLoading}
-          dataSource={records}
-          pagination={{
-            current: recordQuery.page,
-            pageSize: recordQuery.size,
-            total: recordTotal,
-            onChange: (page, size) => queryRecords({ page, size })
-          }}
-          scroll={{ x: 'max-content' }}
-          columns={[
-            { title: '考勤年份', width: 90, fixed: 'left', render: () => recordBatch?.batchYear },
-            { title: '考勤月份', width: 90, fixed: 'left', render: () => recordBatch?.batchMonth },
-            ...columns.attendance
-              .filter((column) => !['员工本人签字确认', '说明'].includes(column.key))
-              .map((column) => ({
-                ...tableColumn(column),
-                fixed: ['工号', '姓名'].includes(column.key) ? 'left' : undefined
-              })),
-            ...columns.attendance
-              .filter((column) => column.key === '员工本人签字确认')
-              .map((column) => ({
-                key: column.key,
-                title: columnLabel(column),
-                width: 240,
-                render: (_, row) => (
-                  <Button size="small" disabled={row.status !== 'CONFIRMED'} onClick={() => openDetail(row.id)}>
-                    查看签字
-                  </Button>
-                )
-              })),
-            {
-              title: '状态',
-              dataIndex: 'status',
-              width: 100,
-              render: (v) => <CodeTag map={attendanceStatus} value={v} />
-            },
-            ...columns.attendance.filter((column) => column.key === '说明').map((column) => tableColumn(column, 200)),
-            {
-              title: '操作',
-              width: 120,
-              fixed: 'right',
-              render: (_, row) => (
-                <Space>
-                  <Button size="small" onClick={() => openDetail(row.id)}>详情</Button>
-                  {recordBatch && !recordBatch.latest && row.status !== 'CONFIRMED' ? (
-                    <Button size="small" onClick={() => { setSignRecord(row); setSignFileList([]); }}>
-                      上传签字
-                    </Button>
-                  ) : null}
-                </Space>
-              )
-            }
-          ]}
-        />
-      </Modal>
-
-      <Modal
-        title="考勤明细详情"
-        open={!!detail}
-        onCancel={() => setDetail(null)}
-        footer={null}
-        width={760}
-      >
-        {detail ? (
-          <>
-            <Descriptions column={2} size="small">
-              <Descriptions.Item label="工号">{detail.employeeNo}</Descriptions.Item>
-              <Descriptions.Item label="姓名">{detail.name}</Descriptions.Item>
-              <Descriptions.Item label="部门">{detail.departmentName}</Descriptions.Item>
-              <Descriptions.Item label="状态"><CodeTag map={attendanceStatus} value={detail.status} /></Descriptions.Item>
-              <Descriptions.Item label="确认时间">{formatTime(detail.signatureTime)}</Descriptions.Item>
-            </Descriptions>
-            <Table
-              style={{ marginTop: 12 }}
-              size="small"
-              pagination={false}
-              dataSource={fieldRows(columns.attendance, detail)}
-              columns={[
-                { title: '字段', dataIndex: 'field', width: 360 },
-                { title: '值', dataIndex: 'value' }
-              ]}
-            />
-            {detail.signatureImage ? (
-              <div style={{ marginTop: 12 }}>
-                <div className="muted">电子签名</div>
-                {detail.signatureImage.startsWith('data:application/pdf') ? (
-                  <a href={detail.signatureImage} target="_blank" rel="noreferrer">查看签字PDF</a>
-                ) : (
-                  <img src={detail.signatureImage} alt="signature" style={{ maxWidth: 420, border: '1px solid #eee' }} />
-                )}
-              </div>
-            ) : null}
-          </>
-        ) : null}
-      </Modal>
-
-      <Modal
-        title={penaltyBatch ? `${penaltyBatch.batchYear} 年 ${penaltyBatch.batchMonth} 月异常明细` : '异常明细'}
-        open={penaltiesOpen}
-        onCancel={() => setPenaltiesOpen(false)}
-        footer={null}
-        width={900}
-      >
-        <Space style={{ marginBottom: 12 }}>
-          <Upload
-            accept=".xlsx,.xls"
-            beforeUpload={() => false}
-            fileList={penaltyFileList}
-            maxCount={1}
-            onChange={({ fileList: list }) => setPenaltyFileList(list)}
-          >
-            <Button icon={<UploadOutlined />}>选择异常清单</Button>
-          </Upload>
-          <Button type="primary" onClick={uploadPenalty}>上传异常清单</Button>
-          <Input.Search
-            placeholder="编号 / 工号 / 姓名"
-            allowClear
-            onSearch={(value) => {
-              setPenaltyKeyword(value);
-              setPenaltyPage(1);
-              loadPenalties(penaltyBatch, 1, penaltySize, value);
-            }}
-          />
-        </Space>
-        <Table
-          rowKey="id"
-          size="small"
-          dataSource={penalties}
-          pagination={{
-            current: penaltyPage,
-            pageSize: penaltySize,
-            total: penaltyTotal,
-            onChange: (p, s) => {
-              setPenaltyPage(p);
-              setPenaltySize(s);
-              loadPenalties(penaltyBatch, p, s);
-            }
-          }}
-          scroll={{ x: 'max-content' }}
-          columns={columns.penalty.map((column) => tableColumn(column))}
-        />
-      </Modal>
-
-      <Modal
-        title="线下签字上传"
-        open={!!signRecord}
-        onCancel={() => { setSignRecord(null); setSignFileList([]); }}
-        onOk={uploadOfflineSignature}
-        okText="上传并确认"
-        confirmLoading={false}
-      >
-        <p className="muted">
-          {signRecord ? `${signRecord.employeeNo} ${signRecord.name}` : ''}
-        </p>
-        <Upload
-          accept="image/*,.pdf"
-          beforeUpload={() => false}
-          fileList={signFileList}
-          maxCount={1}
-          onChange={({ fileList: list }) => setSignFileList(list)}
-        >
-          <Button icon={<UploadOutlined />}>选择图片或PDF</Button>
-        </Upload>
-      </Modal>
+      {recordBatch ? (
+        <RecordsModal batch={recordBatch} columns={columns} onClose={() => setRecordBatch(null)} />
+      ) : null}
+      {penaltyBatch ? (
+        <PenaltiesModal batch={penaltyBatch} columns={columns} onClose={() => setPenaltyBatch(null)} />
+      ) : null}
     </div>
   );
 }

@@ -1,60 +1,28 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Button, Card, Input, Modal, Select, Space, Table, Tag, message } from 'antd';
 import api from '../api';
-import { formatTime } from '../labels';
-
-const typeText = {
-  ATTENDANCE: '考勤通知',
-  ATTENDANCE_REMIND: '考勤提醒',
-  ATTENDANCE_ABNORMAL: '考勤异常',
-  NOTICE: '系统通知'
-};
-
-const typeColor = {
-  ATTENDANCE: 'blue',
-  ATTENDANCE_REMIND: 'orange',
-  ATTENDANCE_ABNORMAL: 'red',
-  NOTICE: 'green'
-};
+import CodeTag from '../components/CodeTag';
+import usePagedList from '../hooks/usePagedList';
+import { formatTime, messageType } from '../labels';
 
 export default function MyMessages() {
-  const [data, setData] = useState({ records: [], total: 0 });
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
-  const [loading, setLoading] = useState(false);
+  const messages = usePagedList('/my/messages');
   const [selected, setSelected] = useState(null);
   const [keyword, setKeyword] = useState('');
   const [status, setStatus] = useState('');
-  const [query, setQuery] = useState({ keyword: '', status: '' });
-
-  const load = async () => {
-    setLoading(true);
-    try {
-      const result = await api.get('/my/messages', {
-        params: { page, size, keyword: query.keyword, status: query.status }
-      });
-      setData(result);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    load();
-  }, [page, size, query]);
 
   const open = async (record) => {
     setSelected(record);
     if (!record.readFlag) {
       await api.post('/my/messages/read', null, { params: { id: record.id } });
-      load();
+      messages.reload();
     }
   };
 
   const readAll = async () => {
     await api.post('/my/messages/read-all');
     message.success('已全部标记为已读');
-    load();
+    messages.reload();
   };
 
   return (
@@ -69,10 +37,7 @@ export default function MyMessages() {
           allowClear
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
-          onSearch={(value) => {
-            setPage(1);
-            setQuery({ keyword: value, status });
-          }}
+          onSearch={(value) => messages.search({ keyword: value, status })}
           style={{ width: 260 }}
           data-testid="message-keyword"
         />
@@ -89,10 +54,7 @@ export default function MyMessages() {
         />
         <Button
           type="primary"
-          onClick={() => {
-            setPage(1);
-            setQuery({ keyword, status });
-          }}
+          onClick={() => messages.search({ keyword, status })}
         >
           查询
         </Button>
@@ -100,8 +62,7 @@ export default function MyMessages() {
           onClick={() => {
             setKeyword('');
             setStatus('');
-            setPage(1);
-            setQuery({ keyword: '', status: '' });
+            messages.search({ keyword: '', status: '' });
           }}
         >
           重置
@@ -109,21 +70,10 @@ export default function MyMessages() {
       </Space>
       <Table
         rowKey="id"
-        loading={loading}
-        dataSource={data.records}
+        {...messages.tableProps}
         onRow={(record) => ({ onClick: () => open(record), style: { cursor: 'pointer' } })}
-        pagination={{
-          current: page,
-          pageSize: size,
-          total: data.total,
-          showSizeChanger: true,
-          onChange: (p, s) => {
-            setPage(p);
-            setSize(s);
-          }
-        }}
         columns={[
-          { title: '序号', width: 70, render: (_, __, index) => (page - 1) * size + index + 1 },
+          { title: '序号', width: 70, render: (_, __, index) => (messages.query.page - 1) * messages.query.size + index + 1 },
           {
             title: '标题',
             dataIndex: 'title',
@@ -133,7 +83,7 @@ export default function MyMessages() {
             title: '类型',
             dataIndex: 'type',
             width: 120,
-            render: (v) => <Tag color={typeColor[v] || 'default'}>{typeText[v] || v}</Tag>
+            render: (v) => <CodeTag map={messageType} value={v} />
           },
           {
             title: '发布日期',
@@ -166,7 +116,7 @@ export default function MyMessages() {
         width={640}
       >
         <Space direction="vertical" style={{ width: '100%' }}>
-          <Tag color={typeColor[selected?.type] || 'default'}>{typeText[selected?.type] || selected?.type}</Tag>
+          <CodeTag map={messageType} value={selected?.type} />
           <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.8 }}>{selected?.content}</div>
           <div className="muted">{formatTime(selected?.createdAt)}</div>
         </Space>

@@ -28,6 +28,8 @@ web/
     theme.js                AntD 设计 token
     labels.js               编码值的界面文字, 时间格式
     attendanceColumns.js    考勤和处罚列定义 (来自后端)
+    hooks/
+      usePagedList.js       分页表格的查询和翻页
     styles.css              全局设计变量, 布局和响应式
     layouts/
       AppLayout.jsx         侧栏, 顶部栏, 内容区
@@ -40,9 +42,13 @@ web/
       MyAttendance.jsx      我的考勤和手写签名
       MyMessages.jsx        站内消息
       Profile.jsx           个人资料和改密
-      AdminAttendance.jsx   考勤管理
-      AdminNotices.jsx      通知发布, 通知模板
-      AdminSystem.jsx       部门, 角色, 用户
+      AdminAttendance.jsx   考勤批次和上传
+      attendance/           考勤明细, 异常, 线下签字等弹窗
+      AdminNotices.jsx      通知发布
+      AdminTemplates.jsx    通知模板
+      AdminDepartments.jsx  部门
+      AdminRoles.jsx        角色
+      AdminUsers.jsx        用户
       AdminTransfers.jsx    导入导出记录
   e2e/
     01-auth.spec.js
@@ -62,7 +68,7 @@ App
     Content
       ErrorBoundary
         Dashboard | MyAttendance | MyMessages | Profile
-        AdminAttendance | AdminNotices | AdminSystem | AdminTransfers
+        AdminAttendance | AdminNotices | AdminTemplates | AdminDepartments | AdminRoles | AdminUsers | AdminTransfers
   初始密码 Modal                mustChangePassword 时强制弹出
 ```
 

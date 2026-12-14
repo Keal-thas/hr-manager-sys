@@ -54,19 +54,22 @@ export default function Login({ onLogin }) {
               登录
             </Button>
           </Form>
-          <Alert
-            style={{ marginTop: 18 }}
-            type="info"
-            showIcon
-            message="演示账号"
-            description={
-              <div>
-                管理员: 10001 / Admin1234<br />
-                人事: 10002 / Hr123456<br />
-                员工: 10003 / Emp123456
-              </div>
-            }
-          />
+          {/* 演示账号只在本地开发时提示, 生产构建里没有 */}
+          {import.meta.env.DEV ? (
+            <Alert
+              style={{ marginTop: 18 }}
+              type="info"
+              showIcon
+              message="演示账号"
+              description={
+                <div>
+                  管理员: 10001 / Admin1234<br />
+                  人事: 10002 / Hr123456<br />
+                  员工: 10003 / Emp123456
+                </div>
+              }
+            />
+          ) : null}
         </Card>
       </div>
     </div>

@@ -11,6 +11,9 @@ const api = axios.create({
   timeout: REQUEST_TIMEOUT
 });
 
+// 文件下载直接交给浏览器, 会话 Cookie 自动带上
+export const openDownload = (path) => window.open(`/api${path}`, '_blank');
+
 export function handleResponse(response) {
   if (response.config.responseType === 'blob') {
     return response;
