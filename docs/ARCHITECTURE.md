@@ -9,7 +9,7 @@
 | 服务层 | `*/service` | 业务规则, 事务, 校验, 状态流转 |
 | 数据层 | `*/mapper` | MyBatis Plus `BaseMapper` |
 | 实体 | `*/entity` | 表映射 |
-| 通用 | `common` | 响应, 异常, 拦截器, 菜单 |
+| 通用 | `common` | 响应, 异常, 菜单, 请求日志 |
 | 配置 | `config` | 初始化数据, 分页, BCrypt |
 
 前后端同源部署, 开发时 Vite 把 `/api` 代理到 8080.
@@ -18,7 +18,7 @@
 
 | 模块 | 说明 |
 |---|---|
-| auth | 登录, 登出, me, 修改密码 |
+| auth | 登录, 登出, 会话和权限拦截, 本人资料, 修改密码 |
 | user | 用户 CRUD, 个人资料 |
 | dept | 部门树, 部门编码 |
 | role | 角色, 菜单权限 |
@@ -29,11 +29,21 @@
 | common | ApiResponse, 异常, 拦截器, 菜单 |
 | config | DataInitializer, DemoDataInitializer, MyBatis Plus, PasswordEncoder |
 
+依赖方向是单向的, 不允许成环. 右边依赖左边:
+
+```text
+common <- role, dept <- user <- auth
+common <- user <- integration <- notice <- attendance <- dashboard, config
+```
+
+部门删除前要知道部门里有没有人: `dept` 只声明接口 `DepartmentMembers`, 由 `user` 实现. 每个包的职责写在它的 `package-info.java` 里.
+
 ## 关键流程
 
-- 登录: 工号 + 密码 -> 校验锁定和密码 -> 载入权限 -> Session (存数据库, 多实例共享) 保存 `LoginUser`.
+- 登录: 工号 + 密码 -> 校验锁定和密码 -> Session (存数据库, 多实例共享) 只存用户 ID 和会话版本, 身份和权限每个请求重新读取.
 - 用户管理: 操作人只能分配和管理权限不超过自己的角色.
 - 考勤上传: 解析 Excel -> 校验 -> 按 NEW / OVERWRITE / INCREMENTAL 落库 -> 生成站内消息. "最新批次" 按年月最大实时判断, 不存标记.
+- 考勤和处罚清单的列只在 `AttendanceField` / `PenaltyField` 里定义, 导入校验, 模板, 导出和页面列都从这里来.
 - 考勤代码按职责分开: `AttendanceImportService` (导入), `AttendanceSignService` (阅读和签字, 状态只在这里流转), `AttendanceNotifier` (消息文案和提醒), `AttendanceBatchService` / `AttendanceRecordService` (查询).
 - 考勤状态: UNREAD -> READ -> CONFIRMED. 员工查看变 READ, 勾选同意并签名变 CONFIRMED; 管理员线下签字也变 CONFIRMED.
 - 签名: 在线和线下签名都写对象存储, 记录只存键, 查看详情时读取.

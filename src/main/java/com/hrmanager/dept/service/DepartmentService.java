@@ -1,16 +1,13 @@
 package com.hrmanager.dept.service;
 
 import com.hrmanager.dept.entity.DepartmentStatus;
-import com.hrmanager.user.entity.SysUser;
 import com.hrmanager.dept.dto.DepartmentSaveRequest;
-import com.hrmanager.common.EnableStatus;
 import com.hrmanager.dept.dto.DepartmentNode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hrmanager.common.BusinessException;
 import com.hrmanager.dept.entity.SysDepartment;
 import com.hrmanager.dept.mapper.SysDepartmentMapper;
-import com.hrmanager.user.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,7 +24,7 @@ import java.util.stream.Collectors;
 public class DepartmentService {
 
     private final SysDepartmentMapper departmentMapper;
-    private final SysUserMapper userMapper;
+    private final DepartmentMembers members;
 
     public List<SysDepartment> list() {
         return departmentMapper.selectList(Wrappers.<SysDepartment>lambdaQuery()
@@ -83,7 +80,7 @@ public class DepartmentService {
         if (body.getParentId() != null) {
             parent = get(body.getParentId());
             level = parent.getLevel() + 1;
-            if (level > 5) {
+            if (level > DepartmentCode.MAX_LEVEL) {
                 throw new BusinessException("最多支持5级部门");
             }
         }
@@ -116,10 +113,7 @@ public class DepartmentService {
     @Transactional
     public void delete(Long id) {
         SysDepartment department = get(id);
-        Long userCount = userMapper.selectCount(Wrappers.<SysUser>lambdaQuery()
-                .eq(SysUser::getDepartmentId, id)
-                .eq(SysUser::getStatus, EnableStatus.ACTIVE));
-        if (userCount > 0) {
+        if (members.hasActiveMembers(id)) {
             throw new BusinessException("部门或下属部门中存在有效用户，请调整用户的归属部门后再删除");
         }
         Long childCount = departmentMapper.selectCount(Wrappers.<SysDepartment>lambdaQuery()
@@ -175,37 +169,13 @@ public class DepartmentService {
     }
 
     private String nextCode(SysDepartment parent, int level) {
-        if (parent == null) {
-            List<SysDepartment> roots = departmentMapper.selectList(Wrappers.<SysDepartment>lambdaQuery()
-                    .isNull(SysDepartment::getParentId)
-                    .eq(SysDepartment::getStatus, DepartmentStatus.ACTIVE));
-            int max = 0;
-            for (SysDepartment department : roots) {
-                max = Math.max(max, Integer.parseInt(department.getCode().substring(0, 2)));
-            }
-            int next = max + 1;
-            if (next > 99) {
-                throw new BusinessException("一级部门数量已满");
-            }
-            return String.format("%02d00000000", next);
-        }
-        int segment = (level - 1) * 2;
-        List<SysDepartment> siblings = departmentMapper.selectList(Wrappers.<SysDepartment>lambdaQuery()
-                .eq(SysDepartment::getParentId, parent.getId())
-                .eq(SysDepartment::getStatus, DepartmentStatus.ACTIVE));
-        int max = 0;
-        for (SysDepartment department : siblings) {
-            max = Math.max(max, Integer.parseInt(department.getCode().substring(segment, segment + 2)));
-        }
-        int next = max + 1;
-        if (next > 99) {
-            throw new BusinessException("该层级部门数量已满");
-        }
-        String prefix = parent.getCode().substring(0, segment) + String.format("%02d", next);
-        StringBuilder code = new StringBuilder(prefix);
-        while (code.length() < 10) {
-            code.append('0');
-        }
-        return code.toString();
+        List<String> siblingCodes = departmentMapper.selectList(Wrappers.<SysDepartment>lambdaQuery()
+                        .eq(SysDepartment::getStatus, DepartmentStatus.ACTIVE)
+                        .isNull(parent == null, SysDepartment::getParentId)
+                        .eq(parent != null, SysDepartment::getParentId, parent == null ? null : parent.getId()))
+                .stream()
+                .map(SysDepartment::getCode)
+                .collect(Collectors.toList());
+        return DepartmentCode.next(parent == null ? null : parent.getCode(), level, siblingCodes);
     }
 }

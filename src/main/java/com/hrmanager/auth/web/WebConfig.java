@@ -1,4 +1,4 @@
-package com.hrmanager.common;
+package com.hrmanager.auth.web;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;

@@ -1,4 +1,4 @@
-package com.hrmanager.common;
+package com.hrmanager.auth.web;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

@@ -1,5 +1,6 @@
 package com.hrmanager.user.service;
 
+import com.hrmanager.user.dto.UserBrief;
 import java.util.Collections;
 import com.hrmanager.user.dto.UserSaveRequest;
 import com.hrmanager.common.EnableStatus;
@@ -80,6 +81,24 @@ public class UserService {
 
     public UserDetail view(SysUser user) {
         return views(Collections.singletonList(user)).get(0);
+    }
+
+    /** 当前用户看到的自己的资料. */
+    public UserBrief brief(SysUser user) {
+        UserDetail detail = view(user);
+        UserBrief item = new UserBrief();
+        item.setId(detail.getId());
+        item.setEmployeeNo(detail.getEmployeeNo());
+        item.setName(detail.getName());
+        item.setPhone(detail.getPhone());
+        item.setEmail(detail.getEmail());
+        item.setDepartmentId(detail.getDepartmentId());
+        item.setDepartmentName(detail.getDepartmentName());
+        item.setRoleId(detail.getRoleId());
+        item.setRoleName(detail.getRoleName());
+        item.setStatus(detail.getStatus());
+        item.setMustChangePassword(detail.getMustChangePassword());
+        return item;
     }
 
     private List<UserDetail> views(List<SysUser> users) {

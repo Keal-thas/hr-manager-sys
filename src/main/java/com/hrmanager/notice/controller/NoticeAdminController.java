@@ -1,8 +1,6 @@
 package com.hrmanager.notice.controller;
 
-import com.hrmanager.notice.dto.TemplateSaveRequest;
 import com.hrmanager.common.Downloads;
-import com.hrmanager.common.EnableStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -20,7 +18,6 @@ import com.hrmanager.common.ApiResponse;
 import com.hrmanager.common.PageResult;
 import com.hrmanager.common.SessionUtil;
 import com.hrmanager.notice.entity.MessageNotice;
-import com.hrmanager.notice.entity.NoticeTemplate;
 import com.hrmanager.notice.service.NoticeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,7 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
-@Tag(name = "通知管理", description = "通知发布需要 admin-notice 权限, 模板需要 admin-template 权限")
+@Tag(name = "通知管理", description = "需要 admin-notice 权限")
 @RestController
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor
@@ -95,48 +92,5 @@ public class NoticeAdminController {
                 TransferBizType.NOTICE_RECIPIENT, null, "通知指定人员名单", file,
                 () -> recipientService.parse(file),
                 (recipients, entry) -> entry.setRowCount(recipients.size())));
-    }
-
-    @Operation(summary = "通知模板列表")
-    @GetMapping("/templates")
-    public ApiResponse<List<NoticeTemplate>> templates(
-            @Parameter(description = "模板状态, 默认 ACTIVE", schema = @Schema(allowableValues = {"ACTIVE", "DISABLED", "ALL"}))
-            @RequestParam(required = false) String status,
-            @Parameter(description = "标题关键字")
-            @RequestParam(required = false) String keyword) {
-        return ApiResponse.ok(noticeService.templates(status, keyword));
-    }
-
-    @Operation(summary = "新增通知模板")
-    @PostMapping("/templates")
-    public ApiResponse<NoticeTemplate> createTemplate(@RequestBody TemplateSaveRequest body) {
-        return ApiResponse.ok(noticeService.createTemplate(body));
-    }
-
-    @Operation(summary = "修改通知模板", description = "仅修改标题和内容, 空值保持原值.")
-    @PostMapping("/templates/update")
-    public ApiResponse<NoticeTemplate> updateTemplate(
-            @Parameter(description = "ID")
-            @RequestParam Long id,
-            @RequestBody TemplateSaveRequest body) {
-        return ApiResponse.ok(noticeService.updateTemplate(id, body));
-    }
-
-    @Operation(summary = "停用通知模板")
-    @PostMapping("/templates/disable")
-    public ApiResponse<Void> disableTemplate(
-            @Parameter(description = "ID")
-            @RequestParam Long id) {
-        noticeService.setTemplateStatus(id, EnableStatus.DISABLED);
-        return ApiResponse.ok();
-    }
-
-    @Operation(summary = "启用通知模板")
-    @PostMapping("/templates/restore")
-    public ApiResponse<Void> restoreTemplate(
-            @Parameter(description = "ID")
-            @RequestParam Long id) {
-        noticeService.setTemplateStatus(id, EnableStatus.ACTIVE);
-        return ApiResponse.ok();
     }
 }

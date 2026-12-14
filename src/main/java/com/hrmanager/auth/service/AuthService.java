@@ -1,16 +1,14 @@
 package com.hrmanager.auth.service;
 
+import com.hrmanager.user.service.UserService;
 import com.hrmanager.common.EnableStatus;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hrmanager.auth.dto.CurrentUser;
 import com.hrmanager.auth.dto.LoginResult;
 import com.hrmanager.common.Menus;
-import com.hrmanager.user.dto.UserBrief;
 import com.hrmanager.common.BusinessException;
 import com.hrmanager.common.LogText;
 import com.hrmanager.common.LoginUser;
-import com.hrmanager.dept.entity.SysDepartment;
-import com.hrmanager.dept.mapper.SysDepartmentMapper;
 import com.hrmanager.role.entity.SysRole;
 import com.hrmanager.role.mapper.SysRoleMapper;
 import com.hrmanager.role.service.RoleService;
@@ -37,8 +35,8 @@ public class AuthService {
 
     private final SysUserMapper userMapper;
     private final SysRoleMapper roleMapper;
-    private final SysDepartmentMapper departmentMapper;
     private final RoleService roleService;
+    private final UserService userService;
     private final PasswordEncoder passwordEncoder;
 
     /** 失败计数和锁定要在抛出 BusinessException 后仍然提交, 所以不回滚. */
@@ -74,12 +72,9 @@ public class AuthService {
         log.info("login success: employeeNo={}", user.getEmployeeNo());
         LoginUser loginUser = loginUser(user);
         LoginResult result = new LoginResult();
+        describe(result, user, loginUser.getPermissions());
         result.setLoginUser(loginUser);
-        result.setUser(view(user));
         result.setRoleCode(loginUser.getRoleCode());
-        result.setPermissions(loginUser.getPermissions());
-        result.setMustChangePassword(loginUser.isMustChangePassword());
-        result.setMenus(Menus.forPermissions(loginUser.getPermissions()));
         return result;
     }
 
@@ -101,25 +96,31 @@ public class AuthService {
     }
 
     public CurrentUser me(LoginUser loginUser) {
-        SysUser user = userMapper.selectById(loginUser.getId());
-        if (user == null) {
-            throw new BusinessException(401, "用户不存在");
-        }
+        SysUser user = requireUser(loginUser.getId());
         CurrentUser result = new CurrentUser();
-        Set<String> permissions = roleService.permissions(user.getRoleId());
-        result.setUser(view(user));
-        result.setPermissions(permissions);
-        result.setMustChangePassword(Boolean.TRUE.equals(user.getMustChangePassword()));
-        result.setMenus(Menus.forPermissions(permissions));
+        describe(result, user, roleService.permissions(user.getRoleId()));
         return result;
     }
 
-    @Transactional(noRollbackFor = BusinessException.class)
-    public int changePassword(Long userId, String oldPassword, String newPassword) {
+    /** 填充前端需要的当前用户信息. */
+    private void describe(CurrentUser target, SysUser user, Set<String> permissions) {
+        target.setUser(userService.brief(user));
+        target.setPermissions(permissions);
+        target.setMustChangePassword(Boolean.TRUE.equals(user.getMustChangePassword()));
+        target.setMenus(Menus.forPermissions(permissions));
+    }
+
+    private SysUser requireUser(Long userId) {
         SysUser user = userMapper.selectById(userId);
         if (user == null) {
             throw new BusinessException(401, "用户不存在");
         }
+        return user;
+    }
+
+    @Transactional(noRollbackFor = BusinessException.class)
+    public int changePassword(Long userId, String oldPassword, String newPassword) {
+        SysUser user = requireUser(userId);
         if (isLocked(user)) {
             throw new BusinessException(LOCKED_MESSAGE);
         }
@@ -186,22 +187,5 @@ public class AuthService {
         if (!password.matches(".*\\d.*")) {
             throw new BusinessException("新密码缺少数字，请重新输入");
         }
-    }
-
-    public UserBrief view(SysUser user) {
-        UserBrief item = new UserBrief();
-        item.setId(user.getId());
-        item.setEmployeeNo(user.getEmployeeNo());
-        item.setName(user.getName());
-        item.setPhone(user.getPhone());
-        item.setEmail(user.getEmail());
-        item.setDepartmentId(user.getDepartmentId());
-        SysDepartment department = user.getDepartmentId() == null ? null : departmentMapper.selectById(user.getDepartmentId());
-        item.setDepartmentName(department == null ? null : department.getName());
-        item.setRoleId(user.getRoleId());
-        item.setRoleName(roleService.roleName(user.getRoleId()));
-        item.setStatus(user.getStatus());
-        item.setMustChangePassword(user.getMustChangePassword());
-        return item;
     }
 }

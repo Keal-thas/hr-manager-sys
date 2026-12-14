@@ -1,5 +1,8 @@
-package com.hrmanager.common;
+package com.hrmanager.auth.web;
 
+import com.hrmanager.common.SessionKeys;
+import com.hrmanager.common.LoginUser;
+import com.hrmanager.common.ApiResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hrmanager.auth.service.AuthService;
 import lombok.RequiredArgsConstructor;
@@ -10,11 +13,29 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.nio.charset.StandardCharsets;
 
+/** 所有接口的登录和权限检查. */
 @Component
 @RequiredArgsConstructor
 public class AuthInterceptor implements HandlerInterceptor {
+
+    /** 管理接口路径前缀到所需权限. 不在表里的 /api/admin/ 路径一律拒绝. */
+    private static final Map<String, String> ADMIN_PERMISSIONS = new LinkedHashMap<>();
+
+    static {
+        ADMIN_PERMISSIONS.put("/api/admin/attendance", "admin-attendance");
+        ADMIN_PERMISSIONS.put("/api/admin/notices", "admin-notice");
+        ADMIN_PERMISSIONS.put("/api/admin/wecom", "admin-notice");
+        ADMIN_PERMISSIONS.put("/api/admin/templates", "admin-template");
+        ADMIN_PERMISSIONS.put("/api/admin/departments", "admin-dept");
+        ADMIN_PERMISSIONS.put("/api/admin/roles", "admin-role");
+        ADMIN_PERMISSIONS.put("/api/admin/menus", "admin-role");
+        ADMIN_PERMISSIONS.put("/api/admin/users", "admin-user");
+        ADMIN_PERMISSIONS.put("/api/admin/transfers", "admin-transfer");
+    }
 
     private final ObjectMapper objectMapper;
     private final SessionPolicy sessionPolicy;
@@ -72,31 +93,11 @@ public class AuthInterceptor implements HandlerInterceptor {
     }
 
     private String requiredPermission(String path) {
-        if (path.startsWith("/api/admin/attendance")) {
-            return "admin-attendance";
-        }
-        if (path.startsWith("/api/admin/notices")) {
-            return "admin-notice";
-        }
-        if (path.startsWith("/api/admin/templates")) {
-            return "admin-template";
-        }
-        if (path.startsWith("/api/admin/departments")) {
-            return "admin-dept";
-        }
-        if (path.startsWith("/api/admin/wecom")) {
-            return "admin-notice";
-        }
-        if (path.startsWith("/api/admin/roles") || path.equals("/api/admin/menus")) {
-            return "admin-role";
-        }
-        if (path.startsWith("/api/admin/users")) {
-            return "admin-user";
-        }
-        if (path.startsWith("/api/admin/transfers")) {
-            return "admin-transfer";
-        }
-        return null;
+        return ADMIN_PERMISSIONS.entrySet().stream()
+                .filter(entry -> path.startsWith(entry.getKey()))
+                .map(Map.Entry::getValue)
+                .findFirst()
+                .orElse(null);
     }
 
     private void write(HttpServletResponse response, int status, String message) throws Exception {
