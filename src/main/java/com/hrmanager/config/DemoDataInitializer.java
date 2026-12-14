@@ -19,6 +19,7 @@ import com.hrmanager.attendance.mapper.AttendanceRecordMapper;
 import com.hrmanager.attendance.service.SignatureStorage;
 import com.hrmanager.dept.entity.SysDepartment;
 import com.hrmanager.dept.mapper.SysDepartmentMapper;
+import com.hrmanager.dept.dto.DepartmentSaveRequest;
 import com.hrmanager.dept.service.DepartmentService;
 import com.hrmanager.notice.entity.MessageNotice;
 import com.hrmanager.notice.entity.NoticeTemplate;
@@ -171,7 +172,7 @@ public class DemoDataInitializer implements CommandLineRunner {
         if (existing != null) {
             return existing;
         }
-        SysDepartment body = new SysDepartment();
+        DepartmentSaveRequest body = new DepartmentSaveRequest();
         body.setName(name);
         body.setParentId(parentId);
         return departmentService.create(body);
