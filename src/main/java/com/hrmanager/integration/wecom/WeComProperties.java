@@ -41,6 +41,15 @@ public class WeComProperties {
         private int deadRetentionDays = 90;
     }
 
+    /** 超过长度上限的内容截断, 发送和日志用同一规则. */
+    public String truncateContent(String content) {
+        if (content == null) {
+            return "";
+        }
+        return maxContentLength > 0 && content.length() > maxContentLength
+                ? content.substring(0, maxContentLength) : content;
+    }
+
     public boolean isConfigured() {
         return StringUtils.hasText(corpId) && StringUtils.hasText(agentId) && StringUtils.hasText(secret);
     }

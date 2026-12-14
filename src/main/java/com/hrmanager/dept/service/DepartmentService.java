@@ -1,5 +1,9 @@
 package com.hrmanager.dept.service;
 
+import com.hrmanager.dept.entity.DepartmentStatus;
+import com.hrmanager.user.entity.SysUser;
+import com.hrmanager.dept.dto.DepartmentSaveRequest;
+import com.hrmanager.common.EnableStatus;
 import com.hrmanager.dept.dto.DepartmentNode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -27,7 +31,7 @@ public class DepartmentService {
 
     public List<SysDepartment> list() {
         return departmentMapper.selectList(Wrappers.<SysDepartment>lambdaQuery()
-                .eq(SysDepartment::getStatus, "ACTIVE")
+                .eq(SysDepartment::getStatus, DepartmentStatus.ACTIVE)
                 .orderByAsc(SysDepartment::getCode));
     }
 
@@ -63,14 +67,14 @@ public class DepartmentService {
 
     public SysDepartment get(Long id) {
         SysDepartment department = departmentMapper.selectById(id);
-        if (department == null || "DELETED".equals(department.getStatus())) {
+        if (department == null || department.getStatus() == DepartmentStatus.DELETED) {
             throw new BusinessException("部门不存在");
         }
         return department;
     }
 
     @Transactional
-    public SysDepartment create(SysDepartment body) {
+    public SysDepartment create(DepartmentSaveRequest body) {
         if (!StringUtils.hasText(body.getName())) {
             throw new BusinessException("部门名称不能为空");
         }
@@ -89,14 +93,14 @@ public class DepartmentService {
         department.setParentId(body.getParentId());
         department.setLevel(level);
         department.setCode(nextCode(parent, level));
-        department.setStatus("ACTIVE");
+        department.setStatus(DepartmentStatus.ACTIVE);
         department.setSort(body.getSort() == null ? 0 : body.getSort());
         departmentMapper.insert(department);
         return department;
     }
 
     @Transactional
-    public SysDepartment update(Long id, SysDepartment body) {
+    public SysDepartment update(Long id, DepartmentSaveRequest body) {
         SysDepartment department = get(id);
         if (StringUtils.hasText(body.getName())) {
             validateName(department.getParentId(), body.getName(), id);
@@ -112,19 +116,19 @@ public class DepartmentService {
     @Transactional
     public void delete(Long id) {
         SysDepartment department = get(id);
-        Long userCount = userMapper.selectCount(Wrappers.<com.hrmanager.user.entity.SysUser>lambdaQuery()
-                .eq(com.hrmanager.user.entity.SysUser::getDepartmentId, id)
-                .eq(com.hrmanager.user.entity.SysUser::getStatus, "ACTIVE"));
+        Long userCount = userMapper.selectCount(Wrappers.<SysUser>lambdaQuery()
+                .eq(SysUser::getDepartmentId, id)
+                .eq(SysUser::getStatus, EnableStatus.ACTIVE));
         if (userCount > 0) {
             throw new BusinessException("部门或下属部门中存在有效用户，请调整用户的归属部门后再删除");
         }
         Long childCount = departmentMapper.selectCount(Wrappers.<SysDepartment>lambdaQuery()
                 .eq(SysDepartment::getParentId, id)
-                .eq(SysDepartment::getStatus, "ACTIVE"));
+                .eq(SysDepartment::getStatus, DepartmentStatus.ACTIVE));
         if (childCount > 0) {
             throw new BusinessException("部门下存在子部门，请先删除子部门");
         }
-        department.setStatus("DELETED");
+        department.setStatus(DepartmentStatus.DELETED);
         departmentMapper.updateById(department);
     }
 
@@ -155,7 +159,7 @@ public class DepartmentService {
 
     private void validateName(Long parentId, String name, Long excludeId) {
         LambdaQueryWrapper<SysDepartment> wrapper = Wrappers.<SysDepartment>lambdaQuery()
-                .eq(SysDepartment::getStatus, "ACTIVE")
+                .eq(SysDepartment::getStatus, DepartmentStatus.ACTIVE)
                 .eq(SysDepartment::getName, name);
         if (parentId == null) {
             wrapper.isNull(SysDepartment::getParentId);
@@ -174,7 +178,7 @@ public class DepartmentService {
         if (parent == null) {
             List<SysDepartment> roots = departmentMapper.selectList(Wrappers.<SysDepartment>lambdaQuery()
                     .isNull(SysDepartment::getParentId)
-                    .eq(SysDepartment::getStatus, "ACTIVE"));
+                    .eq(SysDepartment::getStatus, DepartmentStatus.ACTIVE));
             int max = 0;
             for (SysDepartment department : roots) {
                 max = Math.max(max, Integer.parseInt(department.getCode().substring(0, 2)));
@@ -188,7 +192,7 @@ public class DepartmentService {
         int segment = (level - 1) * 2;
         List<SysDepartment> siblings = departmentMapper.selectList(Wrappers.<SysDepartment>lambdaQuery()
                 .eq(SysDepartment::getParentId, parent.getId())
-                .eq(SysDepartment::getStatus, "ACTIVE"));
+                .eq(SysDepartment::getStatus, DepartmentStatus.ACTIVE));
         int max = 0;
         for (SysDepartment department : siblings) {
             max = Math.max(max, Integer.parseInt(department.getCode().substring(segment, segment + 2)));

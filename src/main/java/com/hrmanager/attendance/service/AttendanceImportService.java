@@ -1,5 +1,7 @@
 package com.hrmanager.attendance.service;
 
+import com.hrmanager.common.PublishStatus;
+import com.hrmanager.attendance.entity.PenaltyImportType;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hrmanager.attendance.dto.AttendanceRow;
 import com.hrmanager.attendance.dto.BatchView;
@@ -128,7 +130,7 @@ public class AttendanceImportService {
             if (!inBatch.contains(row.getEmployeeNo())) {
                 throw new BusinessException("工号" + row.getEmployeeNo() + "不在该批次考勤中");
             }
-            AttendancePenalty penalty = "MODIFY".equals(row.getImportType())
+            AttendancePenalty penalty = row.getImportType() == PenaltyImportType.MODIFY
                     ? penaltyToModify(batchId, row)
                     : newPenalty(batch, row.getEmployeeNo(), nextSeqs);
             penalty.setName(user.getName());
@@ -191,7 +193,7 @@ public class AttendanceImportService {
             }
         }
         batch.setUploadMode(mode);
-        batch.setStatus("PUBLISHED");
+        batch.setStatus(PublishStatus.PUBLISHED);
         batch.setPublishedAt(LocalDateTime.now());
         if (batch.getId() == null) {
             batchMapper.insert(batch);
@@ -235,7 +237,7 @@ public class AttendanceImportService {
         nextSeqs.put(employeeNo, seq + 1);
         AttendancePenalty penalty = new AttendancePenalty();
         penalty.setBatchId(batch.getId());
-        penalty.setImportType("NEW");
+        penalty.setImportType(PenaltyImportType.NEW);
         penalty.setCode(employeeNo + String.format("%02d", batch.getBatchMonth()) + String.format("%03d", seq));
         penalty.setEmployeeNo(employeeNo);
         return penalty;

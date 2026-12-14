@@ -1,5 +1,6 @@
 package com.hrmanager.integration.transfer.service;
 
+import com.hrmanager.integration.transfer.entity.TransferAction;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -44,7 +45,7 @@ public class TransferLogService {
      */
     public <T> T recordImport(LoginUser operator, TransferBizType type, Long bizId, String description,
                               MultipartFile file, Supplier<T> action, BiConsumer<T, FileTransferLog> onSuccess) {
-        FileTransferLog entry = entry("IMPORT", operator, type, bizId, description);
+        FileTransferLog entry = entry(TransferAction.IMPORT, operator, type, bizId, description);
         if (file != null && !file.isEmpty()) {
             archive(entry, file);
         }
@@ -57,7 +58,7 @@ public class TransferLogService {
     /** 导出内容可随时重新生成, 只记录不保存. */
     public byte[] recordExport(LoginUser operator, TransferBizType type, Long bizId, String description,
                                String fileName, Supplier<byte[]> action) {
-        FileTransferLog entry = entry("EXPORT", operator, type, bizId, description);
+        FileTransferLog entry = entry(TransferAction.EXPORT, operator, type, bizId, description);
         entry.setFileName(fileName);
         byte[] content = run(entry, action);
         describe(entry, content);
@@ -70,7 +71,7 @@ public class TransferLogService {
         if (source == null || source.getStorageKey() == null) {
             throw new BusinessException("原文件不存在");
         }
-        FileTransferLog entry = entry("DOWNLOAD", operator, TransferBizType.valueOf(source.getBizType()),
+        FileTransferLog entry = entry(TransferAction.DOWNLOAD, operator, source.getBizType(),
                 source.getBizId(), "下载记录 " + id + " 的原文件");
         entry.setFileName(source.getFileName());
         byte[] content = run(entry, () -> {
@@ -85,11 +86,12 @@ public class TransferLogService {
         return new StoredFile(source.getFileName(), content);
     }
 
-    public PageResult<FileTransferLog> page(int page, int size, String action, String bizType, Boolean success,
+    public PageResult<FileTransferLog> page(int page, int size, TransferAction action, TransferBizType bizType,
+                                            Boolean success,
                                             String keyword) {
         LambdaQueryWrapper<FileTransferLog> wrapper = Wrappers.<FileTransferLog>lambdaQuery()
-                .eq(StringUtils.hasText(action), FileTransferLog::getAction, action)
-                .eq(StringUtils.hasText(bizType), FileTransferLog::getBizType, bizType)
+                .eq(action != null, FileTransferLog::getAction, action)
+                .eq(bizType != null, FileTransferLog::getBizType, bizType)
                 .eq(success != null, FileTransferLog::getSuccess, success)
                 .orderByDesc(FileTransferLog::getId);
         if (StringUtils.hasText(keyword)) {
@@ -108,7 +110,7 @@ public class TransferLogService {
         try {
             byte[] content = file.getBytes();
             describe(entry, content);
-            entry.setStorageKey(store.store(entry.getBizType().toLowerCase(Locale.ROOT), extension(fileName),
+            entry.setStorageKey(store.store(entry.getBizType().name().toLowerCase(Locale.ROOT), extension(fileName),
                     content, file.getContentType()));
         } catch (IOException | RuntimeException ex) {
             log.error("failed to archive uploaded file", ex);
@@ -129,11 +131,11 @@ public class TransferLogService {
         }
     }
 
-    private FileTransferLog entry(String action, LoginUser operator, TransferBizType type, Long bizId,
+    private FileTransferLog entry(TransferAction action, LoginUser operator, TransferBizType type, Long bizId,
                                   String description) {
         FileTransferLog entry = new FileTransferLog();
         entry.setAction(action);
-        entry.setBizType(type.name());
+        entry.setBizType(type);
         entry.setBizId(bizId);
         entry.setDescription(description);
         entry.setOperatorId(operator.getId());

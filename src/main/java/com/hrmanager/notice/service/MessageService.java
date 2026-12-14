@@ -1,5 +1,6 @@
 package com.hrmanager.notice.service;
 
+import com.hrmanager.notice.entity.MessageType;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -22,7 +23,7 @@ public class MessageService {
     private final WeComTaskService weComTaskService;
 
     @Transactional
-    public void send(Long userId, String type, String title, String content, Long bizId) {
+    public void send(Long userId, MessageType type, String title, String content, Long bizId) {
         if (userId == null) {
             return;
         }
@@ -35,16 +36,16 @@ public class MessageService {
         message.setReadFlag(false);
         messageMapper.insert(message);
         // 和站内消息在同一个事务里写入推送任务; 企微未启用时不会写
-        weComTaskService.enqueue(userId, type, title, content);
+        weComTaskService.enqueue(userId, type.name(), title, content);
     }
 
-    public PageResult<SysMessage> page(Long userId, int page, int size, String type, String status,
-                                       String keyword, Boolean unreadOnly) {
+    public PageResult<SysMessage> page(Long userId, int page, int size, MessageType type, String status,
+                                       String keyword) {
         LambdaQueryWrapper<SysMessage> wrapper = Wrappers.<SysMessage>lambdaQuery()
                 .eq(SysMessage::getUserId, userId)
                 .orderByDesc(SysMessage::getCreatedAt)
                 .orderByDesc(SysMessage::getId);
-        if (StringUtils.hasText(type)) {
+        if (type != null) {
             wrapper.eq(SysMessage::getType, type);
         }
         if (StringUtils.hasText(keyword)) {
@@ -52,7 +53,7 @@ public class MessageService {
         }
         if ("READ".equalsIgnoreCase(status)) {
             wrapper.eq(SysMessage::getReadFlag, true);
-        } else if ("UNREAD".equalsIgnoreCase(status) || Boolean.TRUE.equals(unreadOnly)) {
+        } else if ("UNREAD".equalsIgnoreCase(status)) {
             wrapper.eq(SysMessage::getReadFlag, false);
         }
         Page<SysMessage> result = messageMapper.selectPage(new Page<>(page, size), wrapper);
@@ -75,10 +76,7 @@ public class MessageService {
 
     @Transactional
     public void read(Long id, Long userId) {
-        SysMessage message = messageMapper.selectById(id);
-        if (message == null || !userId.equals(message.getUserId())) {
-            throw new BusinessException("消息不存在");
-        }
+        SysMessage message = get(id, userId);
         if (!Boolean.TRUE.equals(message.getReadFlag())) {
             message.setReadFlag(true);
             messageMapper.updateById(message);

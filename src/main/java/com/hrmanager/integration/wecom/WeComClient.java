@@ -48,7 +48,7 @@ public class WeComClient {
         body.put("msgtype", "text");
         body.put("agentid", agentId());
         Map<String, String> text = new LinkedHashMap<>();
-        text.put("content", truncate(content));
+        text.put("content", properties.truncateContent(content));
         body.put("text", text);
         body.put("safe", 0);
 
@@ -108,17 +108,6 @@ public class WeComClient {
         } catch (NumberFormatException ex) {
             throw new WeComException("企业微信 AgentId 必须是数字");
         }
-    }
-
-    private String truncate(String content) {
-        if (content == null) {
-            return "";
-        }
-        int max = properties.getMaxContentLength();
-        if (max > 0 && content.length() > max) {
-            return content.substring(0, max);
-        }
-        return content;
     }
 
     private void invalidateToken() {

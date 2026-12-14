@@ -1,5 +1,6 @@
 package com.hrmanager.integration.transfer.entity;
 
+import com.hrmanager.integration.transfer.service.TransferBizType;
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
@@ -20,11 +21,11 @@ public class FileTransferLog {
     @TableId(type = IdType.AUTO)
     private Long id;
 
-    @Schema(description = "动作", allowableValues = {"IMPORT", "EXPORT", "DOWNLOAD"})
-    private String action;
+    @Schema(description = "动作")
+    private TransferAction action;
 
-    @Schema(description = "业务类型", allowableValues = {"ATTENDANCE", "PENALTY", "OFFLINE_SIGNATURE", "NOTICE_RECIPIENT"})
-    private String bizType;
+    @Schema(description = "业务类型")
+    private TransferBizType bizType;
 
     @Schema(description = "业务 ID: 考勤批次, 线下签字时为考勤明细")
     private Long bizId;

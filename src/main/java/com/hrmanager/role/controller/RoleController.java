@@ -1,5 +1,8 @@
 package com.hrmanager.role.controller;
 
+import javax.servlet.http.HttpServletRequest;
+import com.hrmanager.common.SessionUtil;
+import com.hrmanager.role.dto.RoleSaveRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -32,8 +35,8 @@ public class RoleController {
 
     @Operation(summary = "新增角色")
     @PostMapping
-    public ApiResponse<SysRole> create(@RequestBody SysRole body) {
-        return ApiResponse.ok(roleService.create(body));
+    public ApiResponse<SysRole> create(@RequestBody RoleSaveRequest body, HttpServletRequest request) {
+        return ApiResponse.ok(roleService.create(SessionUtil.current(request), body));
     }
 
     @Operation(summary = "修改角色", description = "可修改名称, 权限和状态, 编码不可改.")
@@ -41,16 +44,18 @@ public class RoleController {
     public ApiResponse<SysRole> update(
             @Parameter(description = "ID")
             @RequestParam Long id,
-            @RequestBody SysRole body) {
-        return ApiResponse.ok(roleService.update(id, body));
+            @RequestBody RoleSaveRequest body,
+            HttpServletRequest request) {
+        return ApiResponse.ok(roleService.update(SessionUtil.current(request), id, body));
     }
 
     @Operation(summary = "停用角色")
     @PostMapping("/disable")
     public ApiResponse<Void> disable(
             @Parameter(description = "ID")
-            @RequestParam Long id) {
-        roleService.disable(id);
+            @RequestParam Long id,
+            HttpServletRequest request) {
+        roleService.disable(SessionUtil.current(request), id);
         return ApiResponse.ok();
     }
 }

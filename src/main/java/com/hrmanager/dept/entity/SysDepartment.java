@@ -26,8 +26,8 @@ public class SysDepartment {
     private Long parentId;
     @Schema(description = "层级, 系统计算", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer level;
-    @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY, allowableValues = {"ACTIVE", "DELETED"})
-    private String status;
+    @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private DepartmentStatus status;
     @Schema(description = "排序号")
     private Integer sort;
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)

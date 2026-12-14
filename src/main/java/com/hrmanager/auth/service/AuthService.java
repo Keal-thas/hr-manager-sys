@@ -1,5 +1,7 @@
 package com.hrmanager.auth.service;
 
+import com.hrmanager.common.EnableStatus;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hrmanager.auth.dto.CurrentUser;
 import com.hrmanager.auth.dto.LoginResult;
 import com.hrmanager.common.Menus;
@@ -29,6 +31,10 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class AuthService {
 
+    private static final int MAX_FAILED_ATTEMPTS = 5;
+    private static final int LOCK_MINUTES = 15;
+    private static final String LOCKED_MESSAGE = "密码错误5次，请稍后再试";
+
     private final SysUserMapper userMapper;
     private final SysRoleMapper roleMapper;
     private final SysDepartmentMapper departmentMapper;
@@ -41,35 +47,25 @@ public class AuthService {
         if (!StringUtils.hasText(employeeNo) || !StringUtils.hasText(password)) {
             throw new BusinessException("请输入工号和密码");
         }
-        SysUser user = userMapper.selectOne(com.baomidou.mybatisplus.core.toolkit.Wrappers.<SysUser>lambdaQuery()
+        SysUser user = userMapper.selectOne(Wrappers.<SysUser>lambdaQuery()
                 .eq(SysUser::getEmployeeNo, employeeNo.trim())
                 .last("limit 1"));
         if (user == null) {
             log.warn("login failed: employeeNo={}, reason=not_found", LogText.safe(employeeNo.trim()));
             throw new BusinessException("工号不存在，请重新输入");
         }
-        if (!"ACTIVE".equals(user.getStatus())) {
+        if (user.getStatus() != EnableStatus.ACTIVE) {
             log.warn("login failed: employeeNo={}, reason=disabled", user.getEmployeeNo());
             throw new BusinessException("账号已停用");
         }
-        LocalDateTime now = LocalDateTime.now();
-        if (user.getLockedUntil() != null && user.getLockedUntil().isAfter(now)) {
+        if (isLocked(user)) {
             log.warn("login rejected: employeeNo={}, reason=locked", user.getEmployeeNo());
-            throw new BusinessException("密码错误5次，请稍后再试");
+            throw new BusinessException(LOCKED_MESSAGE);
         }
         if (!passwordEncoder.matches(password, user.getPassword())) {
-            int attempts = user.getFailedAttempts() == null ? 0 : user.getFailedAttempts();
-            attempts++;
-            if (attempts >= 5) {
-                user.setFailedAttempts(0);
-                user.setLockedUntil(now.plusMinutes(15));
-                userMapper.updateById(user);
-                log.warn("account locked: employeeNo={}, minutes=15", user.getEmployeeNo());
-                throw new BusinessException("密码错误5次，请稍后再试");
-            }
-            user.setFailedAttempts(attempts);
-            userMapper.updateById(user);
-            log.warn("login failed: employeeNo={}, reason=bad_password, attempts={}", user.getEmployeeNo(), attempts);
+            countFailedAttempt(user);
+            log.warn("login failed: employeeNo={}, reason=bad_password, attempts={}",
+                    user.getEmployeeNo(), user.getFailedAttempts());
             throw new BusinessException("密码错误，请重新输入");
         }
         user.setFailedAttempts(0);
@@ -90,7 +86,7 @@ public class AuthService {
     /** 按会话记录的用户和版本取当前身份; 账号不存在, 已停用或版本已变 (会话作废) 时返回 null. */
     public LoginUser resume(Long userId, int sessionVersion) {
         SysUser user = userMapper.selectById(userId);
-        if (user == null || !"ACTIVE".equals(user.getStatus()) || user.getSessionVersion() != sessionVersion) {
+        if (user == null || user.getStatus() != EnableStatus.ACTIVE || user.getSessionVersion() != sessionVersion) {
             return null;
         }
         return loginUser(user);
@@ -110,10 +106,11 @@ public class AuthService {
             throw new BusinessException(401, "用户不存在");
         }
         CurrentUser result = new CurrentUser();
+        Set<String> permissions = roleService.permissions(user.getRoleId());
         result.setUser(view(user));
-        result.setPermissions(roleService.permissions(user));
+        result.setPermissions(permissions);
         result.setMustChangePassword(Boolean.TRUE.equals(user.getMustChangePassword()));
-        result.setMenus(Menus.forPermissions(roleService.permissions(user)));
+        result.setMenus(Menus.forPermissions(permissions));
         return result;
     }
 
@@ -123,21 +120,11 @@ public class AuthService {
         if (user == null) {
             throw new BusinessException(401, "用户不存在");
         }
-        LocalDateTime now = LocalDateTime.now();
-        if (user.getLockedUntil() != null && user.getLockedUntil().isAfter(now)) {
-            throw new BusinessException("密码错误5次，请稍后再试");
+        if (isLocked(user)) {
+            throw new BusinessException(LOCKED_MESSAGE);
         }
         if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
-            int attempts = user.getFailedAttempts() == null ? 0 : user.getFailedAttempts();
-            attempts++;
-            if (attempts >= 5) {
-                user.setFailedAttempts(0);
-                user.setLockedUntil(now.plusMinutes(15));
-                userMapper.updateById(user);
-                throw new BusinessException("密码错误5次，请稍后再试");
-            }
-            user.setFailedAttempts(attempts);
-            userMapper.updateById(user);
+            countFailedAttempt(user);
             throw new BusinessException("原密码错误，请重新录入");
         }
         validatePassword(newPassword);
@@ -156,6 +143,25 @@ public class AuthService {
         // 改密码后其他设备上的会话失效; 返回新版本, 让当前会话继续有效
         userMapper.revokeSessions(userId);
         return userMapper.selectById(userId).getSessionVersion();
+    }
+
+    private boolean isLocked(SysUser user) {
+        return user.getLockedUntil() != null && user.getLockedUntil().isAfter(LocalDateTime.now());
+    }
+
+    /** 记一次密码错误; 达到上限时锁定账号并抛出锁定提示. */
+    private void countFailedAttempt(SysUser user) {
+        int attempts = (user.getFailedAttempts() == null ? 0 : user.getFailedAttempts()) + 1;
+        boolean lock = attempts >= MAX_FAILED_ATTEMPTS;
+        user.setFailedAttempts(lock ? 0 : attempts);
+        if (lock) {
+            user.setLockedUntil(LocalDateTime.now().plusMinutes(LOCK_MINUTES));
+        }
+        userMapper.updateById(user);
+        if (lock) {
+            log.warn("account locked: employeeNo={}, minutes={}", user.getEmployeeNo(), LOCK_MINUTES);
+            throw new BusinessException(LOCKED_MESSAGE);
+        }
     }
 
     public void validatePassword(String password) {

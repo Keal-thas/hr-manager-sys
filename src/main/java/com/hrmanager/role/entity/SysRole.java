@@ -1,5 +1,6 @@
 package com.hrmanager.role.entity;
 
+import com.hrmanager.common.EnableStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
@@ -24,8 +25,8 @@ public class SysRole {
     private String name;
     @Schema(description = "逗号分隔的菜单权限编码")
     private String permissions;
-    @Schema(description = "状态, 新增时固定为 ACTIVE", allowableValues = {"ACTIVE", "DISABLED"})
-    private String status;
+    @Schema(description = "状态, 新增时固定为 ACTIVE")
+    private EnableStatus status;
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;

@@ -31,11 +31,11 @@ public class WeComNotifier {
         entry.setUserId(task.getUserId());
         entry.setScene(task.getScene());
         entry.setTitle(task.getTitle());
-        entry.setContent(truncate(task.getContent()));
+        entry.setContent(properties.truncateContent(task.getContent()));
 
         SysUser user = userMapper.selectById(task.getUserId());
         if (user == null) {
-            entry.setStatus(WeComMessageLog.STATUS_SKIPPED);
+            entry.setStatus(WeComSendStatus.SKIPPED);
             entry.setErrmsg("用户不存在");
             return new Delivery(entry, false);
         }
@@ -43,24 +43,24 @@ public class WeComNotifier {
         entry.setEmployeeNo(user.getEmployeeNo());
         entry.setWecomUserId(wecomUserId);
         if (!StringUtils.hasText(wecomUserId)) {
-            entry.setStatus(WeComMessageLog.STATUS_SKIPPED);
+            entry.setStatus(WeComSendStatus.SKIPPED);
             entry.setErrmsg("未配置企业微信 UserID");
             return new Delivery(entry, false);
         }
 
         try {
             client.sendText(wecomUserId, format(task.getTitle(), task.getContent()));
-            entry.setStatus(WeComMessageLog.STATUS_SENT);
+            entry.setStatus(WeComSendStatus.SENT);
             return new Delivery(entry, false);
         } catch (WeComException ex) {
-            entry.setStatus(WeComMessageLog.STATUS_FAILED);
+            entry.setStatus(WeComSendStatus.FAILED);
             entry.setErrcode(ex.getErrcode());
             entry.setErrmsg(ex.getMessage());
             log.warn("wecom send failed, user={}, errcode={}, errmsg={}",
                     user.getEmployeeNo(), ex.getErrcode(), ex.getMessage());
             return new Delivery(entry, !PERMANENT_ERRCODES.contains(ex.getErrcode()));
         } catch (Exception ex) {
-            entry.setStatus(WeComMessageLog.STATUS_FAILED);
+            entry.setStatus(WeComSendStatus.FAILED);
             entry.setErrcode(-1);
             entry.setErrmsg(ex.getMessage());
             log.warn("wecom send failed, user={}", user.getEmployeeNo(), ex);
@@ -79,17 +79,6 @@ public class WeComNotifier {
         String safeTitle = StringUtils.hasText(title) ? title : "系统通知";
         String safeContent = content == null ? "" : content;
         return safeTitle + "\n" + safeContent;
-    }
-
-    private String truncate(String content) {
-        if (content == null) {
-            return "";
-        }
-        int max = properties.getMaxContentLength();
-        if (max > 0 && content.length() > max) {
-            return content.substring(0, max);
-        }
-        return content;
     }
 
     /** 一次发送的结果. entry 是准备写入发送日志的记录; 失败且 retryable 为 true 时由调用方决定是否重试. */

@@ -1,5 +1,6 @@
 package com.hrmanager.attendance;
 
+import com.hrmanager.notice.entity.MessageType;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.hrmanager.attendance.service.AttendanceBatchService;
 import com.hrmanager.attendance.entity.AttendanceStatus;
@@ -61,10 +62,10 @@ class AttendanceUploadApiTests extends AttendanceApiTestSupport {
         assertEquals("3.5", dataOf(zhang).get("工作日缺勤天数"));
         assertEquals("2", dataOf(zhang).get("加班小时数"));
 
-        List<SysMessage> zhangMessages = messagesOf(userId("10003"), "ATTENDANCE", batch.getId());
+        List<SysMessage> zhangMessages = messagesOf(userId("10003"), MessageType.ATTENDANCE, batch.getId());
         assertEquals(1, zhangMessages.size());
         assertTrue(zhangMessages.get(0).getContent().contains("已生成"));
-        assertEquals(1, messagesOf(userId("10004"), "ATTENDANCE", batch.getId()).size());
+        assertEquals(1, messagesOf(userId("10004"), MessageType.ATTENDANCE, batch.getId()).size());
     }
 
     @Test
@@ -185,7 +186,7 @@ class AttendanceUploadApiTests extends AttendanceApiTestSupport {
         assertEquals("2.5", dataOf(zhang).get("加班小时数"));
         assertTrue(batchService.isLatest(batchOf(current)));
 
-        List<SysMessage> zhangMessages = messagesOf(userId("10003"), "ATTENDANCE", batch.getId());
+        List<SysMessage> zhangMessages = messagesOf(userId("10003"), MessageType.ATTENDANCE, batch.getId());
         assertEquals(1, zhangMessages.size());
         assertTrue(zhangMessages.get(0).getContent().contains("已调整"));
     }
@@ -244,10 +245,10 @@ class AttendanceUploadApiTests extends AttendanceApiTestSupport {
         AttendanceRecord updated = recordOf(batch.getId(), "10004");
         assertEquals("7", dataOf(updated).get("工作日缺勤天数"));
 
-        List<SysMessage> addedMessages = messagesOf(userId("10003"), "ATTENDANCE", batch.getId());
+        List<SysMessage> addedMessages = messagesOf(userId("10003"), MessageType.ATTENDANCE, batch.getId());
         assertEquals(1, addedMessages.size());
         assertTrue(addedMessages.get(0).getContent().contains("已生成"));
-        List<SysMessage> updatedMessages = messagesOf(userId("10004"), "ATTENDANCE", batch.getId());
+        List<SysMessage> updatedMessages = messagesOf(userId("10004"), MessageType.ATTENDANCE, batch.getId());
         assertEquals(1, updatedMessages.size());
         assertTrue(updatedMessages.get(0).getContent().contains("已调整"));
     }
@@ -275,7 +276,7 @@ class AttendanceUploadApiTests extends AttendanceApiTestSupport {
                 .andExpect(jsonPath("$.data.recordCount").value(2));
 
         assertEquals(2, recordsOf(batch.getId()).size());
-        assertTrue(messagesOf(userId("10003"), "ATTENDANCE", batch.getId()).isEmpty());
-        assertTrue(messagesOf(userId("10004"), "ATTENDANCE", batch.getId()).isEmpty());
+        assertTrue(messagesOf(userId("10003"), MessageType.ATTENDANCE, batch.getId()).isEmpty());
+        assertTrue(messagesOf(userId("10004"), MessageType.ATTENDANCE, batch.getId()).isEmpty());
     }
 }

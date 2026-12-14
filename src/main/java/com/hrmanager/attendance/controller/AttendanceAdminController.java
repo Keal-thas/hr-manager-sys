@@ -1,5 +1,7 @@
 package com.hrmanager.attendance.controller;
 
+import com.hrmanager.attendance.entity.AttendanceStatus;
+import com.hrmanager.common.Downloads;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -11,8 +13,6 @@ import com.hrmanager.attendance.dto.RecordDetail;
 import com.hrmanager.attendance.dto.RecordSummary;
 import com.hrmanager.common.CountResult;
 import com.hrmanager.common.LoginUser;
-import com.hrmanager.attendance.entity.AttendancePenalty;
-import com.hrmanager.attendance.entity.AttendanceRecord;
 import com.hrmanager.attendance.entity.UploadMode;
 import com.hrmanager.attendance.service.AttendanceBatchService;
 import com.hrmanager.attendance.service.AttendanceExcelService;
@@ -26,8 +26,6 @@ import com.hrmanager.common.SessionUtil;
 import com.hrmanager.integration.transfer.service.TransferBizType;
 import com.hrmanager.integration.transfer.service.TransferLogService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -44,9 +42,6 @@ import java.util.List;
 @RequestMapping("/api/admin/attendance")
 @RequiredArgsConstructor
 public class AttendanceAdminController {
-
-    private static final MediaType XLSX = MediaType.parseMediaType(
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
     private final AttendanceBatchService batchService;
     private final AttendanceRecordService recordService;
@@ -117,8 +112,8 @@ public class AttendanceAdminController {
             @RequestParam(defaultValue = "10") int size,
             @Parameter(description = "工号或姓名")
             @RequestParam(required = false) String keyword,
-            @Parameter(description = "确认状态", schema = @Schema(allowableValues = {"UNREAD", "READ", "CONFIRMED"}))
-            @RequestParam(required = false) String status,
+            @Parameter(description = "确认状态")
+            @RequestParam(required = false) AttendanceStatus status,
             @Parameter(description = "部门名称, 见批次部门列表")
             @RequestParam(required = false) String departmentName) {
         return ApiResponse.ok(recordService.pageRecords(id, page, size, keyword, status, departmentName));
@@ -196,7 +191,7 @@ public class AttendanceAdminController {
 
     @Operation(summary = "导出批次考勤 Excel")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "xlsx 文件",
-            content = @Content(mediaType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            content = @Content(mediaType = Downloads.XLSX_VALUE,
                     schema = @Schema(type = "string", format = "binary")))
     @GetMapping("/batches/export")
     public ResponseEntity<byte[]> export(
@@ -206,31 +201,24 @@ public class AttendanceAdminController {
         String fileName = "attendance-" + id + ".xlsx";
         byte[] data = transferLogService.recordExport(SessionUtil.current(request), TransferBizType.ATTENDANCE, id,
                 batchService.batchLabel(id) + "考勤清单", fileName, () -> recordService.export(id));
-        return download(data, fileName);
+        return Downloads.xlsx(data, fileName);
     }
 
     @Operation(summary = "下载考勤导入模板")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "xlsx 文件",
-            content = @Content(mediaType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            content = @Content(mediaType = Downloads.XLSX_VALUE,
                     schema = @Schema(type = "string", format = "binary")))
     @GetMapping("/template")
     public ResponseEntity<byte[]> template() {
-        return download(excelService.template(), "attendance-template.xlsx");
+        return Downloads.xlsx(excelService.template(), "attendance-template.xlsx");
     }
 
     @Operation(summary = "下载异常清单导入模板")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "xlsx 文件",
-            content = @Content(mediaType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            content = @Content(mediaType = Downloads.XLSX_VALUE,
                     schema = @Schema(type = "string", format = "binary")))
     @GetMapping("/penalty-template")
     public ResponseEntity<byte[]> penaltyTemplate() {
-        return download(excelService.penaltyTemplate(), "penalty-template.xlsx");
-    }
-
-    private ResponseEntity<byte[]> download(byte[] data, String filename) {
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
-                .contentType(XLSX)
-                .body(data);
+        return Downloads.xlsx(excelService.penaltyTemplate(), "penalty-template.xlsx");
     }
 }

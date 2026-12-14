@@ -16,7 +16,7 @@ public class AttendancePenalty {
     @TableId(type = IdType.AUTO)
     private Long id;
     private Long batchId;
-    private String importType;
+    private PenaltyImportType importType;
     private String code;
     private String employeeNo;
     private String name;

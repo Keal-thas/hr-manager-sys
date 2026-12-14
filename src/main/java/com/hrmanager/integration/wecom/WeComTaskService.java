@@ -1,5 +1,7 @@
 package com.hrmanager.integration.wecom;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.hrmanager.common.PageResult;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hrmanager.common.RequestLogFilter;
 import lombok.RequiredArgsConstructor;
@@ -40,7 +42,7 @@ public class WeComTaskService {
         task.setTitle(title);
         task.setContent(content);
         task.setTraceId(MDC.get(RequestLogFilter.TRACE_ID));
-        task.setStatus(WeComTask.PENDING);
+        task.setStatus(WeComTaskStatus.PENDING);
         task.setAttempts(0);
         task.setNextAttemptAt(LocalDateTime.now());
         taskMapper.insert(task);
@@ -63,17 +65,17 @@ public class WeComTaskService {
     public void complete(WeComTask task, WeComNotifier.Delivery delivery) {
         WeComMessageLog entry = delivery.getEntry();
         String error = truncate(entry.getErrmsg());
-        if (WeComMessageLog.STATUS_SENT.equals(entry.getStatus())) {
-            finishWithLog(task, WeComTask.SENT, null, entry);
-        } else if (WeComMessageLog.STATUS_SKIPPED.equals(entry.getStatus())) {
-            finishWithLog(task, WeComTask.SKIPPED, error, entry);
+        if (entry.getStatus() == WeComSendStatus.SENT) {
+            finishWithLog(task, WeComTaskStatus.SENT, null, entry);
+        } else if (entry.getStatus() == WeComSendStatus.SKIPPED) {
+            finishWithLog(task, WeComTaskStatus.SKIPPED, error, entry);
         } else {
             int attemptsMade = (task.getAttempts() == null ? 0 : task.getAttempts()) + 1;
             WeComRetryPolicy policy = new WeComRetryPolicy(
                     properties.getTask().getRetryDelaysSeconds(), properties.getTask().getMaxAttempts());
             if (policy.isFinal(attemptsMade, delivery.isRetryable())) {
                 log.warn("wecom task gave up, id={}, attempts={}, error={}", task.getId(), attemptsMade, error);
-                finishWithLog(task, WeComTask.DEAD, error, entry);
+                finishWithLog(task, WeComTaskStatus.DEAD, error, entry);
             } else {
                 int delay = policy.delaySeconds(attemptsMade);
                 taskMapper.retryLater(task.getId(), delay, error);
@@ -88,7 +90,14 @@ public class WeComTaskService {
         return taskMapper.reviveDead();
     }
 
-    public long count(String status) {
+    public PageResult<WeComMessageLog> logs(int page, int size) {
+        Page<WeComMessageLog> result = logMapper.selectPage(new Page<>(page, size),
+                Wrappers.<WeComMessageLog>lambdaQuery().orderByDesc(WeComMessageLog::getCreatedAt)
+                        .orderByDesc(WeComMessageLog::getId));
+        return new PageResult<>(result.getRecords(), result.getTotal(), result.getCurrent(), result.getSize());
+    }
+
+    public long count(WeComTaskStatus status) {
         return taskMapper.selectCount(Wrappers.<WeComTask>lambdaQuery().eq(WeComTask::getStatus, status));
     }
 
@@ -113,7 +122,7 @@ public class WeComTaskService {
         }
     }
 
-    private void finishWithLog(WeComTask task, String status, String error, WeComMessageLog entry) {
+    private void finishWithLog(WeComTask task, WeComTaskStatus status, String error, WeComMessageLog entry) {
         // 0 行表示租约已过期并被别的实例接手, 那边会负责结果, 这里不重复写日志
         if (taskMapper.finish(task.getId(), status, error) > 0) {
             logMapper.insert(entry);

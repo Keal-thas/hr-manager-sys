@@ -24,7 +24,7 @@ class WeComNotifierTest {
         WeComNotifier.Delivery delivery = notifier.deliver(task(10004L));
 
         verify(client).sendText(Mockito.eq("wecom-10004"), Mockito.contains("标题"));
-        assertEquals(WeComMessageLog.STATUS_SENT, delivery.getEntry().getStatus());
+        assertEquals(WeComSendStatus.SENT, delivery.getEntry().getStatus());
         assertFalse(delivery.isRetryable());
     }
 
@@ -35,7 +35,7 @@ class WeComNotifierTest {
 
         WeComNotifier.Delivery delivery = notifier.deliver(task(10004L));
 
-        assertEquals(WeComMessageLog.STATUS_SKIPPED, delivery.getEntry().getStatus());
+        assertEquals(WeComSendStatus.SKIPPED, delivery.getEntry().getStatus());
         Mockito.verifyNoInteractions(client);
     }
 
@@ -46,7 +46,7 @@ class WeComNotifierTest {
 
         WeComNotifier.Delivery delivery = notifier.deliver(task(99L));
 
-        assertEquals(WeComMessageLog.STATUS_SKIPPED, delivery.getEntry().getStatus());
+        assertEquals(WeComSendStatus.SKIPPED, delivery.getEntry().getStatus());
     }
 
     @Test
@@ -58,7 +58,7 @@ class WeComNotifierTest {
 
         WeComNotifier.Delivery delivery = notifier.deliver(task(10004L));
 
-        assertEquals(WeComMessageLog.STATUS_FAILED, delivery.getEntry().getStatus());
+        assertEquals(WeComSendStatus.FAILED, delivery.getEntry().getStatus());
         assertEquals(45009, delivery.getEntry().getErrcode());
         assertTrue(delivery.isRetryable());
     }
@@ -72,7 +72,7 @@ class WeComNotifierTest {
 
         WeComNotifier.Delivery delivery = notifier.deliver(task(10004L));
 
-        assertEquals(WeComMessageLog.STATUS_FAILED, delivery.getEntry().getStatus());
+        assertEquals(WeComSendStatus.FAILED, delivery.getEntry().getStatus());
         assertFalse(delivery.isRetryable());
     }
 

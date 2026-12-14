@@ -1,5 +1,6 @@
 package com.hrmanager.attendance.dto;
 
+import com.hrmanager.attendance.entity.PenaltyImportType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -16,8 +17,8 @@ public class PenaltyView {
     @Schema(description = "批次 ID")
     private Long batchId;
 
-    @Schema(description = "导入类型", allowableValues = {"NEW", "MODIFY"})
-    private String importType;
+    @Schema(description = "导入类型")
+    private PenaltyImportType importType;
 
     @Schema(description = "处罚编号")
     private String code;

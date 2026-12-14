@@ -1,5 +1,6 @@
 package com.hrmanager.attendance.entity;
 
+import com.hrmanager.common.PublishStatus;
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
@@ -17,7 +18,7 @@ public class AttendanceBatch {
     private Long id;
     private Integer batchYear;
     private Integer batchMonth;
-    private String status;
+    private PublishStatus status;
     private UploadMode uploadMode;
     private Long createdBy;
     @TableField(fill = FieldFill.INSERT)

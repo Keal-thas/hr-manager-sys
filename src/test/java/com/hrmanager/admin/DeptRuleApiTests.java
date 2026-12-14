@@ -1,5 +1,6 @@
 package com.hrmanager.admin;
 
+import com.hrmanager.dept.entity.DepartmentStatus;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hrmanager.dept.entity.SysDepartment;
 import com.hrmanager.dept.mapper.SysDepartmentMapper;
@@ -148,11 +149,11 @@ class DeptRuleApiTests extends AbstractApiTest {
 
         mockMvc.perform(post("/api/admin/departments/delete?id=" + childId).session(admin))
                 .andExpect(status().isOk());
-        assertEquals("DELETED", departmentMapper.selectById(childId).getStatus());
+        assertEquals(DepartmentStatus.DELETED, departmentMapper.selectById(childId).getStatus());
 
         mockMvc.perform(post("/api/admin/departments/delete?id=" + parentId).session(admin))
                 .andExpect(status().isOk());
-        assertEquals("DELETED", departmentMapper.selectById(parentId).getStatus());
+        assertEquals(DepartmentStatus.DELETED, departmentMapper.selectById(parentId).getStatus());
 
         mockMvc.perform(post("/api/admin/departments/delete?id=" + parentId).session(admin))
                 .andExpect(status().isBadRequest())

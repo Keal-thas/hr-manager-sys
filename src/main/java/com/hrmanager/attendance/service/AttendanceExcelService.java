@@ -1,5 +1,6 @@
 package com.hrmanager.attendance.service;
 
+import com.hrmanager.attendance.entity.PenaltyImportType;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hrmanager.attendance.dto.AttendanceColumn;
@@ -179,7 +180,7 @@ public class AttendanceExcelService {
                 String code = data.get("编号");
                 PenaltyRow rowData = new PenaltyRow();
                 rowData.setRowNum(r + 1);
-                rowData.setImportType(("修改".equals(importType) || "MODIFY".equalsIgnoreCase(importType)) ? "MODIFY" : "NEW");
+                rowData.setImportType(isModify(importType) ? PenaltyImportType.MODIFY : PenaltyImportType.NEW);
                 rowData.setCode(code);
                 rowData.setEmployeeNo(employeeNo.trim());
                 rowData.setName(name.trim());
@@ -416,7 +417,7 @@ public class AttendanceExcelService {
         if (!StringUtils.hasText(importType)) {
             throw new BusinessException("工号" + employeeNo + "，导入方式为空，请修改后重新上传");
         }
-        boolean modify = "修改".equals(importType) || "MODIFY".equalsIgnoreCase(importType);
+        boolean modify = isModify(importType);
         String code = data.get("编号");
         if (modify && !StringUtils.hasText(code)) {
             throw new BusinessException("工号" + employeeNo + "，导入方式为修改时编号不能为空");
@@ -556,5 +557,10 @@ public class AttendanceExcelService {
             this.row = row;
             this.columns = columns;
         }
+    }
+
+    /** 处罚清单的"导入类型"列, 中文和枚举名都接受, 其他值按新增. */
+    private static boolean isModify(String importType) {
+        return "修改".equals(importType) || PenaltyImportType.MODIFY.name().equalsIgnoreCase(importType);
     }
 }

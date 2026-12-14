@@ -45,12 +45,12 @@ public class FileCleanupJob {
                     mapper.updateById(object);
                     deleted++;
                 } catch (RuntimeException ex) {
-                    log.warn("删除过期文件失败, 下次再试: {}", object.getStorageKey(), ex);
+                    log.warn("failed to delete expired file, will retry: {}", object.getStorageKey(), ex);
                 }
             }
         } while (expired.size() == PAGE);
         if (deleted > 0) {
-            log.info("已删除过期文件 {} 个", deleted);
+            log.info("expired files deleted: {}", deleted);
         }
         return deleted;
     }

@@ -1,10 +1,9 @@
 package com.hrmanager.integration.wecom;
 
+import com.hrmanager.common.CountResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hrmanager.common.ApiResponse;
 import com.hrmanager.common.PageResult;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class WeComController {
 
     private final WeComProperties properties;
-    private final WeComMessageLogMapper logMapper;
     private final WeComTaskService taskService;
 
     @Operation(summary = "接入状态")
@@ -34,15 +32,15 @@ public class WeComController {
         data.setReady(properties.isReady());
         data.setAgentId(properties.getAgentId());
         data.setUseEmployeeNoFallback(properties.isUseEmployeeNoFallback());
-        data.setPendingTasks(taskService.count(WeComTask.PENDING));
-        data.setDeadTasks(taskService.count(WeComTask.DEAD));
+        data.setPendingTasks(taskService.count(WeComTaskStatus.PENDING));
+        data.setDeadTasks(taskService.count(WeComTaskStatus.DEAD));
         return ApiResponse.ok(data);
     }
 
     @Operation(summary = "重发死信任务", description = "把重试用尽的任务放回队列, 返回条数. 先确认失败原因 (如企微配置, 网络) 已经排除.")
     @PostMapping("/tasks/retry-dead")
-    public ApiResponse<Integer> retryDead() {
-        return ApiResponse.ok(taskService.reviveDead());
+    public ApiResponse<CountResult> retryDead() {
+        return ApiResponse.ok(new CountResult(taskService.reviveDead()));
     }
 
     @Operation(summary = "发送日志")
@@ -52,10 +50,6 @@ public class WeComController {
             @RequestParam(defaultValue = "1") int page,
             @Parameter(description = "每页条数")
             @RequestParam(defaultValue = "10") int size) {
-        Page<WeComMessageLog> result = logMapper.selectPage(new Page<>(page, size),
-                Wrappers.<WeComMessageLog>lambdaQuery().orderByDesc(WeComMessageLog::getCreatedAt)
-                        .orderByDesc(WeComMessageLog::getId));
-        return ApiResponse.ok(new PageResult<>(result.getRecords(), result.getTotal(),
-                result.getCurrent(), result.getSize()));
+        return ApiResponse.ok(taskService.logs(page, size));
     }
 }

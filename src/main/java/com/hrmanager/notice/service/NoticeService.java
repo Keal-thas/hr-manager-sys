@@ -1,5 +1,10 @@
 package com.hrmanager.notice.service;
 
+import com.hrmanager.notice.dto.TemplateSaveRequest;
+import com.hrmanager.notice.entity.MessageType;
+import com.hrmanager.notice.entity.NoticeTarget;
+import com.hrmanager.common.PublishStatus;
+import com.hrmanager.common.EnableStatus;
 import com.hrmanager.notice.dto.PublishNoticeRequest;
 import com.hrmanager.notice.dto.PublishNoticeResult;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -12,7 +17,6 @@ import com.hrmanager.common.Req;
 import com.hrmanager.dept.service.DepartmentService;
 import com.hrmanager.notice.entity.MessageNotice;
 import com.hrmanager.notice.entity.NoticeTemplate;
-import com.hrmanager.notice.entity.SysMessage;
 import com.hrmanager.notice.mapper.MessageNoticeMapper;
 import com.hrmanager.notice.mapper.NoticeTemplateMapper;
 import com.hrmanager.user.entity.SysUser;
@@ -22,7 +26,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -31,6 +34,10 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class NoticeService {
+
+    /** 通知和模板用同一套长度限制, 模板内容可以直接发布. */
+    private static final int MAX_TITLE_LENGTH = 100;
+    private static final int MAX_CONTENT_LENGTH = 10000;
 
     private final MessageNoticeMapper noticeMapper;
     private final NoticeTemplateMapper templateMapper;
@@ -42,18 +49,19 @@ public class NoticeService {
     public PublishNoticeResult publish(PublishNoticeRequest body, Long publisherId) {
         String title = Req.trim(body.getTitle());
         String content = Req.trim(body.getContent());
-        String targetType = StringUtils.hasText(body.getTargetType()) ? body.getTargetType().trim() : "ALL";
+        NoticeTarget targetType = StringUtils.hasText(body.getTargetType())
+                ? NoticeTarget.parse(body.getTargetType().trim()) : NoticeTarget.ALL;
         String targetIds = Req.trim(body.getTargetIds());
         if (!StringUtils.hasText(title)) {
             throw new BusinessException("通知标题不能为空");
         }
-        if (title.length() > 100) {
+        if (title.length() > MAX_TITLE_LENGTH) {
             throw new BusinessException("通知标题不能超过100个字符");
         }
         if (!StringUtils.hasText(content)) {
             throw new BusinessException("通知内容不能为空");
         }
-        if (content.length() > 10000) {
+        if (content.length() > MAX_CONTENT_LENGTH) {
             throw new BusinessException("通知内容不能超过10000个字符");
         }
         List<SysUser> users = resolveUsers(targetType, targetIds);
@@ -66,16 +74,16 @@ public class NoticeService {
         notice.setTargetType(targetType);
         notice.setTargetIds(targetIds);
         notice.setPublisherId(publisherId);
-        notice.setStatus("PUBLISHED");
+        notice.setStatus(PublishStatus.PUBLISHED);
         noticeMapper.insert(notice);
         for (SysUser user : users) {
-            messageService.send(user.getId(), "NOTICE", title, content, notice.getId());
+            messageService.send(user.getId(), MessageType.NOTICE, title, content, notice.getId());
         }
         if (body.isSaveAsTemplate()) {
             NoticeTemplate template = new NoticeTemplate();
             template.setTitle(title);
             template.setContent(content);
-            template.setStatus("ACTIVE");
+            template.setStatus(EnableStatus.ACTIVE);
             templateMapper.insert(template);
         }
         PublishNoticeResult result = new PublishNoticeResult();
@@ -84,32 +92,23 @@ public class NoticeService {
         return result;
     }
 
-    private List<SysUser> resolveUsers(String targetType, String targetIds) {
-        if ("ALL".equalsIgnoreCase(targetType)) {
-            return userMapper.selectList(Wrappers.<SysUser>lambdaQuery().eq(SysUser::getStatus, "ACTIVE"));
-        }
-        List<Long> ids = parseIds(targetIds);
-        if (ids.isEmpty()) {
-            return Collections.emptyList();
-        }
-        if ("USER".equalsIgnoreCase(targetType)) {
-            return userMapper.selectBatchIds(ids).stream()
-                    .filter(u -> "ACTIVE".equals(u.getStatus()))
-                    .collect(Collectors.toList());
-        }
-        if ("DEPT".equalsIgnoreCase(targetType)) {
-            List<Long> departmentIds = new ArrayList<>();
-            for (Long id : ids) {
-                departmentIds.addAll(departmentService.descendantIds(id));
-            }
-            if (departmentIds.isEmpty()) {
+    private List<SysUser> resolveUsers(NoticeTarget targetType, String targetIds) {
+        LambdaQueryWrapper<SysUser> wrapper = Wrappers.<SysUser>lambdaQuery()
+                .eq(SysUser::getStatus, EnableStatus.ACTIVE);
+        if (targetType != NoticeTarget.ALL) {
+            List<Long> ids = parseIds(targetIds);
+            if (ids.isEmpty()) {
                 return Collections.emptyList();
             }
-            return userMapper.selectList(Wrappers.<SysUser>lambdaQuery()
-                    .in(SysUser::getDepartmentId, departmentIds)
-                    .eq(SysUser::getStatus, "ACTIVE"));
+            if (targetType == NoticeTarget.USER) {
+                wrapper.in(SysUser::getId, ids);
+            } else {
+                wrapper.in(SysUser::getDepartmentId, ids.stream()
+                        .flatMap(id -> departmentService.descendantIds(id).stream())
+                        .collect(Collectors.toList()));
+            }
         }
-        throw new BusinessException("通知目标类型不合法");
+        return userMapper.selectList(wrapper);
     }
 
     public PageResult<MessageNotice> page(int page, int size) {
@@ -132,7 +131,7 @@ public class NoticeService {
                 .orderByDesc(NoticeTemplate::getCreatedAt)
                 .orderByDesc(NoticeTemplate::getId);
         if (!StringUtils.hasText(status)) {
-            wrapper.eq(NoticeTemplate::getStatus, "ACTIVE");
+            wrapper.eq(NoticeTemplate::getStatus, EnableStatus.ACTIVE);
         } else if (!"ALL".equalsIgnoreCase(status)) {
             wrapper.eq(NoticeTemplate::getStatus, status.toUpperCase());
         }
@@ -143,25 +142,23 @@ public class NoticeService {
     }
 
     @Transactional
-    public NoticeTemplate createTemplate(NoticeTemplate body) {
-        validateTemplate(body);
-        body.setStatus("ACTIVE");
-        templateMapper.insert(body);
-        return body;
+    public NoticeTemplate createTemplate(TemplateSaveRequest body) {
+        if (!StringUtils.hasText(body.getTitle()) || !StringUtils.hasText(body.getContent())) {
+            throw new BusinessException("模板标题和内容不能为空");
+        }
+        validateTemplateLength(body);
+        NoticeTemplate template = new NoticeTemplate();
+        template.setTitle(body.getTitle());
+        template.setContent(body.getContent());
+        template.setStatus(EnableStatus.ACTIVE);
+        templateMapper.insert(template);
+        return template;
     }
 
     @Transactional
-    public NoticeTemplate updateTemplate(Long id, NoticeTemplate body) {
-        NoticeTemplate template = templateMapper.selectById(id);
-        if (template == null) {
-            throw new BusinessException("模板不存在");
-        }
-        if (StringUtils.hasText(body.getTitle()) && body.getTitle().length() > 200) {
-            throw new BusinessException("模板标题不能超过200个字符");
-        }
-        if (StringUtils.hasText(body.getContent()) && body.getContent().length() > 10000) {
-            throw new BusinessException("模板内容不能超过10000个字符");
-        }
+    public NoticeTemplate updateTemplate(Long id, TemplateSaveRequest body) {
+        NoticeTemplate template = getTemplate(id);
+        validateTemplateLength(body);
         if (StringUtils.hasText(body.getTitle())) {
             template.setTitle(body.getTitle());
         }
@@ -173,33 +170,25 @@ public class NoticeService {
     }
 
     @Transactional
-    public void disableTemplate(Long id) {
+    public void setTemplateStatus(Long id, EnableStatus status) {
+        NoticeTemplate template = getTemplate(id);
+        template.setStatus(status);
+        templateMapper.updateById(template);
+    }
+
+    private NoticeTemplate getTemplate(Long id) {
         NoticeTemplate template = templateMapper.selectById(id);
         if (template == null) {
             throw new BusinessException("模板不存在");
         }
-        template.setStatus("DISABLED");
-        templateMapper.updateById(template);
+        return template;
     }
 
-    @Transactional
-    public void restoreTemplate(Long id) {
-        NoticeTemplate template = templateMapper.selectById(id);
-        if (template == null) {
-            throw new BusinessException("模板不存在");
+    private void validateTemplateLength(TemplateSaveRequest body) {
+        if (body.getTitle() != null && body.getTitle().length() > MAX_TITLE_LENGTH) {
+            throw new BusinessException("模板标题不能超过100个字符");
         }
-        template.setStatus("ACTIVE");
-        templateMapper.updateById(template);
-    }
-
-    private void validateTemplate(NoticeTemplate body) {
-        if (!StringUtils.hasText(body.getTitle()) || !StringUtils.hasText(body.getContent())) {
-            throw new BusinessException("模板标题和内容不能为空");
-        }
-        if (body.getTitle().length() > 200) {
-            throw new BusinessException("模板标题不能超过200个字符");
-        }
-        if (body.getContent().length() > 10000) {
+        if (body.getContent() != null && body.getContent().length() > MAX_CONTENT_LENGTH) {
             throw new BusinessException("模板内容不能超过10000个字符");
         }
     }

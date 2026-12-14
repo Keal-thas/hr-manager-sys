@@ -1,5 +1,6 @@
 package com.hrmanager.attendance;
 
+import com.hrmanager.notice.entity.MessageType;
 import com.hrmanager.attendance.entity.AttendanceStatus;
 import com.hrmanager.attendance.entity.AttendanceBatch;
 import com.hrmanager.attendance.entity.AttendanceRecord;
@@ -34,10 +35,10 @@ class AttendanceRemindApiTests extends AttendanceApiTestSupport {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.count").value(3));
 
-        assertEquals(1, messagesOf(userId("10001"), "ATTENDANCE_REMIND", batch.getId()).size());
-        assertEquals(1, messagesOf(userId("10002"), "ATTENDANCE_REMIND", batch.getId()).size());
-        assertEquals(1, messagesOf(userId("10004"), "ATTENDANCE_REMIND", batch.getId()).size());
-        assertTrue(messagesOf(userId("10003"), "ATTENDANCE_REMIND", batch.getId()).isEmpty());
+        assertEquals(1, messagesOf(userId("10001"), MessageType.ATTENDANCE_REMIND, batch.getId()).size());
+        assertEquals(1, messagesOf(userId("10002"), MessageType.ATTENDANCE_REMIND, batch.getId()).size());
+        assertEquals(1, messagesOf(userId("10004"), MessageType.ATTENDANCE_REMIND, batch.getId()).size());
+        assertTrue(messagesOf(userId("10003"), MessageType.ATTENDANCE_REMIND, batch.getId()).isEmpty());
     }
 
     @Test
@@ -59,10 +60,10 @@ class AttendanceRemindApiTests extends AttendanceApiTestSupport {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.count").value(2));
 
-        assertEquals(1, messagesOf(userId("10001"), "ATTENDANCE_ABNORMAL", batch.getId()).size());
-        assertEquals(1, messagesOf(userId("10004"), "ATTENDANCE_ABNORMAL", batch.getId()).size());
-        assertTrue(messagesOf(userId("10002"), "ATTENDANCE_ABNORMAL", batch.getId()).isEmpty());
-        assertTrue(messagesOf(userId("10003"), "ATTENDANCE_ABNORMAL", batch.getId()).isEmpty());
+        assertEquals(1, messagesOf(userId("10001"), MessageType.ATTENDANCE_ABNORMAL, batch.getId()).size());
+        assertEquals(1, messagesOf(userId("10004"), MessageType.ATTENDANCE_ABNORMAL, batch.getId()).size());
+        assertTrue(messagesOf(userId("10002"), MessageType.ATTENDANCE_ABNORMAL, batch.getId()).isEmpty());
+        assertTrue(messagesOf(userId("10003"), MessageType.ATTENDANCE_ABNORMAL, batch.getId()).isEmpty());
     }
 
     @Test
@@ -79,7 +80,7 @@ class AttendanceRemindApiTests extends AttendanceApiTestSupport {
                 .andExpect(jsonPath("$.data.count").value(0));
 
         assertTrue(messageMapper.selectList(null).stream()
-                .noneMatch(message -> "ATTENDANCE_ABNORMAL".equals(message.getType())));
+                .noneMatch(message -> message.getType() == MessageType.ATTENDANCE_ABNORMAL));
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.hrmanager.notice;
 
+import com.hrmanager.notice.entity.MessageType;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hrmanager.dept.entity.SysDepartment;
 import com.hrmanager.dept.mapper.SysDepartmentMapper;
@@ -75,7 +76,7 @@ class NoticeTargetApiTests extends AbstractApiTest {
     private long messageCount(Long noticeId, String employeeNo) {
         return messageMapper.selectCount(Wrappers.<SysMessage>lambdaQuery()
                 .eq(SysMessage::getBizId, noticeId)
-                .eq(SysMessage::getType, "NOTICE")
+                .eq(SysMessage::getType, MessageType.NOTICE)
                 .eq(SysMessage::getUserId, userId(employeeNo)));
     }
 

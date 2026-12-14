@@ -1,5 +1,6 @@
 package com.hrmanager.attendance;
 
+import com.hrmanager.attendance.entity.PenaltyImportType;
 import com.hrmanager.attendance.entity.AttendanceBatch;
 import com.hrmanager.attendance.entity.AttendancePenalty;
 import com.hrmanager.support.AttendanceSheetFixture;
@@ -53,7 +54,7 @@ class AttendancePenaltyApiTests extends AttendanceApiTestSupport {
         assertEquals(code("10003", month, 1), penalties.get(0).getCode());
         assertEquals(code("10003", month, 2), penalties.get(1).getCode());
         assertEquals(code("10004", month, 1), penalties.get(2).getCode());
-        assertEquals("NEW", penalties.get(0).getImportType());
+        assertEquals(PenaltyImportType.NEW, penalties.get(0).getImportType());
         assertEquals("张三", penalties.get(0).getName());
         assertEquals("研发中心", penalties.get(0).getDepartmentName());
         assertTrue(penalties.get(0).getDataJson().contains("原因一"));

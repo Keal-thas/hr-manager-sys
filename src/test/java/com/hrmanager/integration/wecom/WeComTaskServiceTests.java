@@ -31,8 +31,8 @@ class WeComTaskServiceTests extends AbstractApiTest {
         List<WeComTask> first = service.claim(10);
         assertEquals(1, first.size());
         assertEquals(due.getId(), first.get(0).getId());
-        assertEquals(WeComTask.SENDING, taskMapper.selectById(due.getId()).getStatus());
-        assertEquals(WeComTask.PENDING, taskMapper.selectById(later.getId()).getStatus());
+        assertEquals(WeComTaskStatus.SENDING, taskMapper.selectById(due.getId()).getStatus());
+        assertEquals(WeComTaskStatus.PENDING, taskMapper.selectById(later.getId()).getStatus());
 
         assertTrue(service.claim(10).isEmpty());
     }
@@ -42,10 +42,10 @@ class WeComTaskServiceTests extends AbstractApiTest {
         WeComTask task = claimOne();
         long before = logMapper.selectCount(Wrappers.<WeComMessageLog>lambdaQuery());
 
-        service.complete(task, delivery(WeComMessageLog.STATUS_SENT, null, false));
+        service.complete(task, delivery(WeComSendStatus.SENT, null, false));
 
         WeComTask stored = taskMapper.selectById(task.getId());
-        assertEquals(WeComTask.SENT, stored.getStatus());
+        assertEquals(WeComTaskStatus.SENT, stored.getStatus());
         assertEquals(1, stored.getAttempts().intValue());
         assertEquals(before + 1, logMapper.selectCount(Wrappers.<WeComMessageLog>lambdaQuery()));
     }
@@ -55,10 +55,10 @@ class WeComTaskServiceTests extends AbstractApiTest {
         WeComTask task = claimOne();
         long before = logMapper.selectCount(Wrappers.<WeComMessageLog>lambdaQuery());
 
-        service.complete(task, delivery(WeComMessageLog.STATUS_FAILED, 45009, true));
+        service.complete(task, delivery(WeComSendStatus.FAILED, 45009, true));
 
         WeComTask stored = taskMapper.selectById(task.getId());
-        assertEquals(WeComTask.PENDING, stored.getStatus());
+        assertEquals(WeComTaskStatus.PENDING, stored.getStatus());
         assertEquals(1, stored.getAttempts().intValue());
         assertTrue(stored.getNextAttemptAt().isAfter(LocalDateTime.now().plusSeconds(5)));
         assertEquals(before, logMapper.selectCount(Wrappers.<WeComMessageLog>lambdaQuery()));
@@ -71,14 +71,14 @@ class WeComTaskServiceTests extends AbstractApiTest {
         taskMapper.updateById(task);
         WeComTask claimed = service.claim(10).get(0);
 
-        service.complete(claimed, delivery(WeComMessageLog.STATUS_FAILED, 45009, true));
+        service.complete(claimed, delivery(WeComSendStatus.FAILED, 45009, true));
 
-        assertEquals(WeComTask.DEAD, taskMapper.selectById(task.getId()).getStatus());
-        assertEquals(1, service.count(WeComTask.DEAD));
+        assertEquals(WeComTaskStatus.DEAD, taskMapper.selectById(task.getId()).getStatus());
+        assertEquals(1, service.count(WeComTaskStatus.DEAD));
 
         assertEquals(1, service.reviveDead());
         WeComTask revived = taskMapper.selectById(task.getId());
-        assertEquals(WeComTask.PENDING, revived.getStatus());
+        assertEquals(WeComTaskStatus.PENDING, revived.getStatus());
         assertEquals(0, revived.getAttempts().intValue());
     }
 
@@ -107,14 +107,14 @@ class WeComTaskServiceTests extends AbstractApiTest {
         task.setScene("NOTICE");
         task.setTitle("标题");
         task.setContent("内容");
-        task.setStatus(WeComTask.PENDING);
+        task.setStatus(WeComTaskStatus.PENDING);
         task.setAttempts(0);
         task.setNextAttemptAt(nextAttemptAt);
         taskMapper.insert(task);
         return task;
     }
 
-    private WeComNotifier.Delivery delivery(String status, Integer errcode, boolean retryable) {
+    private WeComNotifier.Delivery delivery(WeComSendStatus status, Integer errcode, boolean retryable) {
         WeComMessageLog entry = new WeComMessageLog();
         entry.setUserId(10004L);
         entry.setStatus(status);

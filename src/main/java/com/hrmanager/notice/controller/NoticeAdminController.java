@@ -1,5 +1,8 @@
 package com.hrmanager.notice.controller;
 
+import com.hrmanager.notice.dto.TemplateSaveRequest;
+import com.hrmanager.common.Downloads;
+import com.hrmanager.common.EnableStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -11,8 +14,6 @@ import com.hrmanager.notice.service.RecipientService;
 import com.hrmanager.integration.transfer.service.TransferBizType;
 import com.hrmanager.integration.transfer.service.TransferLogService;
 import io.swagger.v3.oas.annotations.media.Content;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 import com.hrmanager.common.ApiResponse;
@@ -76,15 +77,11 @@ public class NoticeAdminController {
 
     @Operation(summary = "下载指定人员导入模板")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "xlsx 文件",
-            content = @Content(mediaType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            content = @Content(mediaType = Downloads.XLSX_VALUE,
                     schema = @Schema(type = "string", format = "binary")))
     @GetMapping("/notices/recipients/template")
     public ResponseEntity<byte[]> recipientTemplate() {
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"notice-recipients-template.xlsx\"")
-                .contentType(MediaType.parseMediaType(
-                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-                .body(recipientService.template());
+        return Downloads.xlsx(recipientService.template(), "notice-recipients-template.xlsx");
     }
 
     @Operation(summary = "导入指定人员名单",
@@ -112,7 +109,7 @@ public class NoticeAdminController {
 
     @Operation(summary = "新增通知模板")
     @PostMapping("/templates")
-    public ApiResponse<NoticeTemplate> createTemplate(@RequestBody NoticeTemplate body) {
+    public ApiResponse<NoticeTemplate> createTemplate(@RequestBody TemplateSaveRequest body) {
         return ApiResponse.ok(noticeService.createTemplate(body));
     }
 
@@ -121,7 +118,7 @@ public class NoticeAdminController {
     public ApiResponse<NoticeTemplate> updateTemplate(
             @Parameter(description = "ID")
             @RequestParam Long id,
-            @RequestBody NoticeTemplate body) {
+            @RequestBody TemplateSaveRequest body) {
         return ApiResponse.ok(noticeService.updateTemplate(id, body));
     }
 
@@ -130,7 +127,7 @@ public class NoticeAdminController {
     public ApiResponse<Void> disableTemplate(
             @Parameter(description = "ID")
             @RequestParam Long id) {
-        noticeService.disableTemplate(id);
+        noticeService.setTemplateStatus(id, EnableStatus.DISABLED);
         return ApiResponse.ok();
     }
 
@@ -139,7 +136,7 @@ public class NoticeAdminController {
     public ApiResponse<Void> restoreTemplate(
             @Parameter(description = "ID")
             @RequestParam Long id) {
-        noticeService.restoreTemplate(id);
+        noticeService.setTemplateStatus(id, EnableStatus.ACTIVE);
         return ApiResponse.ok();
     }
 }

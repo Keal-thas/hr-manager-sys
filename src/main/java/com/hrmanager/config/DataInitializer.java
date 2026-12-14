@@ -1,5 +1,10 @@
 package com.hrmanager.config;
 
+import com.hrmanager.notice.entity.NoticeTarget;
+import com.hrmanager.notice.entity.MessageType;
+import com.hrmanager.dept.entity.DepartmentStatus;
+import com.hrmanager.common.PublishStatus;
+import com.hrmanager.common.EnableStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hrmanager.attendance.entity.AttendanceBatch;
 import com.hrmanager.attendance.entity.AttendanceRecord;
@@ -32,7 +37,6 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -87,7 +91,7 @@ public class DataInitializer implements CommandLineRunner {
         AttendanceBatch batch = new AttendanceBatch();
         batch.setBatchYear(ym.getYear());
         batch.setBatchMonth(ym.getMonthValue());
-        batch.setStatus("PUBLISHED");
+        batch.setStatus(PublishStatus.PUBLISHED);
         batch.setUploadMode(UploadMode.NEW);
         batch.setCreatedBy(admin.getId());
         batch.setPublishedAt(LocalDateTime.now());
@@ -99,7 +103,7 @@ public class DataInitializer implements CommandLineRunner {
         record(batch, li, hrService.getName(), AttendanceStatus.UNREAD, false);
 
         for (SysUser user : Arrays.asList(admin, hrUser, zhang, li)) {
-            messageService.send(user.getId(), "ATTENDANCE", "考勤通知",
+            messageService.send(user.getId(), MessageType.ATTENDANCE, "考勤通知",
                     user.getName() + "您好，您" + ym.getMonthValue() + "月份的考勤已生成，请尽快前往员工自助-我的考勤中签收。",
                     batch.getId());
         }
@@ -107,18 +111,18 @@ public class DataInitializer implements CommandLineRunner {
         MessageNotice notice = new MessageNotice();
         notice.setTitle("欢迎使用人事综合管理系统");
         notice.setContent("系统已上线，包含考勤确认、消息通知、部门与用户管理等功能。");
-        notice.setTargetType("ALL");
+        notice.setTargetType(NoticeTarget.ALL);
         notice.setPublisherId(admin.getId());
-        notice.setStatus("PUBLISHED");
+        notice.setStatus(PublishStatus.PUBLISHED);
         noticeMapper.insert(notice);
         for (SysUser user : Arrays.asList(admin, hrUser, zhang, li)) {
-            messageService.send(user.getId(), "NOTICE", notice.getTitle(), notice.getContent(), notice.getId());
+            messageService.send(user.getId(), MessageType.NOTICE, notice.getTitle(), notice.getContent(), notice.getId());
         }
 
         NoticeTemplate template = new NoticeTemplate();
         template.setTitle("新员工入职通知");
         template.setContent("欢迎加入公司！请尽快完成入职资料填写并关注考勤确认。");
-        template.setStatus("ACTIVE");
+        template.setStatus(EnableStatus.ACTIVE);
         templateMapper.insert(template);
 
         log.info("seed data created: admin=10001/Admin1234, hr=10002/Hr123456, employee=10003/Emp123456");
@@ -129,7 +133,7 @@ public class DataInitializer implements CommandLineRunner {
         role.setCode(code);
         role.setName(name);
         role.setPermissions(permissions);
-        role.setStatus("ACTIVE");
+        role.setStatus(EnableStatus.ACTIVE);
         roleMapper.insert(role);
         return role;
     }
@@ -140,7 +144,7 @@ public class DataInitializer implements CommandLineRunner {
         department.setName(name);
         department.setParentId(parentId);
         department.setLevel(level);
-        department.setStatus("ACTIVE");
+        department.setStatus(DepartmentStatus.ACTIVE);
         department.setSort(0);
         departmentMapper.insert(department);
         return department;
@@ -158,7 +162,7 @@ public class DataInitializer implements CommandLineRunner {
         user.setRoleId(roleId);
         user.setPhone(phone);
         user.setEmail(email);
-        user.setStatus("ACTIVE");
+        user.setStatus(EnableStatus.ACTIVE);
         user.setMustChangePassword(false);
         user.setFailedAttempts(0);
         userMapper.insert(user);

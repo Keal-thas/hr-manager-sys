@@ -1,5 +1,6 @@
 package com.hrmanager.user.dto;
 
+import com.hrmanager.common.EnableStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -7,6 +8,6 @@ import lombok.Data;
 @Schema(description = "启停用请求")
 public class UserStatusRequest {
 
-    @Schema(description = "目标状态", requiredMode = Schema.RequiredMode.REQUIRED, allowableValues = {"ACTIVE", "DISABLED"})
-    private String status;
+    @Schema(description = "目标状态", requiredMode = Schema.RequiredMode.REQUIRED)
+    private EnableStatus status;
 }

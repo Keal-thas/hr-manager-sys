@@ -1,8 +1,9 @@
 package com.hrmanager.user.controller;
 
+import com.hrmanager.user.dto.UserSaveRequest;
+import com.hrmanager.common.EnableStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import com.hrmanager.user.dto.ResetPasswordRequest;
 import com.hrmanager.user.dto.UserDetail;
@@ -10,7 +11,6 @@ import com.hrmanager.user.dto.UserStatusRequest;
 import com.hrmanager.common.ApiResponse;
 import com.hrmanager.common.PageResult;
 import com.hrmanager.common.Req;
-import com.hrmanager.user.entity.SysUser;
 import com.hrmanager.user.service.UserService;
 import lombok.RequiredArgsConstructor;
 import java.util.List;
@@ -46,8 +46,8 @@ public class UserAdminController {
             @RequestParam(required = false) Long departmentId,
             @Parameter(description = "角色 ID")
             @RequestParam(required = false) Long roleId,
-            @Parameter(description = "用户状态", schema = @Schema(allowableValues = {"ACTIVE", "DISABLED"}))
-            @RequestParam(required = false) String status) {
+            @Parameter(description = "用户状态")
+            @RequestParam(required = false) EnableStatus status) {
         return ApiResponse.ok(userService.page(page, size, keyword, departmentId, roleId, status));
     }
 
@@ -67,7 +67,7 @@ public class UserAdminController {
 
     @Operation(summary = "新增用户", description = "不传密码时使用系统默认初始密码, 首次登录须修改.")
     @PostMapping
-    public ApiResponse<UserDetail> create(@RequestBody SysUser body, HttpServletRequest request) {
+    public ApiResponse<UserDetail> create(@RequestBody UserSaveRequest body, HttpServletRequest request) {
         return ApiResponse.ok(userService.view(userService.create(SessionUtil.current(request), body)));
     }
 
@@ -76,7 +76,7 @@ public class UserAdminController {
     public ApiResponse<UserDetail> update(
             @Parameter(description = "ID")
             @RequestParam Long id,
-            @RequestBody SysUser body,
+            @RequestBody UserSaveRequest body,
             HttpServletRequest request) {
         return ApiResponse.ok(userService.view(userService.update(SessionUtil.current(request), id, body)));
     }
@@ -100,7 +100,7 @@ public class UserAdminController {
             @RequestParam Long id,
             @RequestBody UserStatusRequest body,
             HttpServletRequest request) {
-        userService.setStatus(SessionUtil.current(request), id, Req.trim(body.getStatus()));
+        userService.setStatus(SessionUtil.current(request), id, body.getStatus());
         return ApiResponse.ok();
     }
 }

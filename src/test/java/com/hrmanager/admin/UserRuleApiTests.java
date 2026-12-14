@@ -1,5 +1,6 @@
 package com.hrmanager.admin;
 
+import com.hrmanager.common.EnableStatus;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hrmanager.role.entity.SysRole;
 import com.hrmanager.role.mapper.SysRoleMapper;
@@ -227,21 +228,21 @@ class UserRuleApiTests extends AbstractApiTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\":\"LOCKED\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("状态不合法"));
+                .andExpect(jsonPath("$.message").value("请求格式错误"));
 
         mockMvc.perform(post("/api/admin/users/status?id=" + id)
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\":\"DISABLED\"}"))
                 .andExpect(status().isOk());
-        assertEquals("DISABLED", userMapper.selectById(id).getStatus());
+        assertEquals(EnableStatus.DISABLED, userMapper.selectById(id).getStatus());
 
         mockMvc.perform(post("/api/admin/users/status?id=" + id)
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\":\"ACTIVE\"}"))
                 .andExpect(status().isOk());
-        assertEquals("ACTIVE", userMapper.selectById(id).getStatus());
+        assertEquals(EnableStatus.ACTIVE, userMapper.selectById(id).getStatus());
     }
 
     @Test

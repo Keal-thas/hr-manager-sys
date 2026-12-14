@@ -1,5 +1,6 @@
 package com.hrmanager.attendance.service;
 
+import com.hrmanager.attendance.entity.AttendanceStatus;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -48,11 +49,11 @@ public class AttendanceRecordService {
                 .last("limit 1"));
     }
 
-    public PageResult<RecordSummary> pageRecords(Long batchId, int page, int size, String keyword, String status,
+    public PageResult<RecordSummary> pageRecords(Long batchId, int page, int size, String keyword, AttendanceStatus status,
                                                  String departmentName) {
         LambdaQueryWrapper<AttendanceRecord> wrapper = Wrappers.<AttendanceRecord>lambdaQuery()
                 .eq(AttendanceRecord::getBatchId, batchId)
-                .eq(StringUtils.hasText(status), AttendanceRecord::getStatus, status)
+                .eq(status != null, AttendanceRecord::getStatus, status)
                 .eq(StringUtils.hasText(departmentName), AttendanceRecord::getDepartmentName, departmentName)
                 .orderByAsc(AttendanceRecord::getEmployeeNo);
         if (StringUtils.hasText(keyword)) {

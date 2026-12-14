@@ -1,5 +1,11 @@
 package com.hrmanager.config;
 
+import com.hrmanager.notice.entity.NoticeTarget;
+import com.hrmanager.notice.entity.MessageType;
+import com.hrmanager.dept.entity.DepartmentStatus;
+import com.hrmanager.common.PublishStatus;
+import com.hrmanager.common.EnableStatus;
+import com.hrmanager.attendance.entity.PenaltyImportType;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hrmanager.attendance.entity.AttendanceBatch;
@@ -134,7 +140,7 @@ public class DemoDataInitializer implements CommandLineRunner {
         createEmployees(employeeRole.getId(), createDepartments());
 
         List<SysUser> users = userMapper.selectList(Wrappers.<SysUser>lambdaQuery()
-                .eq(SysUser::getStatus, "ACTIVE")
+                .eq(SysUser::getStatus, EnableStatus.ACTIVE)
                 .orderByAsc(SysUser::getEmployeeNo));
         Long publisherId = users.get(0).getId();
         createAttendance(users, publisherId);
@@ -158,7 +164,7 @@ public class DemoDataInitializer implements CommandLineRunner {
     private SysDepartment department(Long parentId, String name) {
         SysDepartment existing = departmentMapper.selectOne(Wrappers.<SysDepartment>lambdaQuery()
                 .eq(SysDepartment::getName, name)
-                .eq(SysDepartment::getStatus, "ACTIVE")
+                .eq(SysDepartment::getStatus, DepartmentStatus.ACTIVE)
                 .isNull(parentId == null, SysDepartment::getParentId)
                 .eq(parentId != null, SysDepartment::getParentId, parentId)
                 .last("limit 1"));
@@ -185,7 +191,7 @@ public class DemoDataInitializer implements CommandLineRunner {
             user.setRoleId(roleId);
             user.setPhone(faker.phoneNumber().cellPhone());
             user.setEmail(employeeNo + "@example.com");
-            user.setStatus(chance(3) ? "DISABLED" : "ACTIVE");
+            user.setStatus(chance(3) ? EnableStatus.DISABLED : EnableStatus.ACTIVE);
             user.setMustChangePassword(false);
             user.setFailedAttempts(0);
             LocalDateTime createdAt = LocalDateTime.now().minusDays(between(MONTHS * 31, 1500));
@@ -228,7 +234,7 @@ public class DemoDataInitializer implements CommandLineRunner {
         batch = new AttendanceBatch();
         batch.setBatchYear(month.getYear());
         batch.setBatchMonth(month.getMonthValue());
-        batch.setStatus("PUBLISHED");
+        batch.setStatus(PublishStatus.PUBLISHED);
         batch.setUploadMode(UploadMode.NEW);
         batch.setCreatedBy(publisherId);
         batch.setCreatedAt(publishTime(month));
@@ -267,7 +273,7 @@ public class DemoDataInitializer implements CommandLineRunner {
         if (penalty != null) {
             penalty(batch, month, user, departmentName, penalty);
         }
-        message(user.getId(), "ATTENDANCE", "考勤通知",
+        message(user.getId(), MessageType.ATTENDANCE, "考勤通知",
                 user.getName() + "您好，您" + month.getYear() + "年" + month.getMonthValue()
                         + "月的考勤已生成，请尽快前往员工自助-我的考勤中签收，若有疑问请联系人事部门。",
                 batch.getId(), status != AttendanceStatus.UNREAD, publishedAt);
@@ -350,7 +356,7 @@ public class DemoDataInitializer implements CommandLineRunner {
 
         AttendancePenalty penalty = new AttendancePenalty();
         penalty.setBatchId(batch.getId());
-        penalty.setImportType("NEW");
+        penalty.setImportType(PenaltyImportType.NEW);
         penalty.setCode(user.getEmployeeNo() + String.format("%02d001", month.getMonthValue()));
         penalty.setEmployeeNo(user.getEmployeeNo());
         penalty.setName(user.getName());
@@ -367,25 +373,25 @@ public class DemoDataInitializer implements CommandLineRunner {
             MessageNotice notice = new MessageNotice();
             notice.setTitle(NOTICES[i][0]);
             notice.setContent(NOTICES[i][1]);
-            notice.setTargetType("ALL");
+            notice.setTargetType(NoticeTarget.ALL);
             notice.setPublisherId(publisherId);
-            notice.setStatus("PUBLISHED");
+            notice.setStatus(PublishStatus.PUBLISHED);
             notice.setCreatedAt(createdAt);
             noticeMapper.insert(notice);
             for (SysUser user : users) {
-                message(user.getId(), "NOTICE", notice.getTitle(), notice.getContent(), notice.getId(),
+                message(user.getId(), MessageType.NOTICE, notice.getTitle(), notice.getContent(), notice.getId(),
                         chance(70), createdAt);
             }
             NoticeTemplate template = new NoticeTemplate();
             template.setTitle(NOTICES[i][0] + "模板");
             template.setContent(NOTICES[i][1]);
-            template.setStatus("ACTIVE");
+            template.setStatus(EnableStatus.ACTIVE);
             template.setCreatedAt(createdAt);
             templateMapper.insert(template);
         }
     }
 
-    private void message(Long userId, String type, String title, String content, Long bizId, boolean read,
+    private void message(Long userId, MessageType type, String title, String content, Long bizId, boolean read,
                          LocalDateTime createdAt) {
         SysMessage message = new SysMessage();
         message.setUserId(userId);

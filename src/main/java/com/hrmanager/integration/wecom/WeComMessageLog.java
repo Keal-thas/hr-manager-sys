@@ -15,10 +15,6 @@ import java.time.LocalDateTime;
 @Schema(description = "企业微信发送日志")
 public class WeComMessageLog {
 
-    public static final String STATUS_SENT = "SENT";
-    public static final String STATUS_FAILED = "FAILED";
-    public static final String STATUS_SKIPPED = "SKIPPED";
-
     @Schema(description = "日志 ID")
     @TableId(type = IdType.AUTO)
     private Long id;
@@ -34,8 +30,8 @@ public class WeComMessageLog {
     private String title;
     @Schema(description = "内容")
     private String content;
-    @Schema(description = "发送结果", allowableValues = {"SENT", "FAILED", "SKIPPED"})
-    private String status;
+    @Schema(description = "发送结果")
+    private WeComSendStatus status;
     @Schema(description = "企业微信错误码")
     private Integer errcode;
     @Schema(description = "错误信息")

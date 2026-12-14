@@ -1,5 +1,6 @@
 package com.hrmanager.notice.entity;
 
+import com.hrmanager.common.PublishStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
@@ -22,14 +23,14 @@ public class MessageNotice {
     private String title;
     @Schema(description = "内容")
     private String content;
-    @Schema(description = "发送对象类型", allowableValues = {"ALL", "DEPT", "USER"})
-    private String targetType;
+    @Schema(description = "发送对象类型")
+    private NoticeTarget targetType;
     @Schema(description = "逗号分隔的部门或用户 ID")
     private String targetIds;
     @Schema(description = "发布人 ID")
     private Long publisherId;
-    @Schema(description = "状态", allowableValues = {"PUBLISHED"})
-    private String status;
+    @Schema(description = "状态")
+    private PublishStatus status;
     @Schema(description = "发布时间")
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;

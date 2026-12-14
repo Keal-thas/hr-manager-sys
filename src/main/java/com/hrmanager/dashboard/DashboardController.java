@@ -1,5 +1,7 @@
 package com.hrmanager.dashboard;
 
+import com.hrmanager.dept.entity.DepartmentStatus;
+import com.hrmanager.common.EnableStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -42,10 +44,10 @@ public class DashboardController {
     public ApiResponse<DashboardView> dashboard(HttpServletRequest request) {
         LoginUser loginUser = SessionUtil.current(request);
         DashboardView result = new DashboardView();
-        result.setUserCount(userMapper.selectCount(Wrappers.<SysUser>lambdaQuery().eq(SysUser::getStatus, "ACTIVE")));
+        result.setUserCount(userMapper.selectCount(Wrappers.<SysUser>lambdaQuery().eq(SysUser::getStatus, EnableStatus.ACTIVE)));
         result.setDepartmentCount(departmentMapper.selectCount(Wrappers.<SysDepartment>lambdaQuery()
-                .eq(SysDepartment::getStatus, "ACTIVE")));
-        result.setRoleCount(roleMapper.selectCount(Wrappers.<SysRole>lambdaQuery().eq(SysRole::getStatus, "ACTIVE")));
+                .eq(SysDepartment::getStatus, DepartmentStatus.ACTIVE)));
+        result.setRoleCount(roleMapper.selectCount(Wrappers.<SysRole>lambdaQuery().eq(SysRole::getStatus, EnableStatus.ACTIVE)));
         result.setNoticeCount(noticeMapper.selectCount(null));
         result.setUnreadCount(messageService.unreadCount(loginUser.getId()));
         result.setLatestBatch(batchService.latestView());

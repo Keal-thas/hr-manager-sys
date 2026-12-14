@@ -1,5 +1,6 @@
 package com.hrmanager.attendance;
 
+import com.hrmanager.notice.entity.MessageType;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.hrmanager.attendance.entity.AttendanceBatch;
@@ -100,7 +101,7 @@ abstract class AttendanceApiTestSupport extends AbstractApiTest {
                 .eq(SysMessage::getBizId, batchId));
     }
 
-    protected List<SysMessage> messagesOf(Long userId, String type, Long bizId) {
+    protected List<SysMessage> messagesOf(Long userId, MessageType type, Long bizId) {
         return messageMapper.selectList(Wrappers.<SysMessage>lambdaQuery()
                 .eq(SysMessage::getUserId, userId)
                 .eq(SysMessage::getType, type)

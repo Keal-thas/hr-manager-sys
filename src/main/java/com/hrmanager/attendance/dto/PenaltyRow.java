@@ -1,5 +1,6 @@
 package com.hrmanager.attendance.dto;
 
+import com.hrmanager.attendance.entity.PenaltyImportType;
 import lombok.Data;
 
 import java.util.LinkedHashMap;
@@ -9,7 +10,7 @@ import java.util.Map;
 public class PenaltyRow {
 
     private int rowNum;
-    private String importType;
+    private PenaltyImportType importType;
     private String code;
     private String employeeNo;
     private String name;

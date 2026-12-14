@@ -1,5 +1,6 @@
 package com.hrmanager.dept.controller;
 
+import com.hrmanager.dept.dto.DepartmentSaveRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -39,7 +40,7 @@ public class DepartmentController {
 
     @Operation(summary = "新增部门", description = "编码和层级由系统生成, 最多 5 级.")
     @PostMapping
-    public ApiResponse<SysDepartment> create(@RequestBody SysDepartment body) {
+    public ApiResponse<SysDepartment> create(@RequestBody DepartmentSaveRequest body) {
         return ApiResponse.ok(departmentService.create(body));
     }
 
@@ -48,7 +49,7 @@ public class DepartmentController {
     public ApiResponse<SysDepartment> update(
             @Parameter(description = "ID")
             @RequestParam Long id,
-            @RequestBody SysDepartment body) {
+            @RequestBody DepartmentSaveRequest body) {
         return ApiResponse.ok(departmentService.update(id, body));
     }
 

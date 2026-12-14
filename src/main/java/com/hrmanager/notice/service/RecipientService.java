@@ -1,5 +1,6 @@
 package com.hrmanager.notice.service;
 
+import com.hrmanager.common.EnableStatus;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -43,7 +44,7 @@ public class RecipientService {
     /** 按工号或姓名搜索在用员工, 只返回前若干条. */
     public List<Recipient> search(String keyword) {
         LambdaQueryWrapper<SysUser> wrapper = Wrappers.<SysUser>lambdaQuery()
-                .eq(SysUser::getStatus, "ACTIVE")
+                .eq(SysUser::getStatus, EnableStatus.ACTIVE)
                 .orderByAsc(SysUser::getEmployeeNo);
         if (StringUtils.hasText(keyword)) {
             String text = keyword.trim();
@@ -73,7 +74,7 @@ public class RecipientService {
         Set<String> employeeNos = readEmployeeNos(file);
         Map<String, SysUser> users = userMapper.selectList(Wrappers.<SysUser>lambdaQuery()
                         .in(SysUser::getEmployeeNo, employeeNos)
-                        .eq(SysUser::getStatus, "ACTIVE"))
+                        .eq(SysUser::getStatus, EnableStatus.ACTIVE))
                 .stream()
                 .collect(Collectors.toMap(SysUser::getEmployeeNo, Function.identity()));
         List<String> unmatched = employeeNos.stream()

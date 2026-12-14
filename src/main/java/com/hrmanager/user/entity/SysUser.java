@@ -1,5 +1,6 @@
 package com.hrmanager.user.entity;
 
+import com.hrmanager.common.EnableStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.FieldStrategy;
@@ -8,7 +9,6 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -24,8 +24,8 @@ public class SysUser {
     @Schema(description = "工号, 数字, 创建后不可改")
     private String employeeNo;
 
-    @Schema(description = "初始密码, 仅新增时生效")
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @Schema(hidden = true)
+    @JsonIgnore
     private String password;
 
     @Schema(hidden = true)
@@ -44,8 +44,8 @@ public class SysUser {
     private Long departmentId;
     @Schema(description = "角色 ID")
     private Long roleId;
-    @Schema(description = "状态, 新增时固定为 ACTIVE", allowableValues = {"ACTIVE", "DISABLED"})
-    private String status;
+    @Schema(description = "状态, 新增时固定为 ACTIVE")
+    private EnableStatus status;
     @Schema(hidden = true)
     private Boolean mustChangePassword;
     @Schema(hidden = true)

@@ -20,9 +20,8 @@ public class SysMessage {
     private Long id;
     @Schema(description = "接收人 ID")
     private Long userId;
-    @Schema(description = "消息类型",
-            allowableValues = {"NOTICE", "ATTENDANCE", "ATTENDANCE_REMIND", "ATTENDANCE_ABNORMAL"})
-    private String type;
+    @Schema(description = "消息类型")
+    private MessageType type;
     @Schema(description = "标题")
     private String title;
     @Schema(description = "内容")

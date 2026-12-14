@@ -38,7 +38,7 @@ class NoticeMessageApiTests extends AbstractApiTest {
         mockMvc.perform(get("/api/my/messages")
                         .session(employee)
                         .param("type", "NOTICE")
-                        .param("unreadOnly", "true")
+                        .param("status", "UNREAD")
                         .param("size", "100"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.records[*].title", hasItem(title)));

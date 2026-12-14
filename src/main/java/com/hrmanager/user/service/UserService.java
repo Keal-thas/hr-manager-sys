@@ -1,5 +1,8 @@
 package com.hrmanager.user.service;
 
+import java.util.Collections;
+import com.hrmanager.user.dto.UserSaveRequest;
+import com.hrmanager.common.EnableStatus;
 import com.hrmanager.user.dto.UserDetail;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -30,13 +33,17 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class UserService {
 
+    /** 新增和重置密码时不指定密码就用它, 首次登录须修改. */
+    private static final String DEFAULT_PASSWORD = "bydpcic@123";
+
     private final SysUserMapper userMapper;
     private final SysDepartmentMapper departmentMapper;
     private final SysRoleMapper roleMapper;
     private final PasswordEncoder passwordEncoder;
     private final RoleService roleService;
 
-    public PageResult<UserDetail> page(int page, int size, String keyword, Long departmentId, Long roleId, String status) {
+    public PageResult<UserDetail> page(int page, int size, String keyword, Long departmentId, Long roleId,
+                                     EnableStatus status) {
         LambdaQueryWrapper<SysUser> wrapper = Wrappers.lambdaQuery();
         if (StringUtils.hasText(keyword)) {
             wrapper.and(q -> q.like(SysUser::getEmployeeNo, keyword)
@@ -49,19 +56,13 @@ public class UserService {
         if (roleId != null) {
             wrapper.eq(SysUser::getRoleId, roleId);
         }
-        if (StringUtils.hasText(status)) {
+        if (status != null) {
             wrapper.eq(SysUser::getStatus, status);
         }
         wrapper.orderByDesc(SysUser::getCreatedAt)
                 .orderByDesc(SysUser::getId);
         Page<SysUser> result = userMapper.selectPage(new Page<>(page, size), wrapper);
-        Map<Long, String> deptNames = departmentMapper.selectList(null).stream()
-                .collect(Collectors.toMap(SysDepartment::getId, SysDepartment::getName, (a, b) -> a));
-        Map<Long, String> roleNames = roleMapper.selectList(null).stream()
-                .collect(Collectors.toMap(SysRole::getId, SysRole::getName, (a, b) -> a));
-        List<UserDetail> records = result.getRecords().stream()
-                .map(u -> view(u, deptNames, roleNames))
-                .collect(Collectors.toList());
+        List<UserDetail> records = views(result.getRecords());
         return new PageResult<>(records, result.getTotal(), result.getCurrent(), result.getSize());
     }
 
@@ -74,19 +75,21 @@ public class UserService {
     }
 
     public UserDetail view(Long id) {
-        Map<Long, String> deptNames = departmentMapper.selectList(null).stream()
-                .collect(Collectors.toMap(SysDepartment::getId, SysDepartment::getName, (a, b) -> a));
-        Map<Long, String> roleNames = roleMapper.selectList(null).stream()
-                .collect(Collectors.toMap(SysRole::getId, SysRole::getName, (a, b) -> a));
-        return view(get(id), deptNames, roleNames);
+        return view(get(id));
     }
 
     public UserDetail view(SysUser user) {
+        return views(Collections.singletonList(user)).get(0);
+    }
+
+    private List<UserDetail> views(List<SysUser> users) {
         Map<Long, String> deptNames = departmentMapper.selectList(null).stream()
                 .collect(Collectors.toMap(SysDepartment::getId, SysDepartment::getName, (a, b) -> a));
         Map<Long, String> roleNames = roleMapper.selectList(null).stream()
                 .collect(Collectors.toMap(SysRole::getId, SysRole::getName, (a, b) -> a));
-        return view(user, deptNames, roleNames);
+        return users.stream()
+                .map(user -> view(user, deptNames, roleNames))
+                .collect(Collectors.toList());
     }
 
     private UserDetail view(SysUser user, Map<Long, String> deptNames, Map<Long, String> roleNames) {
@@ -108,7 +111,7 @@ public class UserService {
     }
 
     @Transactional
-    public SysUser create(LoginUser operator, SysUser body) {
+    public SysUser create(LoginUser operator, UserSaveRequest body) {
         validateEmployeeNo(body.getEmployeeNo());
         if (!StringUtils.hasText(body.getName())) {
             throw new BusinessException("姓名不能为空");
@@ -119,33 +122,30 @@ public class UserService {
         if (body.getRoleId() == null) {
             throw new BusinessException("请选择角色");
         }
-        if (departmentMapper.selectById(body.getDepartmentId()) == null) {
-            throw new BusinessException("部门不存在");
-        }
-        if (roleMapper.selectById(body.getRoleId()) == null) {
-            throw new BusinessException("角色不存在");
-        }
-        requireCovers(operator, body.getRoleId());
+        requireDepartment(body.getDepartmentId());
+        requireRole(operator, body.getRoleId());
         validatePhone(body.getPhone());
         validateEmail(body.getEmail());
         Long count = userMapper.selectCount(Wrappers.<SysUser>lambdaQuery().eq(SysUser::getEmployeeNo, body.getEmployeeNo()));
         if (count > 0) {
             throw new BusinessException("员工工号已存在，请修改后保存");
         }
-        String rawPassword = StringUtils.hasText(body.getPassword()) ? body.getPassword() : "bydpcic@123";
-        String encoded = passwordEncoder.encode(rawPassword);
-        body.setPassword(encoded);
-        body.setInitialPassword(encoded);
-        body.setStatus("ACTIVE");
-        body.setMustChangePassword(true);
-        body.setFailedAttempts(0);
-        body.setLockedUntil(null);
-        userMapper.insert(body);
-        return body;
+        SysUser user = new SysUser();
+        user.setEmployeeNo(body.getEmployeeNo());
+        user.setName(body.getName());
+        user.setDepartmentId(body.getDepartmentId());
+        user.setRoleId(body.getRoleId());
+        user.setPhone(body.getPhone());
+        user.setEmail(body.getEmail());
+        user.setWecomUserId(body.getWecomUserId());
+        user.setStatus(EnableStatus.ACTIVE);
+        setInitialPassword(user, body.getPassword());
+        userMapper.insert(user);
+        return user;
     }
 
     @Transactional
-    public SysUser update(LoginUser operator, Long id, SysUser body) {
+    public SysUser update(LoginUser operator, Long id, UserSaveRequest body) {
         SysUser user = get(id);
         requireCovers(operator, user.getRoleId());
         if (StringUtils.hasText(body.getEmployeeNo()) && !body.getEmployeeNo().equals(user.getEmployeeNo())) {
@@ -155,16 +155,11 @@ public class UserService {
             user.setName(body.getName());
         }
         if (body.getDepartmentId() != null) {
-            if (departmentMapper.selectById(body.getDepartmentId()) == null) {
-                throw new BusinessException("部门不存在");
-            }
+            requireDepartment(body.getDepartmentId());
             user.setDepartmentId(body.getDepartmentId());
         }
         if (body.getRoleId() != null) {
-            if (roleMapper.selectById(body.getRoleId()) == null) {
-                throw new BusinessException("角色不存在");
-            }
-            requireCovers(operator, body.getRoleId());
+            requireRole(operator, body.getRoleId());
             user.setRoleId(body.getRoleId());
         }
         validatePhone(body.getPhone());
@@ -172,7 +167,7 @@ public class UserService {
         user.setPhone(body.getPhone());
         user.setEmail(body.getEmail());
         user.setWecomUserId(body.getWecomUserId());
-        if (StringUtils.hasText(body.getStatus())) {
+        if (body.getStatus() != null) {
             user.setStatus(body.getStatus());
         }
         userMapper.updateById(user);
@@ -184,20 +179,14 @@ public class UserService {
     public void resetPassword(LoginUser operator, Long id, String newPassword) {
         SysUser user = get(id);
         requireCovers(operator, user.getRoleId());
-        String raw = StringUtils.hasText(newPassword) ? newPassword : "bydpcic@123";
-        String encoded = passwordEncoder.encode(raw);
-        user.setPassword(encoded);
-        user.setInitialPassword(encoded);
-        user.setMustChangePassword(true);
-        user.setFailedAttempts(0);
-        user.setLockedUntil(null);
+        setInitialPassword(user, newPassword);
         userMapper.updateById(user);
         userMapper.revokeSessions(id);
     }
 
     @Transactional
-    public void setStatus(LoginUser operator, Long id, String status) {
-        if (!"ACTIVE".equals(status) && !"DISABLED".equals(status)) {
+    public void setStatus(LoginUser operator, Long id, EnableStatus status) {
+        if (status == null) {
             throw new BusinessException("状态不合法");
         }
         SysUser user = get(id);
@@ -209,7 +198,7 @@ public class UserService {
 
     /** 停用时就作废会话, 之后重新启用也要重新登录. */
     private void revokeIfDisabled(SysUser user) {
-        if ("DISABLED".equals(user.getStatus())) {
+        if (user.getStatus() == EnableStatus.DISABLED) {
             userMapper.revokeSessions(user.getId());
         }
     }
@@ -217,7 +206,7 @@ public class UserService {
     /** 操作人可分配的角色: 启用且权限不超过自己. */
     public List<SysRole> assignableRoles(LoginUser operator) {
         return roleMapper.selectList(Wrappers.<SysRole>lambdaQuery()
-                        .eq(SysRole::getStatus, "ACTIVE")
+                        .eq(SysRole::getStatus, EnableStatus.ACTIVE)
                         .orderByAsc(SysRole::getId))
                 .stream()
                 .filter(role -> roleService.covers(operator.getPermissions(), role.getId()))
@@ -241,16 +230,6 @@ public class UserService {
         userMapper.updateById(user);
     }
 
-    public List<SysUser> listActive() {
-        return userMapper.selectList(Wrappers.<SysUser>lambdaQuery().eq(SysUser::getStatus, "ACTIVE"));
-    }
-
-    public SysUser findByEmployeeNo(String employeeNo) {
-        return userMapper.selectOne(Wrappers.<SysUser>lambdaQuery()
-                .eq(SysUser::getEmployeeNo, employeeNo)
-                .last("limit 1"));
-    }
-
     /** 按工号批量查询, 工号大小写不敏感 (与库的排序规则一致); 不存在的工号不在结果里. */
     public Map<String, SysUser> mapByEmployeeNo(Collection<String> employeeNos) {
         Map<String, SysUser> users = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
@@ -262,6 +241,29 @@ public class UserService {
             users.put(user.getEmployeeNo(), user);
         }
         return users;
+    }
+
+    private void requireDepartment(Long departmentId) {
+        if (departmentMapper.selectById(departmentId) == null) {
+            throw new BusinessException("部门不存在");
+        }
+    }
+
+    private void requireRole(LoginUser operator, Long roleId) {
+        if (roleMapper.selectById(roleId) == null) {
+            throw new BusinessException("角色不存在");
+        }
+        requireCovers(operator, roleId);
+    }
+
+    /** 设置须在首次登录时修改的密码, 并解除锁定. */
+    private void setInitialPassword(SysUser user, String password) {
+        String encoded = passwordEncoder.encode(StringUtils.hasText(password) ? password : DEFAULT_PASSWORD);
+        user.setPassword(encoded);
+        user.setInitialPassword(encoded);
+        user.setMustChangePassword(true);
+        user.setFailedAttempts(0);
+        user.setLockedUntil(null);
     }
 
     private void validatePhone(String phone) {

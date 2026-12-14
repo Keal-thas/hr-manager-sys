@@ -33,7 +33,7 @@ public interface WeComTaskMapper extends BaseMapper<WeComTask> {
 
     @Update("UPDATE wecom_task SET status = #{status}, attempts = attempts + 1, locked_until = NULL, "
             + "last_error = #{error}, updated_at = NOW() WHERE id = #{id} AND status = 'SENDING'")
-    int finish(@Param("id") Long id, @Param("status") String status, @Param("error") String error);
+    int finish(@Param("id") Long id, @Param("status") WeComTaskStatus status, @Param("error") String error);
 
     @Update("UPDATE wecom_task SET status = 'PENDING', attempts = attempts + 1, "
             + "next_attempt_at = NOW() + INTERVAL #{delaySeconds} SECOND, locked_until = NULL, "

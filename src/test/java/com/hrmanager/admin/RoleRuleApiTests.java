@@ -1,5 +1,6 @@
 package com.hrmanager.admin;
 
+import com.hrmanager.common.EnableStatus;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hrmanager.role.entity.SysRole;
 import com.hrmanager.role.mapper.SysRoleMapper;
@@ -87,7 +88,7 @@ class RoleRuleApiTests extends AbstractApiTest {
 
         mockMvc.perform(post("/api/admin/roles/disable?id=" + id).session(admin))
                 .andExpect(status().isOk());
-        assertEquals("DISABLED", roleMapper.selectById(id).getStatus());
+        assertEquals(EnableStatus.DISABLED, roleMapper.selectById(id).getStatus());
 
         mockMvc.perform(post("/api/admin/roles/update?id=999999").session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -98,6 +99,40 @@ class RoleRuleApiTests extends AbstractApiTest {
         mockMvc.perform(post("/api/admin/roles/disable?id=999999").session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("角色不存在"));
+    }
+
+    @Test
+    void roleManagerCannotGrantOrTouchPermissionsItLacks() throws Exception {
+        MockHttpSession admin = login("10001", "Admin1234");
+        Long managerRoleId = createRole(admin, "ROLE_MANAGER", "角色维护员");
+        mockMvc.perform(post("/api/admin/roles/update?id=" + managerRoleId).session(admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"permissions\":\"dashboard,admin-role\"}"))
+                .andExpect(status().isOk());
+        SysUser seed = userMapper.selectOne(Wrappers.<SysUser>lambdaQuery()
+                .eq(SysUser::getEmployeeNo, "10003")
+                .last("limit 1"));
+        seed.setRoleId(managerRoleId);
+        userMapper.updateById(seed);
+        MockHttpSession manager = login("10003", "Emp123456");
+        String denied = "无权分配或管理权限高于自己的角色";
+
+        // 不能给自己的角色加权限
+        mockMvc.perform(post("/api/admin/roles/update?id=" + managerRoleId).session(manager)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"permissions\":\"dashboard,admin-role,admin-user\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(denied));
+
+        mockMvc.perform(post("/api/admin/roles").session(manager)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"SNEAKY\",\"name\":\"越权\",\"permissions\":\"admin-user\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(denied));
+
+        mockMvc.perform(post("/api/admin/roles/disable?id=" + role("ADMIN").getId()).session(manager))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(denied));
     }
 
     @Test

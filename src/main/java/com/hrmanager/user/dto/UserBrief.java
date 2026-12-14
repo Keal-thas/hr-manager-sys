@@ -1,5 +1,6 @@
 package com.hrmanager.user.dto;
 
+import com.hrmanager.common.EnableStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -34,8 +35,8 @@ public class UserBrief {
     @Schema(description = "角色名称")
     private String roleName;
 
-    @Schema(description = "状态", allowableValues = {"ACTIVE", "DISABLED"})
-    private String status;
+    @Schema(description = "状态")
+    private EnableStatus status;
 
     @Schema(description = "是否必须先修改初始密码")
     private Boolean mustChangePassword;

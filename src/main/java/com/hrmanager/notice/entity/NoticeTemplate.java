@@ -1,5 +1,6 @@
 package com.hrmanager.notice.entity;
 
+import com.hrmanager.common.EnableStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
@@ -22,8 +23,8 @@ public class NoticeTemplate {
     private String title;
     @Schema(description = "内容, 最多 10000 个字符")
     private String content;
-    @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY, allowableValues = {"ACTIVE", "DISABLED"})
-    private String status;
+    @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private EnableStatus status;
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
