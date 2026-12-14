@@ -3,7 +3,7 @@ package com.hrmanager.attendance;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hrmanager.attendance.entity.AttendanceBatch;
 import com.hrmanager.attendance.entity.AttendanceRecord;
-import com.hrmanager.attendance.service.AttendanceExcelService;
+import com.hrmanager.attendance.excel.AttendanceField;
 import com.hrmanager.role.entity.SysRole;
 import com.hrmanager.role.mapper.SysRoleMapper;
 import com.hrmanager.support.AttendanceSheetFixture;
@@ -37,7 +37,7 @@ class AttendanceExcelApiTests extends AttendanceApiTestSupport {
 
     private byte[] attendanceSheet(Object[]... rows) {
         Object[][] all = new Object[rows.length + 1][];
-        all[0] = AttendanceExcelService.HEADERS;
+        all[0] = AttendanceField.keys();
         System.arraycopy(rows, 0, all, 1, rows.length);
         return XlsxFixture.ofRows(all);
     }

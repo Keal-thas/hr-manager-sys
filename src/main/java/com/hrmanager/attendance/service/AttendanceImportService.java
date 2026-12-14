@@ -20,6 +20,9 @@ import com.hrmanager.dept.service.DepartmentService;
 import com.hrmanager.user.entity.SysUser;
 import com.hrmanager.user.service.UserService;
 import lombok.RequiredArgsConstructor;
+import com.hrmanager.attendance.excel.AttendanceSheetParser;
+import com.hrmanager.attendance.excel.PenaltySheetParser;
+import com.hrmanager.attendance.excel.RecordDataJson;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -45,30 +48,23 @@ public class AttendanceImportService {
     private final AttendanceBatchMapper batchMapper;
     private final AttendanceRecordMapper recordMapper;
     private final AttendancePenaltyMapper penaltyMapper;
-    private final AttendanceExcelService excelService;
+    private final AttendanceSheetParser attendanceParser;
+    private final PenaltySheetParser penaltyParser;
+    private final RecordDataJson dataJson;
     private final UserService userService;
     private final DepartmentService departmentService;
 
     @Transactional(timeout = TransactionTimeouts.BATCH_SECONDS)
-    public BatchView upload(int year, int month, String modeName, MultipartFile file, Long operatorId) {
-        if (year < 2000 || year > 2100) {
-            throw new BusinessException("考勤年份不合法");
-        }
-        if (month < 1 || month > 12) {
-            throw new BusinessException("考勤月份不合法");
-        }
-        if (YearMonth.of(year, month).isAfter(YearMonth.now())) {
-            throw new BusinessException("新增考勤不能晚于当前时间，请修改");
-        }
+    public BatchView upload(int year, int monthOfYear, String modeName, MultipartFile file, Long operatorId) {
+        YearMonth month = checkMonth(year, monthOfYear);
         UploadMode mode = UploadMode.parse(modeName);
-        List<AttendanceRow> rows = excelService.parseAttendance(file);
+        List<AttendanceRow> rows = attendanceParser.parse(file);
         Map<String, SysUser> users = matchUsers(rows);
 
         // 本次月份是否不早于现有最新批次, 要在写入前判断
         AttendanceBatch latest = batchService.latestBatch();
-        boolean currentOrNewer = latest == null
-                || year * 100 + month >= latest.getBatchYear() * 100 + latest.getBatchMonth();
-        AttendanceBatch batch = prepareBatch(year, month, mode, currentOrNewer, operatorId);
+        boolean currentOrNewer = latest == null || !month.isBefore(latest.yearMonth());
+        AttendanceBatch batch = prepareBatch(month, mode, currentOrNewer, operatorId);
 
         Map<String, AttendanceRecord> existing = mode == UploadMode.INCREMENTAL
                 ? recordsByEmployeeNo(batch.getId())
@@ -79,28 +75,15 @@ public class AttendanceImportService {
         for (AttendanceRow row : rows) {
             SysUser user = users.get(row.getEmployeeNo());
             AttendanceRecord record = existing.get(row.getEmployeeNo());
-            boolean isNew = record == null;
-            if (isNew) {
+            boolean added = record == null;
+            if (added) {
                 record = new AttendanceRecord();
                 record.setBatchId(batch.getId());
                 record.setEmployeeNo(row.getEmployeeNo());
             }
-            record.setUserId(user.getId());
-            record.setName(user.getName());
-            record.setDepartmentName(deptNames.get(user.getDepartmentId()));
-            record.setDataJson(excelService.toJson(row.getData()));
-            // 待业务决策: 已确认员工被覆盖/修改后是否重置, 见 docs/BUSINESS-DECISIONS.md 决策 1
-            if (record.getStatus() != AttendanceStatus.CONFIRMED) {
-                record.setStatus(AttendanceStatus.UNREAD);
-                record.setAgree(false);
-            }
-            if (isNew) {
-                recordMapper.insert(record);
-            } else {
-                recordMapper.updateById(record);
-            }
+            save(record, row, user, deptNames.get(user.getDepartmentId()));
             if (notify) {
-                boolean adjusted = mode == UploadMode.OVERWRITE || !isNew;
+                boolean adjusted = mode == UploadMode.OVERWRITE || !added;
                 notifier.imported(batch, user.getId(), user.getName(), adjusted);
             }
         }
@@ -112,7 +95,7 @@ public class AttendanceImportService {
     @Transactional(timeout = TransactionTimeouts.BATCH_SECONDS)
     public int uploadPenalties(Long batchId, MultipartFile file) {
         AttendanceBatch batch = batchService.getBatch(batchId);
-        List<PenaltyRow> rows = excelService.parsePenalty(file);
+        List<PenaltyRow> rows = penaltyParser.parse(file);
         Map<String, SysUser> users = userService.mapByEmployeeNo(
                 rows.stream().map(PenaltyRow::getEmployeeNo).collect(Collectors.toList()));
         Set<String> inBatch = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
@@ -135,7 +118,7 @@ public class AttendanceImportService {
                     : newPenalty(batch, row.getEmployeeNo(), nextSeqs);
             penalty.setName(user.getName());
             penalty.setDepartmentName(deptNames.get(user.getDepartmentId()));
-            penalty.setDataJson(excelService.toJson(row.getData()));
+            penalty.setDataJson(dataJson.write(row.getData()));
             if (penalty.getId() == null) {
                 penaltyMapper.insert(penalty);
             } else {
@@ -143,6 +126,37 @@ public class AttendanceImportService {
             }
         }
         return rows.size();
+    }
+
+    private YearMonth checkMonth(int year, int month) {
+        if (year < 2000 || year > 2100) {
+            throw new BusinessException("考勤年份不合法");
+        }
+        if (month < 1 || month > 12) {
+            throw new BusinessException("考勤月份不合法");
+        }
+        YearMonth result = YearMonth.of(year, month);
+        if (result.isAfter(YearMonth.now())) {
+            throw new BusinessException("新增考勤不能晚于当前时间，请修改");
+        }
+        return result;
+    }
+
+    private void save(AttendanceRecord record, AttendanceRow row, SysUser user, String departmentName) {
+        record.setUserId(user.getId());
+        record.setName(user.getName());
+        record.setDepartmentName(departmentName);
+        record.setDataJson(dataJson.write(row.getData()));
+        // 待业务决策: 已确认员工被覆盖/修改后是否重置, 见 docs/BUSINESS-DECISIONS.md 决策 1
+        if (record.getStatus() != AttendanceStatus.CONFIRMED) {
+            record.setStatus(AttendanceStatus.UNREAD);
+            record.setAgree(false);
+        }
+        if (record.getId() == null) {
+            recordMapper.insert(record);
+        } else {
+            recordMapper.updateById(record);
+        }
     }
 
     /** 清单里的人必须都存在且姓名一致, 工号不能重复. */
@@ -167,16 +181,16 @@ public class AttendanceImportService {
     }
 
     /** 新增时建批次; 覆盖和增量沿用已有批次, 覆盖先清空明细和处罚. */
-    private AttendanceBatch prepareBatch(int year, int month, UploadMode mode, boolean currentOrNewer,
+    private AttendanceBatch prepareBatch(YearMonth month, UploadMode mode, boolean currentOrNewer,
                                          Long operatorId) {
-        AttendanceBatch batch = batchService.findByYearMonth(year, month);
+        AttendanceBatch batch = batchService.findByYearMonth(month.getYear(), month.getMonthValue());
         if (mode == UploadMode.NEW) {
             if (batch != null) {
                 throw new BusinessException("该月份考勤已存在，请使用覆盖上传或增量上传");
             }
             batch = new AttendanceBatch();
-            batch.setBatchYear(year);
-            batch.setBatchMonth(month);
+            batch.setBatchYear(month.getYear());
+            batch.setBatchMonth(month.getMonthValue());
             batch.setCreatedBy(operatorId);
         } else {
             if (batch == null) {

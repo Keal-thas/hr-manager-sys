@@ -15,6 +15,8 @@ import com.hrmanager.attendance.mapper.AttendanceRecordMapper;
 import com.hrmanager.common.BusinessException;
 import com.hrmanager.common.PageResult;
 import lombok.RequiredArgsConstructor;
+import com.hrmanager.attendance.excel.AttendanceWorkbookWriter;
+import com.hrmanager.attendance.excel.RecordDataJson;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -30,7 +32,8 @@ public class AttendanceRecordService {
     private final AttendanceBatchService batchService;
     private final AttendanceRecordMapper recordMapper;
     private final AttendancePenaltyMapper penaltyMapper;
-    private final AttendanceExcelService excelService;
+    private final RecordDataJson dataJson;
+    private final AttendanceWorkbookWriter workbookWriter;
     private final SignatureStorage signatureStorage;
 
     public AttendanceRecord getRecord(Long id) {
@@ -115,7 +118,7 @@ public class AttendanceRecordService {
 
     public byte[] export(Long batchId) {
         batchService.getBatch(batchId);
-        return excelService.export(recordMapper.selectList(Wrappers.<AttendanceRecord>lambdaQuery()
+        return workbookWriter.export(recordMapper.selectList(Wrappers.<AttendanceRecord>lambdaQuery()
                 .eq(AttendanceRecord::getBatchId, batchId)
                 .orderByAsc(AttendanceRecord::getEmployeeNo)));
     }
@@ -146,7 +149,7 @@ public class AttendanceRecordService {
         item.setStatus(record.getStatus());
         item.setSignatureTime(record.getSignatureTime());
         item.setAgree(record.getAgree());
-        item.setData(excelService.fromJson(record.getDataJson()));
+        item.setData(dataJson.read(record.getDataJson()));
     }
 
     private PenaltyView penaltyView(AttendancePenalty penalty) {
@@ -159,7 +162,7 @@ public class AttendanceRecordService {
         item.setName(penalty.getName());
         item.setDepartmentName(penalty.getDepartmentName());
         item.setCreatedAt(penalty.getCreatedAt());
-        item.setData(excelService.fromJson(penalty.getDataJson()));
+        item.setData(dataJson.read(penalty.getDataJson()));
         return item;
     }
 }

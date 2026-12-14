@@ -1,6 +1,6 @@
 package com.hrmanager.support;
 
-import com.hrmanager.attendance.service.AttendanceExcelService;
+import com.hrmanager.attendance.excel.AttendanceField;
 
 public final class AttendanceSheetFixture {
 
@@ -14,7 +14,7 @@ public final class AttendanceSheetFixture {
     }
 
     public static String attendanceHeader() {
-        return String.join(",", AttendanceExcelService.HEADERS);
+        return String.join(",", AttendanceField.keys());
     }
 
     public static String attendanceRow(String employeeNo, String name, String department) {
@@ -28,7 +28,7 @@ public final class AttendanceSheetFixture {
 
     public static Object[] attendanceValues(String employeeNo, String name, String department,
                                             String absentDays, String overtimeHours) {
-        Object[] values = new Object[AttendanceExcelService.HEADERS.length];
+        Object[] values = new Object[AttendanceField.values().length];
         for (int i = 0; i < values.length; i++) {
             values[i] = "0";
         }

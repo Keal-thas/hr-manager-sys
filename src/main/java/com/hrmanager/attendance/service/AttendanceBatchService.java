@@ -61,7 +61,7 @@ public class AttendanceBatchService {
     /** 记录说明用的批次名称, 批次不存在时退回编号. */
     public String batchLabel(Long batchId) {
         AttendanceBatch batch = batchMapper.selectById(batchId);
-        return batch == null ? "批次 " + batchId : batch.getBatchYear() + "年" + batch.getBatchMonth() + "月";
+        return batch == null ? "批次 " + batchId : batch.label();
     }
 
     /** 批次内出现过的部门名称, 取导入时的快照. */

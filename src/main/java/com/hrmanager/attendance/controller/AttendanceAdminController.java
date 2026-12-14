@@ -15,7 +15,7 @@ import com.hrmanager.common.CountResult;
 import com.hrmanager.common.LoginUser;
 import com.hrmanager.attendance.entity.UploadMode;
 import com.hrmanager.attendance.service.AttendanceBatchService;
-import com.hrmanager.attendance.service.AttendanceExcelService;
+import com.hrmanager.attendance.excel.AttendanceWorkbookWriter;
 import com.hrmanager.attendance.service.AttendanceImportService;
 import com.hrmanager.attendance.service.AttendanceNotifier;
 import com.hrmanager.attendance.service.AttendanceRecordService;
@@ -48,7 +48,7 @@ public class AttendanceAdminController {
     private final AttendanceImportService importService;
     private final AttendanceSignService signService;
     private final AttendanceNotifier notifier;
-    private final AttendanceExcelService excelService;
+    private final AttendanceWorkbookWriter workbookWriter;
     private final TransferLogService transferLogService;
 
     @Operation(summary = "考勤批次列表")
@@ -210,7 +210,7 @@ public class AttendanceAdminController {
                     schema = @Schema(type = "string", format = "binary")))
     @GetMapping("/template")
     public ResponseEntity<byte[]> template() {
-        return Downloads.xlsx(excelService.template(), "attendance-template.xlsx");
+        return Downloads.xlsx(workbookWriter.attendanceTemplate(), "attendance-template.xlsx");
     }
 
     @Operation(summary = "下载异常清单导入模板")
@@ -219,6 +219,6 @@ public class AttendanceAdminController {
                     schema = @Schema(type = "string", format = "binary")))
     @GetMapping("/penalty-template")
     public ResponseEntity<byte[]> penaltyTemplate() {
-        return Downloads.xlsx(excelService.penaltyTemplate(), "penalty-template.xlsx");
+        return Downloads.xlsx(workbookWriter.penaltyTemplate(), "penalty-template.xlsx");
     }
 }

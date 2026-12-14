@@ -35,7 +35,7 @@ public class AttendanceNotifier {
     /** 清单导入后通知员工. @param adjusted 原有考勤被改过 */
     void imported(AttendanceBatch batch, Long userId, String name, boolean adjusted) {
         messageService.send(userId, MessageType.ATTENDANCE, "考勤通知",
-                name + "您好，您" + month(batch) + "的考勤" + (adjusted ? "已调整" : "已生成")
+                name + "您好，您" + batch.label() + "的考勤" + (adjusted ? "已调整" : "已生成")
                         + "，请尽快前往员工自助-我的考勤中签收，若有疑问请联系人事部门。",
                 batch.getId());
     }
@@ -56,8 +56,8 @@ public class AttendanceNotifier {
         List<AttendanceRecord> records = abnormal ? unreadWithPenalty(batchId) : unconfirmed(batchId);
         for (AttendanceRecord record : records) {
             String content = abnormal
-                    ? record.getName() + "您好，您" + month(batch) + "的考勤存在异常，请及时处理，若有疑问请联系人事部门。"
-                    : record.getName() + "您好，请尽快确认您" + month(batch) + "的考勤，若有疑问请联系人事部门。";
+                    ? record.getName() + "您好，您" + batch.label() + "的考勤存在异常，请及时处理，若有疑问请联系人事部门。"
+                    : record.getName() + "您好，请尽快确认您" + batch.label() + "的考勤，若有疑问请联系人事部门。";
             messageService.send(record.getUserId(), abnormal ? MessageType.ATTENDANCE_ABNORMAL : MessageType.ATTENDANCE_REMIND,
                     abnormal ? "考勤异常提醒" : "考勤提醒", content, batchId);
         }
@@ -84,9 +84,5 @@ public class AttendanceNotifier {
 
     private LambdaQueryWrapper<AttendanceRecord> recordsOf(Long batchId) {
         return Wrappers.<AttendanceRecord>lambdaQuery().eq(AttendanceRecord::getBatchId, batchId);
-    }
-
-    private String month(AttendanceBatch batch) {
-        return batch.getBatchYear() + "年" + batch.getBatchMonth() + "月";
     }
 }

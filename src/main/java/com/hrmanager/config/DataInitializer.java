@@ -1,5 +1,6 @@
 package com.hrmanager.config;
 
+import com.hrmanager.attendance.excel.AttendanceField;
 import com.hrmanager.notice.entity.NoticeTarget;
 import com.hrmanager.notice.entity.MessageType;
 import com.hrmanager.dept.entity.DepartmentStatus;
@@ -188,43 +189,22 @@ public class DataInitializer implements CommandLineRunner {
         recordMapper.insert(record);
     }
 
+    /** 一条全勤的考勤. */
     private Map<String, String> sampleData(SysUser user, String departmentName) {
         Map<String, String> data = new LinkedHashMap<>();
-        data.put("工号", user.getEmployeeNo());
-        data.put("姓名", user.getName());
-        data.put("部门", departmentName);
-        data.put("计资方式", "月薪");
-        data.put("工作日缺勤天数", "0");
-        data.put("加点小时数", "0");
-        data.put("加班小时数", "0");
-        data.put("法定节假日加班小时", "0");
-        data.put("计资类型变化/计件时应出勤天数", "22");
-        data.put("实际出勤天数", "22");
-        data.put("高温天数", "0");
-        data.put("病假天数", "0");
-        data.put("工伤假天数", "0");
-        data.put("福利假天数合计-FL", "0");
-        data.put("福利假天数备注", "");
-        data.put("入厂之前或离职之后当月工作日天数", "0");
-        data.put("与加班冲抵后的缺勤天数+FL天数+DA", "0");
-        data.put("应出勤天数", "22");
-        data.put("已调休天数", "0");
-        data.put("本月年休天数", "0");
-        data.put("当月加班调休小时数", "0");
-        data.put("旷工天数", "0");
-        data.put("迟到10分钟含以内", "0");
-        data.put("早退10分钟含以内", "0");
-        data.put("迟到10-30分钟含", "0");
-        data.put("早退10-30分钟含", "0");
-        data.put("迟到30分钟以上", "0");
-        data.put("早退30分钟以上", "0");
-        data.put("个人原因打卡/签到异常次数", "0");
-        data.put("下浮绩效点数(一级)", "0");
-        data.put("减少表现奖分数(一级)", "0");
-        data.put("下浮绩效点数(其他)", "0");
-        data.put("减少表现奖分数(其他)", "0");
-        data.put("员工本人签字确认", "");
-        data.put("说明", "");
+        for (AttendanceField field : AttendanceField.values()) {
+            data.put(field.key(), "0");
+        }
+        data.put(AttendanceField.EMPLOYEE_NO.key(), user.getEmployeeNo());
+        data.put(AttendanceField.NAME.key(), user.getName());
+        data.put(AttendanceField.DEPARTMENT.key(), departmentName);
+        data.put(AttendanceField.PAY_TYPE.key(), "月薪");
+        data.put(AttendanceField.PIECEWORK_DUE_DAYS.key(), "22");
+        data.put(AttendanceField.ACTUAL_DAYS.key(), "22");
+        data.put(AttendanceField.DUE_DAYS.key(), "22");
+        data.put(AttendanceField.WELFARE_REMARK.key(), "");
+        data.put(AttendanceField.SIGNATURE.key(), "");
+        data.put(AttendanceField.REMARK.key(), "");
         return data;
     }
 }
