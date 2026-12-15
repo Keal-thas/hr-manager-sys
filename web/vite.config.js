@@ -7,7 +7,8 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      '/api': 'http://localhost:8080'
+      // 在容器里开发时用 VITE_API_PROXY 指向后端容器
+      '/api': process.env.VITE_API_PROXY || 'http://localhost:8080'
     }
   },
   build: {

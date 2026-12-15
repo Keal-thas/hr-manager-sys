@@ -1,0 +1,86 @@
+# 本机完整环境: MySQL, 对象存储, 后端, 前端开发服务器. 只需要 Docker, 不依赖宿主机的 JDK, Node, MySQL.
+# 用 scripts/docker-local.sh 启动和清理, 说明见 docs/LOCAL-DOCKER.md.
+# 端口只绑本机. 账号密码是本地开发用的固定值, 不要用于任何共享环境.
+name: hr-local
+
+x-app-env: &app-env
+  HRMS_S3_ENDPOINT: http://storage:9000
+  HRMS_S3_ACCESS_KEY: hrlocal
+  HRMS_S3_SECRET_KEY: hrlocal-only-secret
+
+services:
+  mysql:
+    image: ${HRMS_IMAGE_REGISTRY:-}mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "127.0.0.1:13306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-proot"]
+      interval: 3s
+      retries: 40
+
+  storage:
+    image: ${HRMS_IMAGE_REGISTRY:-}pgsty/silo:RELEASE.2026-11-12T00-00-00Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: hrlocal
+      MINIO_ROOT_PASSWORD: hrlocal-only-secret
+    ports:
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - storage-data:/data
+
+  backend:
+    image: ${HRMS_IMAGE_REGISTRY:-}maven:3.9-eclipse-temurin-8
+    working_dir: /src
+    # 编译产物和依赖放数据卷: 不污染宿主机的 target, 第二次启动不用重新下载
+    volumes:
+      - ../..:/src
+      - target:/src/target
+      - maven-repo:/root/.m2
+    command: mvn -B -ntp -DskipTests spring-boot:run
+    environment:
+      <<: *app-env
+      HRMS_DB_HOST: mysql
+      HRMS_DB_PASSWORD: root
+      # 灌入演示账号和考勤数据, 见 README
+      HRMS_SEED_DEMO: "true"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      storage:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/health"]
+      interval: 5s
+      retries: 120
+
+  web:
+    image: ${HRMS_IMAGE_REGISTRY:-}node:20-bookworm
+    working_dir: /src/web
+    # node_modules 含平台相关的二进制, 放数据卷, 不和宿主机混用
+    volumes:
+      - ../..:/src
+      - node-modules:/src/web/node_modules
+      - npm-cache:/root/.npm
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    environment:
+      VITE_API_PROXY: http://backend:8080
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  mysql-data:
+  storage-data:
+  target:
+  maven-repo:
+  node-modules:
+  npm-cache:

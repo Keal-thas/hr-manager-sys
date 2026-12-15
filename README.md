@@ -40,6 +40,8 @@
 
 ## 快速启动
 
+只想在本机跑起来看看: 只需要 Docker, `bash scripts/docker-local.sh up`, 见 [docs/LOCAL-DOCKER.md](docs/LOCAL-DOCKER.md). 下面是用本机 JDK 和 MySQL 的方式.
+
 依赖本机 MySQL 8. 默认连接 `localhost:3306`, 用户 `root`, 密码为空; 可通过 `HRMS_DB_HOST` / `HRMS_DB_PORT` / `HRMS_DB_NAME` / `HRMS_DB_USERNAME` / `HRMS_DB_PASSWORD` 覆盖. 开发库名 `hr_dev` 会在首次启动时自动创建.
 
 还依赖 S3 协议对象存储, 本地用容器启动 (需要 Docker). 首次执行会生成密钥文件 `ops/storage/.env` (应用和容器共用, 不入库):
