@@ -42,6 +42,34 @@ public class WeComClient {
         }
     }
 
+    /** 企微小程序登录: 用 wx.qy.login 拿到的 code 换当前打开小程序的成员 UserID. */
+    public String userIdOfLoginCode(String code) {
+        if (!properties.isReady()) {
+            throw new WeComException("企业微信未启用或未配置");
+        }
+        try {
+            return queryUserId(code, token());
+        } catch (WeComException ex) {
+            if (!ex.isTokenInvalid()) {
+                throw ex;
+            }
+            invalidateToken();
+            return queryUserId(code, token());
+        }
+    }
+
+    private String queryUserId(String code, String token) {
+        String url = properties.getBaseUrl()
+                + "/cgi-bin/miniprogram/jscode2session?access_token={token}&js_code={code}&grant_type=authorization_code";
+        JsonNode response = weComRestTemplate.getForObject(url, JsonNode.class, token, code);
+        checkResponse(response, "code2session");
+        String userId = response.path("userid").asText();
+        if (!StringUtils.hasText(userId)) {
+            throw new WeComException("企业微信未返回成员 UserID, 可能不是企业成员");
+        }
+        return userId;
+    }
+
     private void doSend(String toUser, String content, String token) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("touser", toUser);

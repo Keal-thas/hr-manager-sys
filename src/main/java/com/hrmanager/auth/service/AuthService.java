@@ -70,6 +70,32 @@ public class AuthService {
         user.setLockedUntil(null);
         userMapper.updateById(user);
         log.info("login success: employeeNo={}", user.getEmployeeNo());
+        return result(user);
+    }
+
+    /**
+     * 企业微信已确认过身份 (UserID 来自企微接口), 不再校验密码.
+     * 按 wecom_user_id 找人, 允许回退时再按工号找, 和推送消息的映射规则一致.
+     */
+    public LoginResult loginByWecomUser(String wecomUserId, boolean employeeNoFallback) {
+        SysUser user = userMapper.selectOne(Wrappers.<SysUser>lambdaQuery()
+                .eq(SysUser::getWecomUserId, wecomUserId).last("limit 1"));
+        if (user == null && employeeNoFallback) {
+            user = userMapper.selectOne(Wrappers.<SysUser>lambdaQuery()
+                    .eq(SysUser::getEmployeeNo, wecomUserId).last("limit 1"));
+        }
+        if (user == null) {
+            log.warn("wecom login failed: wecomUserId={}, reason=not_found", LogText.safe(wecomUserId));
+            throw new BusinessException("企业微信账号未绑定员工，请联系管理员");
+        }
+        if (user.getStatus() != EnableStatus.ACTIVE) {
+            throw new BusinessException("账号已停用");
+        }
+        log.info("wecom login success: employeeNo={}", user.getEmployeeNo());
+        return result(user);
+    }
+
+    private LoginResult result(SysUser user) {
         LoginUser loginUser = loginUser(user);
         LoginResult result = new LoginResult();
         describe(result, user, loginUser.getPermissions());

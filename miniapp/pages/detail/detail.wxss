@@ -1,0 +1,11 @@
+.top { display: flex; justify-content: space-between; align-items: center; }
+.who { font-size: 34rpx; font-weight: 600; }
+.dept { margin-top: 8rpx; color: #646a73; }
+.line { display: flex; justify-content: space-between; padding: 20rpx 0; border-bottom: 1rpx solid #f0f1f3; }
+.line:last-child { border-bottom: none; }
+.label { flex: 1; padding-right: 24rpx; color: #646a73; }
+.code { margin-left: 12rpx; color: #8f959e; font-size: 22rpx; }
+.value { max-width: 320rpx; font-weight: 600; text-align: right; }
+.section { margin-bottom: 12rpx; font-weight: 600; }
+.sign-img { width: 100%; height: 240rpx; background: #fafafa; border-radius: 8rpx; }
+.signed { margin-top: 12rpx; color: #389e0d; }

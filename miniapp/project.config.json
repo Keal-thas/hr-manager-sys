@@ -1,0 +1,12 @@
+{
+  "description": "企业微信小程序: 员工查看考勤并签字确认",
+  "miniprogramRoot": "",
+  "compileType": "miniprogram",
+  "setting": {
+    "es6": true,
+    "minified": true,
+    "urlCheck": false
+  },
+  "appid": "touristappid",
+  "projectname": "hr-manager-miniapp"
+}

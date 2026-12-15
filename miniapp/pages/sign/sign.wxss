@@ -1,0 +1,6 @@
+.tip { margin-bottom: 16rpx; color: #646a73; }
+.pad { width: 100%; height: 440rpx; background: #fafafa; border: 1rpx dashed #bbbfc4; border-radius: 12rpx; }
+.actions { margin-top: 12rpx; text-align: right; }
+.link { color: #1677ff; }
+.agree { display: flex; align-items: flex-start; margin: 0 24rpx; }
+.agree-text { margin-left: 12rpx; color: #646a73; }

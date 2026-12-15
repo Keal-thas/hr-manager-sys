@@ -1,0 +1,14 @@
+<view class="card">
+  <view class="tip">请在下方空白处手写签名</view>
+  <canvas id="pad" type="2d" class="pad" disable-scroll bindtouchstart="start" bindtouchmove="move"></canvas>
+  <view class="actions">
+    <text class="link" bindtap="clear">重写</text>
+  </view>
+</view>
+
+<view class="agree" bindtap="toggleAgree">
+  <icon type="{{agreed ? 'success' : 'circle'}}" size="20" color="{{agreed ? '#1677ff' : '#bbbfc4'}}" />
+  <text class="agree-text">本人承诺已认真阅读本表中的内容，明白并认可其中的法律含义</text>
+</view>
+
+<button class="btn" disabled="{{saving}}" bindtap="submit">{{saving ? '提交中…' : '确认并提交'}}</button>

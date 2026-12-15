@@ -7,7 +7,9 @@ import com.hrmanager.auth.dto.ChangePasswordRequest;
 import com.hrmanager.auth.dto.CurrentUser;
 import com.hrmanager.auth.dto.LoginRequest;
 import com.hrmanager.auth.dto.LoginResult;
+import com.hrmanager.auth.dto.WeComLoginRequest;
 import com.hrmanager.auth.service.AuthService;
+import com.hrmanager.auth.service.WeComLoginService;
 import com.hrmanager.common.ApiResponse;
 import com.hrmanager.common.LoginUser;
 import com.hrmanager.common.Req;
@@ -30,18 +32,30 @@ import javax.servlet.http.HttpSession;
 public class AuthController {
 
     private final AuthService authService;
+    private final WeComLoginService weComLoginService;
 
     @Operation(summary = "登录", description = "成功后写入会话 Cookie. 连续 5 次密码错误锁定 15 分钟.")
     @SecurityRequirements
     @PostMapping("/login")
     public ApiResponse<LoginResult> login(@RequestBody LoginRequest body, HttpServletRequest request) {
-        LoginResult result = authService.login(Req.trim(body.getEmployeeNo()), Req.trim(body.getPassword()));
+        return ApiResponse.ok(startSession(request,
+                authService.login(Req.trim(body.getEmployeeNo()), Req.trim(body.getPassword()))));
+    }
+
+    @Operation(summary = "企业微信小程序登录", description = "用 wx.qy.login 的 code 换成员 UserID 并登录, 不需要密码. 需要启用并配置企业微信.")
+    @SecurityRequirements
+    @PostMapping("/wecom-login")
+    public ApiResponse<LoginResult> wecomLogin(@RequestBody WeComLoginRequest body, HttpServletRequest request) {
+        return ApiResponse.ok(startSession(request, weComLoginService.login(Req.trim(body.getCode()))));
+    }
+
+    private LoginResult startSession(HttpServletRequest request, LoginResult result) {
         HttpSession session = request.getSession(true);
         request.changeSessionId();
         session.setAttribute(SessionKeys.USER_ID, result.getLoginUser().getId());
         session.setAttribute(SessionKeys.SESSION_VERSION, result.getLoginUser().getSessionVersion());
         session.setAttribute(SessionKeys.LOGIN_AT, System.currentTimeMillis());
-        return ApiResponse.ok(result);
+        return result;
     }
 
     @Operation(summary = "退出登录")

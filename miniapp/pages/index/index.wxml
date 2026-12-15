@@ -1,0 +1,19 @@
+<view wx:if="{{loading}}" class="empty">正在登录…</view>
+<view wx:elif="{{error}}" class="error">
+  <view>{{error}}</view>
+  <button class="btn btn-plain" bindtap="load">重试</button>
+</view>
+<block wx:else>
+  <view class="head">
+    <view class="name">{{name}}</view>
+    <view class="dept">{{department}}</view>
+  </view>
+  <view wx:if="{{items.length === 0}}" class="empty">暂无考勤数据</view>
+  <view wx:for="{{items}}" wx:key="batchId" class="card item" data-id="{{item.batchId}}" bindtap="open">
+    <view class="row">
+      <text class="month">{{item.title}}</text>
+      <text class="tag tag-{{item.status}}">{{item.statusText}}</text>
+    </view>
+    <view class="meta">应出勤 {{item.dueDays}} 天 · 实际出勤 {{item.actualDays}} 天</view>
+  </view>
+</block>

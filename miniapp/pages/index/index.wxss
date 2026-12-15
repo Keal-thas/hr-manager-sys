@@ -1,0 +1,8 @@
+.head { padding: 40rpx 32rpx 56rpx; color: #fff; background: #1677ff; }
+.name { font-size: 40rpx; font-weight: 600; }
+.dept { margin-top: 8rpx; opacity: 0.85; }
+.item { margin-top: -16rpx; margin-bottom: 0; }
+.item + .item { margin-top: 24rpx; }
+.row { display: flex; justify-content: space-between; align-items: center; }
+.month { font-size: 34rpx; font-weight: 600; }
+.meta { margin-top: 12rpx; color: #646a73; }

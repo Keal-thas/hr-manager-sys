@@ -1,0 +1,36 @@
+page {
+  background: #f5f6f8;
+  color: #1f2329;
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+.card {
+  margin: 24rpx;
+  padding: 28rpx;
+  background: #fff;
+  border-radius: 16rpx;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2rpx 16rpx;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+}
+.tag-UNREAD { color: #d46b08; background: #fff7e6; }
+.tag-READ { color: #1677ff; background: #e6f4ff; }
+.tag-CONFIRMED { color: #389e0d; background: #f6ffed; }
+
+.btn {
+  margin: 24rpx;
+  color: #fff;
+  background: #1677ff;
+  border-radius: 12rpx;
+  font-size: 32rpx;
+}
+.btn[disabled] { background: #a6c8ff; color: #fff; }
+.btn-plain { color: #1677ff; background: #fff; border: 1rpx solid #1677ff; }
+
+.empty { padding: 120rpx 0; text-align: center; color: #8f959e; }
+.error { padding: 120rpx 48rpx; text-align: center; color: #cf1322; }
