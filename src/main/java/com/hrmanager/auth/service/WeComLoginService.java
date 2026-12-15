@@ -20,17 +20,23 @@ public class WeComLoginService {
     private final WeComProperties properties;
     private final AuthService authService;
 
-    public LoginResult login(String code) {
+    /** @param oauth true 是企微网页授权 (H5) 的 code, false 是小程序 wx.qy.login 的 code */
+    public LoginResult login(String code, boolean oauth) {
         if (!StringUtils.hasText(code)) {
             throw new BusinessException("缺少企业微信登录 code");
         }
         String userId;
         try {
-            userId = weComClient.userIdOfLoginCode(code);
+            userId = oauth ? weComClient.userIdOfOAuthCode(code) : weComClient.userIdOfLoginCode(code);
         } catch (WeComException ex) {
             log.warn("wecom code2session failed: {}", ex.getMessage());
             throw new BusinessException("企业微信登录失败，请重新打开小程序");
         }
         return authService.loginByWecomUser(userId, properties.isUseEmployeeNoFallback());
+    }
+
+    /** H5 入口: 企微已启用时返回授权跳转地址, 否则前端退回到工号密码登录. */
+    public String oauthUrl(String redirectUri) {
+        return properties.isReady() ? weComClient.oauthUrl(redirectUri) : null;
     }
 }

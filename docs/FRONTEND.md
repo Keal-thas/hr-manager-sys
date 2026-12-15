@@ -300,4 +300,8 @@ E2E 规划:
 
 只覆盖 Chromium, 不扩跨浏览器矩阵.
 
-OAuth 和签名属于后续阶段, 见 [WECOM.md](WECOM.md).
+## 手机页 (企业微信 H5)
+
+`web/mobile.html` 是第二个页面入口, 代码在 `web/src/mobile/`, 给员工在企业微信里看考勤和签字用, 和管理端共用 `api.js` 和列定义, 不用 Ant Design 组件. 用单独的 html 而不是路由, 部署时不需要服务器做 SPA 回退.
+
+打开流程 (`Entry.jsx`): 已有会话直接进; 带着企微的 `code` 跳回来就 `POST /api/auth/wecom-login`; 都没有就取 `GET /api/auth/wecom-entry` 的授权地址跳转. 企业微信未启用 (本机浏览器预览) 时返回空, 页面退回工号密码登录. 登录细节见 [WECOM.md](WECOM.md).

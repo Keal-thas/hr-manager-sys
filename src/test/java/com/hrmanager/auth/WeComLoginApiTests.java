@@ -55,4 +55,21 @@ class WeComLoginApiTests extends AbstractApiTest {
                         .content("{}"))
                 .andExpect(jsonPath("$.message").value("缺少企业微信登录 code"));
     }
+
+    @Test
+    void h5OauthCodeLogsIn() throws Exception {
+        when(weComClient.userIdOfOAuthCode("code-3")).thenReturn("10001");
+
+        mockMvc.perform(post("/api/auth/wecom-login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"code-3\",\"oauth\":true}"))
+                .andExpect(jsonPath("$.data.user.employeeNo").value("10001"));
+    }
+
+    @Test
+    void entryHasNoUrlWhenWecomIsOff() throws Exception {
+        mockMvc.perform(get("/api/auth/wecom-entry").param("redirectUri", "https://hr.example.com/mobile.html"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
 }

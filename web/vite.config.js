@@ -15,6 +15,8 @@ export default defineConfig({
     emptyOutDir: true,
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
+      // 两个页面入口: 管理端 (index.html) 和企业微信里打开的手机页 (mobile.html)
+      input: { main: 'index.html', mobile: 'mobile.html' },
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) return;

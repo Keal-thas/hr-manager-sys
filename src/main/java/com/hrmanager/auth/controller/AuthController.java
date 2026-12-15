@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletRequest;
@@ -42,11 +43,18 @@ public class AuthController {
                 authService.login(Req.trim(body.getEmployeeNo()), Req.trim(body.getPassword()))));
     }
 
-    @Operation(summary = "企业微信小程序登录", description = "用 wx.qy.login 的 code 换成员 UserID 并登录, 不需要密码. 需要启用并配置企业微信.")
+    @Operation(summary = "企业微信免密登录", description = "用企微授权 code (H5 网页授权或小程序 wx.qy.login) 换成员 UserID 并登录, 不需要密码. 需要启用并配置企业微信.")
     @SecurityRequirements
     @PostMapping("/wecom-login")
     public ApiResponse<LoginResult> wecomLogin(@RequestBody WeComLoginRequest body, HttpServletRequest request) {
-        return ApiResponse.ok(startSession(request, weComLoginService.login(Req.trim(body.getCode()))));
+        return ApiResponse.ok(startSession(request, weComLoginService.login(Req.trim(body.getCode()), body.isOauth())));
+    }
+
+    @Operation(summary = "企业微信网页授权入口", description = "返回授权跳转地址; 企业微信未启用时 data 为空, 前端改用工号密码登录.")
+    @SecurityRequirements
+    @GetMapping("/wecom-entry")
+    public ApiResponse<String> wecomEntry(@RequestParam String redirectUri) {
+        return ApiResponse.ok(weComLoginService.oauthUrl(redirectUri));
     }
 
     private LoginResult startSession(HttpServletRequest request, LoginResult result) {

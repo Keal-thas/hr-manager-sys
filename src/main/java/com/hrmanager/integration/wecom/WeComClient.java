@@ -44,30 +44,53 @@ public class WeComClient {
 
     /** 企微小程序登录: 用 wx.qy.login 拿到的 code 换当前打开小程序的成员 UserID. */
     public String userIdOfLoginCode(String code) {
+        return userIdOf("/cgi-bin/miniprogram/jscode2session?access_token={token}&js_code={code}&grant_type=authorization_code", code);
+    }
+
+    /** 企微网页授权 (H5): 用 OAuth 跳转回来带的 code 换成员 UserID. */
+    public String userIdOfOAuthCode(String code) {
+        return userIdOf("/cgi-bin/auth/getuserinfo?access_token={token}&code={code}", code);
+    }
+
+    private String userIdOf(String path, String code) {
         if (!properties.isReady()) {
             throw new WeComException("企业微信未启用或未配置");
         }
         try {
-            return queryUserId(code, token());
+            return queryUserId(path, code, token());
         } catch (WeComException ex) {
             if (!ex.isTokenInvalid()) {
                 throw ex;
             }
             invalidateToken();
-            return queryUserId(code, token());
+            return queryUserId(path, code, token());
         }
     }
 
-    private String queryUserId(String code, String token) {
-        String url = properties.getBaseUrl()
-                + "/cgi-bin/miniprogram/jscode2session?access_token={token}&js_code={code}&grant_type=authorization_code";
-        JsonNode response = weComRestTemplate.getForObject(url, JsonNode.class, token, code);
-        checkResponse(response, "code2session");
+    private String queryUserId(String path, String code, String token) {
+        JsonNode response = weComRestTemplate.getForObject(properties.getBaseUrl() + path, JsonNode.class, token, code);
+        checkResponse(response, "get userid");
         String userId = response.path("userid").asText();
         if (!StringUtils.hasText(userId)) {
             throw new WeComException("企业微信未返回成员 UserID, 可能不是企业成员");
         }
         return userId;
+    }
+
+    /** 网页授权入口地址; 授权后企微带着 code 跳回 redirectUri (域名必须是应用的可信域名). */
+    public String oauthUrl(String redirectUri) {
+        return "https://open.weixin.qq.com/connect/oauth2/authorize?appid=" + properties.getCorpId()
+                + "&redirect_uri=" + urlEncode(redirectUri)
+                + "&response_type=code&scope=snsapi_base&agentid=" + properties.getAgentId()
+                + "#wechat_redirect";
+    }
+
+    private static String urlEncode(String value) {
+        try {
+            return java.net.URLEncoder.encode(value, "UTF-8");
+        } catch (java.io.UnsupportedEncodingException ex) {
+            throw new IllegalStateException(ex);
+        }
     }
 
     private void doSend(String toUser, String content, String token) {

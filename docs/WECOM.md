@@ -11,12 +11,17 @@
 通知发布
 ```
 
-小程序 (`miniapp/`) 的原型已有: 企微身份自动登录 (`POST /api/auth/wecom-login`), 查看考勤, 手写签字, 见 [miniapp/README.md](../miniapp/README.md). 登录用 `jscode2session` 换成员 UserID, 再按第 4 节的映射找员工.
+员工自助 (企微身份自动登录, 查看考勤, 手写签字) 已有两种形态, 共用 `POST /api/auth/wecom-login`:
+
+- H5 手机页 `web/mobile.html` (当前推荐): 企微网页授权跳转带回 `code`, 后端用 `cgi-bin/auth/getuserinfo` 换成员 UserID. 技术栈和管理端一致, 本机浏览器就能预览. 配置要求: 应用的可信域名设为前端域名, 授权跳转地址是 `https://<域名>/mobile.html`.
+- 小程序 `miniapp/` (原型, 备选): 用 `jscode2session` 换 UserID, 见 [miniapp/README.md](../miniapp/README.md).
+
+UserID 到员工的映射见第 4 节; 登录不校验密码.
 
 需求说明书要求企微工作台员工自助、企微身份登录和企微侧电子签名, 本期未实现:
 
 ```text
-企微工作台入口配置和小程序发布
+企微工作台入口配置 (把手机页挂到工作台) 和小程序发布
 企微 H5 员工页面
 企微侧电子签名和签字过程回溯
 ```

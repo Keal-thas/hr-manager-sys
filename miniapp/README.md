@@ -1,4 +1,6 @@
-# 企业微信小程序 (员工自助)
+# 企业微信小程序 (员工自助, 备选原型)
+
+> 当前推荐用 H5 手机页 `web/mobile.html`, 技术栈和管理端一致, 见 [docs/FRONTEND.md](../docs/FRONTEND.md). 这里保留小程序版本, 等业务确认一定要小程序再继续.
 
 员工在企业微信里打开, 自动登录, 查看自己的考勤并手写签字确认. 只有三个页面:
 
@@ -12,7 +14,7 @@
 
 ```text
 wx.qy.login -> code
-POST /api/auth/wecom-login {code}
+POST /api/auth/wecom-login {code}   (oauth 默认 false, 即小程序 code)
   后端调企微 jscode2session 换成员 UserID
   按 sys_user.wecom_user_id 找员工, 没有时按工号 (use-employee-no-fallback)
   建立会话
