@@ -36,6 +36,7 @@ bash scripts/docker-local.sh purge          # 数据和依赖缓存全部删除 
 - 编译产物 `target` 和 `node_modules` 放在数据卷里, 不会出现在宿主机目录.
 - 账号密码是本地固定值, 只能用于本机, 不要带到任何共享环境.
 - 想看企业微信自动登录, 需要配置 `HRMS_WECOM_*` 并有真实企业, 见 [WECOM.md](WECOM.md); 本机浏览器预览会自动退回工号密码登录.
+- 用 Tailscale Funnel 或其他反向代理访问本地环境时, 只暴露 `5173`: 页面和 `/api` 都走 Vite, `/api` 再由 Vite 代理到后端 `8080`. 本机域名配置不要提交进仓库. 企业微信 H5 的 WebView 兼容性注意事项见 [WECOM.md](WECOM.md) 第 15 节.
 - 和 `scripts/docker-test.sh` (跑测试, 项目名 `hr-test`) 互不影响.
 
 ## 从零启动的操作记录 (2026-12-15)

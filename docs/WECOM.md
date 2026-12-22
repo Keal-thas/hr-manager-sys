@@ -456,3 +456,14 @@ H5 视图是后续独立阶段
 横屏和竖屏用响应式加独立 Shell, 不是复制两套系统
 管理后台保持 PC 不变
 ```
+
+## 15. 本地联调和测试环境
+
+- 企业微信没有独立的 API 沙箱. 自建应用联调通常注册一个免费测试企业, 创建自建应用, 把测试成员加入可见范围; 服务商后台的 `测试企业` 面向第三方/代开发应用, 自建应用不需要走那里.
+- 需要准备: `CorpID` (我的企业 -> 企业信息), `AgentID` 和 `Secret` (自建应用详情), 成员 `UserID` (通讯录成员详情). 在本系统用户管理里把 `企业微信 UserID` 填成成员 UserID, 或者让成员 UserID 与工号一致.
+- 工作台应用主页: 应用详情 -> 工作台应用主页 -> 网页, 填 `https://<域名>/mobile.html`.
+- OAuth 回调域名: 应用详情 -> 网页授权及JS-SDK -> 可信域名. 只填域名, 不带协议和路径, 必须与 `redirect_uri` 的域名完全一致; 域名归属校验文件要放在域名根目录. 是否允许备案信息以管理后台提示为准.
+- 企业可信 IP: 应用详情 -> 开发者接口 -> 企业可信IP, 填后端出口公网 IP. 未配置时 `gettoken` 可能成功, 但发消息、读取应用或 `getuserinfo` 会返回 `60020` (`not allow to access from your ip`).
+- 本地用 Tailscale Funnel 暴露 Vite 时代只需要暴露 `5173`: `/mobile.html` 和 `/api` 都由 Vite 提供, `/api` 由 Vite 代理到后端 `8080`. Vite 默认会拦截未知 Host, 需要在本地临时允许该域名, 不要把机器名写进仓库.
+- 企业微信内置 WebView 可能不执行 Vite 开发模式的 ES Module/现代 JS, 表现是白屏. 排查时可以先放一个纯传统脚本的最小 HTML 页面, 并监听 `window.onerror` 和渲染超时; 正式的企业微信 H5 应使用传统脚本或兼容性好的构建产物, 不要依赖 ES Module 和后台 JS API. 当前仓库的手机页仍是 Vite/React 版本, 继续使用 H5 前需要处理这个兼容问题.
+- 本地凭证放 `ops/storage/.env` (已被 `.gitignore` 忽略, Spring 通过 `spring.config.import` 自动加载) 或环境变量; 不要把 `CorpID`、`AgentID`、`Secret`、S3 key 等写入代码、文档、提交历史或聊天记录.
