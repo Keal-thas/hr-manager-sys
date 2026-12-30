@@ -8,6 +8,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 mkdir -p logs
+# 自清理: 只保留最近 60 天的测试入口日志, 不依赖额外的 cron
+find logs -maxdepth 1 -type f -name 'test-server-*.log' -mtime +60 -delete
 log_file="logs/test-server-$(date +%Y%m%d-%H%M%S).log"
 lock_file="/tmp/hr-manager-test-server.lock"
 

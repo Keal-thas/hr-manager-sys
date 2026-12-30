@@ -76,12 +76,12 @@ bash scripts/test-server.sh e2e
 */30 * * * * cd /opt/hr-manager-sys && git pull --ff-only >> logs/test-server-git.log 2>&1 && bash scripts/test-server.sh >> /var/log/hr-test-server.log 2>&1
 ```
 
-也可以使用 systemd timer. `scripts/test-server.sh` 自带 `flock`, 上一轮没结束时不会重复启动.
+也可以使用 systemd timer. `scripts/test-server.sh` 自带 `flock`, 上一轮没结束时不会重复启动; 每次启动时也会自动删除 `logs/test-server-*.log` 中 60 天前的旧日志, 不需要额外配置日志清理任务.
 
 ### 日志和报告
 
 ```text
-logs/test-server-YYYYMMDD-HHMMSS.log     本轮输出
+logs/test-server-YYYYMMDD-HHMMSS.log     本轮输出 (脚本启动时自动删除 60 天前的旧日志)
 target/surefire-reports/                 后端 JUnit 报告
 target/site/jacoco/index.html            后端覆盖率报告
 web/playwright-report/index.html         Playwright HTML 报告
