@@ -121,7 +121,7 @@ The Flyway migrations are the schema source of truth. Keep `docs/DATA-SCOPE.md` 
   cd web && npm test && npm run build
   ```
 - `web/dist` is generated and git-ignored. Do not commit it or edit it by hand.
-- The jar is API only; the UI is built and deployed separately (ADR-020). The repository stays one monorepo: backend in `src/`, web in `web/`, a future mini program in `miniapp/`.
+- The jar is API only; the UI is built and deployed separately (ADR-020). The repository stays one monorepo: backend in `src/`, web in `web/`.
 - To serve the UI from the backend port locally, set `HRMS_WEB_DIR=file:/abs/path/web/dist/`.
 
 ## Tests
