@@ -166,7 +166,7 @@ cd web
 npm run dev
 ```
 
-Vite 监听 `5173`, 代理 `/api` 到 `8080`.
+Vite 监听 `5173`, 代理 `/api` 到 `8080`. 开发地址: 管理端 `http://localhost:5173/internal/`, 员工手机页 `http://localhost:5173/external/`.
 
 构建:
 
@@ -302,6 +302,8 @@ E2E 规划:
 
 ## 手机页 (企业微信 H5)
 
-`web/mobile.html` 是第二个页面入口, 代码在 `web/src/mobile/`, 给员工在企业微信里看考勤和签字用, 和管理端共用 `api.js` 和列定义, 不用 Ant Design 组件. 用单独的 html 而不是路由, 部署时不需要服务器做 SPA 回退.
+页面 URI 是显式指定的: 管理端 `/internal/` 对应 `web/dist/index.html`, 员工手机页 `/external/` 对应 `web/dist/mobile.html`, 静态资源统一走 `/assets/**`. Nginx 不做 SPA 兜底, 其他前端路径返回 404.
+
+`web/mobile.html` 是第二个页面入口, 代码在 `web/src/mobile/`, 给员工在企业微信里看考勤和签字用, 和管理端共用 `api.js` 和列定义, 不用 Ant Design 组件.
 
 打开流程 (`Entry.jsx`): 已有会话直接进; 带着企微的 `code` 跳回来就 `POST /api/external/auth/wecom-login`; 都没有就取 `GET /api/external/auth/wecom-entry` 的授权地址跳转. 企业微信未启用 (本机浏览器预览) 时返回空, 页面退回工号密码登录, 本机预览走内网登录 `POST /api/internal/auth/login` (对外网关不转发 `/api/internal/**`). 登录细节见 [WECOM.md](WECOM.md).

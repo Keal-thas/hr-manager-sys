@@ -1,8 +1,26 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+// 页面入口和生产 Nginx 的 URI 保持一致: /internal/ 管理端, /external/ 员工手机页
+function pageRoutes() {
+  return {
+    name: 'page-routes',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const path = req.url.split('?')[0];
+        if (path === '/' || path === '/internal' || path === '/internal/') {
+          req.url = '/index.html';
+        } else if (path === '/external' || path === '/external/') {
+          req.url = '/mobile.html';
+        }
+        next();
+      });
+    }
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), pageRoutes()],
   server: {
     port: 5173,
     strictPort: true,

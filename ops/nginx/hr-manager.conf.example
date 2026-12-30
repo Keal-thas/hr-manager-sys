@@ -21,14 +21,24 @@ server {
     gzip on;
     gzip_types text/css application/javascript application/json image/svg+xml;
 
-    # 带内容哈希的资源可以长期缓存; index.html 每次都要重新校验, 否则发布后用户拿到旧页面
+    # 带内容哈希的资源可以长期缓存; 页面入口每次都要重新校验
     location /assets/ {
         expires 1y;
         add_header Cache-Control "public, immutable";
     }
 
-    location = /index.html {
+    location = / {
+        return 302 /internal/;
+    }
+
+    location = /internal/ {
         add_header Cache-Control "no-cache";
+        try_files /index.html =404;
+    }
+
+    location = /external/ {
+        add_header Cache-Control "no-cache";
+        try_files /mobile.html =404;
     }
 
     # Actuator 与业务共用 8080, 内网所有人可访问; 对外网关必须屏蔽 /actuator/**
@@ -42,8 +52,9 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
+    # 未明确指定的前端路径一律 404, 不做 SPA 兜底
     location / {
-        try_files $uri $uri/ /index.html;
+        return 404;
     }
 
     location /api/ {

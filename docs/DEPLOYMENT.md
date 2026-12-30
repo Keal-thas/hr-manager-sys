@@ -106,13 +106,16 @@ gunzip -c backups/hr_manager-20261210-023000.sql.gz | mysql -h <host> -u <user> 
 | `/api/external/**` | 员工自助: `/api/external/my/**` (考勤, 消息, 资料), `/api/external/attendance/columns`, `/api/external/auth/wecom-*`, `/api/external/auth/me` | 是 | 是 |
 | `/api/internal/**` | 仅内网: `/api/internal/admin/**` (管理端), `/api/internal/auth/login`, `/api/internal/auth/logout`, `/api/internal/auth/change-password`, `/api/internal/dashboard`, `/api/internal/menus` | 是 | **否** |
 | `/api/health` | 存活探针 | 是 | **否**, 不经过对外网关 |
+| `/internal/` | 管理端页面 (`web/dist/index.html`) | 是 | **否** |
+| `/external/` | 员工手机页 (`web/dist/mobile.html`) | 是 | 是 |
+| `/assets/**` | 前端静态资源 | 是 | 是 |
 | `/actuator/**` (与业务共用 8080) | 监控 | 内网所有人可访问 | **否**, 对外网关屏蔽 |
 | 接口文档 (springdoc) | 开发用, prod 已关闭 | 否 | **否** |
 | 对象存储, MySQL | 数据 | 只对应用服务器 | **否**. 签名图片走接口, 不发预签名链接 |
 
 对外网关 (独立的 Nginx 站点或独立域名) 的做法:
 
-- 只反代 `/api/external/**`, 其余路径返回 404; `/api/internal/**` 在这个站点上根本不存在.
+- 只反代 `/api/external/**`, 托管 `/external/` 和 `/assets/**`, 其余路径返回 404; `/api/internal/**` 和 `/internal/` 在这个站点上根本不存在. 内网 `/` 重定向到 `/internal/`.
 - HTTPS, 受信任证书; 限流 (按 IP 和按令牌); 请求体上限调小 (签名图片以外的接口 64k, 确认签名 1m).
 - 纵深防御: 令牌带渠道标记, 后端对小程序渠道的会话直接拒绝 `/api/internal/admin/**`, 即使网关配置出错也不会越权 (待做).
 - 只开放员工自助接口, 所以即使被攻破, 能读到的也是单个员工自己的数据范围, 而不是全员数据.

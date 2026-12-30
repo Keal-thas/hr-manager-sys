@@ -24,14 +24,14 @@ case "${1:-up}" in
     curl -fsS -o /dev/null http://127.0.0.1:8080/api/health || { echo "[local] 后端启动超时: bash scripts/docker-local.sh logs backend"; exit 1; }
     echo "[local] 等待前端启动..."
     for _ in $(seq 1 120); do
-      if curl -fsS -o /dev/null http://127.0.0.1:5173/; then break; fi
+      if curl -fsS -o /dev/null http://127.0.0.1:5173/internal/; then break; fi
       sleep 3
     done
-    curl -fsS -o /dev/null http://127.0.0.1:5173/ || { echo "[local] 前端启动超时: bash scripts/docker-local.sh logs web"; exit 1; }
+    curl -fsS -o /dev/null http://127.0.0.1:5173/internal/ || { echo "[local] 前端启动超时: bash scripts/docker-local.sh logs web"; exit 1; }
     cat <<'MSG'
 [local] 就绪
-  管理端   http://localhost:5173
-  手机页   http://localhost:5173/mobile.html
+  管理端   http://localhost:5173/internal/
+  手机页   http://localhost:5173/external/
   接口文档 http://localhost:8080/swagger-ui.html
   对象存储控制台 http://localhost:9001  (hrlocal / hrlocal-only-secret)
   数据库   127.0.0.1:13306  root / root, 库 hr_dev

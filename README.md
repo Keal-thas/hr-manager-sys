@@ -121,7 +121,7 @@ npm install
 npm run dev
 ```
 
-开发地址 `http://localhost:5173`, Vite 会代理 `/api` 到 `8080`.
+开发地址: 管理端 `http://localhost:5173/internal/`, 员工手机页 `http://localhost:5173/external/`; Vite 会代理 `/api` 到 `8080`.
 
 端口约定:
 
