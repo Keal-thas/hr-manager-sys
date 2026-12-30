@@ -38,7 +38,7 @@ test.describe('管理员流程', () => {
     await login(page, '10001', 'Admin1234');
     await openMenu(page, 'admin-attendance');
 
-    const template = await page.request.get('/api/admin/attendance/template');
+    const template = await page.request.get('/api/int/admin/attendance/template');
     expect(template.status()).toBe(200);
     expect(template.headers()['content-type']).toContain('spreadsheet');
     expect((await template.body()).length).toBeGreaterThan(1000);

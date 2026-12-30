@@ -28,10 +28,10 @@ class SessionRevocationTests extends AbstractApiTest {
         MockHttpSession another = login("10003", "Emp123456");
         MockHttpSession admin = login("10001", "Admin1234");
 
-        adminPost(admin, "/api/admin/users/status?id=" + userId(), "{\"status\":\"DISABLED\"}");
+        adminPost(admin, "/api/int/admin/users/status?id=" + userId(), "{\"status\":\"DISABLED\"}");
         assertRevoked(employee);
 
-        adminPost(admin, "/api/admin/users/status?id=" + userId(), "{\"status\":\"ACTIVE\"}");
+        adminPost(admin, "/api/int/admin/users/status?id=" + userId(), "{\"status\":\"ACTIVE\"}");
         assertRevoked(another);
     }
 
@@ -40,11 +40,11 @@ class SessionRevocationTests extends AbstractApiTest {
         MockHttpSession employee = login("10003", "Emp123456");
         MockHttpSession admin = login("10001", "Admin1234");
 
-        adminPost(admin, "/api/admin/users/reset-password?id=" + userId(), "{\"newPassword\":\"Another123\"}");
+        adminPost(admin, "/api/int/admin/users/reset-password?id=" + userId(), "{\"newPassword\":\"Another123\"}");
 
         assertRevoked(employee);
-        mockMvc.perform(get("/api/auth/me").session(login("10003", "Another123"))).andExpect(status().isOk());
-        mockMvc.perform(get("/api/auth/me").session(admin)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/ext/auth/me").session(login("10003", "Another123"))).andExpect(status().isOk());
+        mockMvc.perform(get("/api/ext/auth/me").session(admin)).andExpect(status().isOk());
     }
 
     @Test
@@ -52,12 +52,12 @@ class SessionRevocationTests extends AbstractApiTest {
         MockHttpSession current = login("10003", "Emp123456");
         MockHttpSession other = login("10003", "Emp123456");
 
-        mockMvc.perform(post("/api/auth/change-password").session(current)
+        mockMvc.perform(post("/api/int/auth/change-password").session(current)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"oldPassword\":\"Emp123456\",\"newPassword\":\"Another123\"}"))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(get("/api/auth/me").session(current)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/ext/auth/me").session(current)).andExpect(status().isOk());
         assertRevoked(other);
     }
 
@@ -65,14 +65,14 @@ class SessionRevocationTests extends AbstractApiTest {
     void roleChangeAppliesToTheNextRequest() throws Exception {
         MockHttpSession employee = login("10003", "Emp123456");
         MockHttpSession admin = login("10001", "Admin1234");
-        mockMvc.perform(get("/api/admin/users").session(employee)).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/int/admin/users").session(employee)).andExpect(status().isForbidden());
 
         SysUser user = userMapper.selectById(userId());
         user.setRoleId(userMapper.selectOne(Wrappers.<SysUser>lambdaQuery().eq(SysUser::getEmployeeNo, "10001"))
                 .getRoleId());
-        adminPost(admin, "/api/admin/users/update?id=" + user.getId(), json(user));
+        adminPost(admin, "/api/int/admin/users/update?id=" + user.getId(), json(user));
 
-        mockMvc.perform(get("/api/admin/users").session(employee)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/int/admin/users").session(employee)).andExpect(status().isOk());
     }
 
     private void adminPost(MockHttpSession admin, String path, String body) throws Exception {
@@ -81,7 +81,7 @@ class SessionRevocationTests extends AbstractApiTest {
     }
 
     private void assertRevoked(MockHttpSession session) throws Exception {
-        mockMvc.perform(get("/api/auth/me").session(session))
+        mockMvc.perform(get("/api/ext/auth/me").session(session))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("登录已失效，请重新登录"));
     }

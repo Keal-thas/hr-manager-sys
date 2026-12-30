@@ -28,9 +28,9 @@ bash scripts/agent-check.sh full
 
 ```text
 /api/health
-/api/auth/login
-/api/dashboard
-/api/admin/attendance/template
+/api/int/auth/login
+/api/int/dashboard
+/api/int/admin/attendance/template
 ```
 
 ## 3. 自动构建和 GitHub Release

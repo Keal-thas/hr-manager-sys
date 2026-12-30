@@ -12,8 +12,8 @@ export default function AdminDepartments() {
 
   const load = async () => {
     const [nextTree, flat] = await Promise.all([
-      api.get('/admin/departments/tree'),
-      api.get('/admin/departments')
+      api.get('/int/admin/departments/tree'),
+      api.get('/int/admin/departments')
     ]);
     setTree(nextTree);
     setDepartments(flat);
@@ -37,9 +37,9 @@ export default function AdminDepartments() {
 
   const save = async (values) => {
     if (editing) {
-      await api.post('/admin/departments/update', values, { params: { id: editing.id } });
+      await api.post('/int/admin/departments/update', values, { params: { id: editing.id } });
     } else {
-      await api.post('/admin/departments', values);
+      await api.post('/int/admin/departments', values);
     }
     message.success('部门已保存');
     setOpen(false);
@@ -47,7 +47,7 @@ export default function AdminDepartments() {
   };
 
   const remove = async (id) => {
-    await api.post('/admin/departments/delete', null, { params: { id } });
+    await api.post('/int/admin/departments/delete', null, { params: { id } });
     message.success('部门已删除');
     load();
   };

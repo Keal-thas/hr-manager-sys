@@ -14,7 +14,7 @@ const defaultMonth = today.getMonth() === 0 ? 12 : today.getMonth();
 
 export default function AdminAttendance() {
   const columns = useAttendanceColumns();
-  const batches = usePagedList('/admin/attendance/batches');
+  const batches = usePagedList('/int/admin/attendance/batches');
   const [filters, setFilters] = useState({});
   const [fileList, setFileList] = useState([]);
   const [uploading, setUploading] = useState(false);
@@ -33,7 +33,7 @@ export default function AdminAttendance() {
     formData.append('file', fileList[0].originFileObj);
     setUploading(true);
     try {
-      await api.post('/admin/attendance/upload', formData, { timeout: BATCH_TIMEOUT });
+      await api.post('/int/admin/attendance/upload', formData, { timeout: BATCH_TIMEOUT });
       message.success('上传成功');
       setFileList([]);
       batches.search({});
@@ -43,7 +43,7 @@ export default function AdminAttendance() {
   };
 
   const remind = async (batch, type) => {
-    const result = await api.post('/admin/attendance/batches/remind', null, { params: { id: batch.id, type }, timeout: BATCH_TIMEOUT });
+    const result = await api.post('/int/admin/attendance/batches/remind', null, { params: { id: batch.id, type }, timeout: BATCH_TIMEOUT });
     message.success(`已发送 ${result.count} 条提醒`);
   };
 
@@ -89,8 +89,8 @@ export default function AdminAttendance() {
           </Form.Item>
           <Form.Item>
             <Space>
-              <Button icon={<DownloadOutlined />} onClick={() => openDownload('/admin/attendance/template')}>考勤模板</Button>
-              <Button icon={<DownloadOutlined />} onClick={() => openDownload('/admin/attendance/penalty-template')}>异常模板</Button>
+              <Button icon={<DownloadOutlined />} onClick={() => openDownload('/int/admin/attendance/template')}>考勤模板</Button>
+              <Button icon={<DownloadOutlined />} onClick={() => openDownload('/int/admin/attendance/penalty-template')}>异常模板</Button>
             </Space>
           </Form.Item>
         </Form>
@@ -143,7 +143,7 @@ export default function AdminAttendance() {
                       <Button size="small" danger onClick={() => remind(row, 'ABNORMAL')}>异常提醒</Button>
                     </>
                   ) : null}
-                  <Button size="small" onClick={() => openDownload(`/admin/attendance/batches/export?id=${row.id}`)}>导出</Button>
+                  <Button size="small" onClick={() => openDownload(`/int/admin/attendance/batches/export?id=${row.id}`)}>导出</Button>
                 </Space>
               )
             }

@@ -32,7 +32,7 @@ import java.util.List;
 
 @Tag(name = "通知管理", description = "需要 admin-notice 权限")
 @RestController
-@RequestMapping("/api/admin")
+@RequestMapping("/api/int/admin")
 @RequiredArgsConstructor
 public class NoticeAdminController {
 

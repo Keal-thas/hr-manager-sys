@@ -8,7 +8,7 @@ export default function Profile() {
   const [passwordForm] = Form.useForm();
 
   const load = async () => {
-    const data = await api.get('/my/profile');
+    const data = await api.get('/ext/my/profile');
     setProfile(data);
     profileForm.setFieldsValue({
       phone: data.user?.phone,
@@ -21,7 +21,7 @@ export default function Profile() {
   }, []);
 
   const saveProfile = async (values) => {
-    const data = await api.post('/my/profile', values);
+    const data = await api.post('/ext/my/profile', values);
     setProfile(data);
     message.success('个人资料已保存');
   };
@@ -31,7 +31,7 @@ export default function Profile() {
       message.warning('两次输入的新密码不一致');
       return;
     }
-    await api.post('/auth/change-password', {
+    await api.post('/int/auth/change-password', {
       oldPassword: values.oldPassword,
       newPassword: values.newPassword
     });

@@ -14,7 +14,7 @@
 
 ```text
 wx.qy.login -> code
-POST /api/auth/wecom-login {code}   (oauth 默认 false, 即小程序 code)
+POST /api/ext/auth/wecom-login {code}   (oauth 默认 false, 即小程序 code)
   后端调企微 jscode2session 换成员 UserID
   按 sys_user.wecom_user_id 找员工, 没有时按工号 (use-employee-no-fallback)
   建立会话

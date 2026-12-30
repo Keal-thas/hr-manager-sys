@@ -15,7 +15,7 @@ export default function AttendanceDetail({ batchId, onBack, onSign }) {
 
   useEffect(() => {
     // 打开明细即视为已阅读
-    api.get('/my/attendance/detail', { params: { batchId } }).then(setRecord);
+    api.get('/ext/my/attendance/detail', { params: { batchId } }).then(setRecord);
   }, [batchId]);
 
   if (!record) {

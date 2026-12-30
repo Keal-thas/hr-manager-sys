@@ -28,7 +28,7 @@ import javax.servlet.http.HttpSession;
 
 @Tag(name = "认证", description = "登录, 退出和密码")
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping("/api")
 @RequiredArgsConstructor
 public class AuthController {
 
@@ -37,7 +37,7 @@ public class AuthController {
 
     @Operation(summary = "登录", description = "成功后写入会话 Cookie. 连续 5 次密码错误锁定 15 分钟.")
     @SecurityRequirements
-    @PostMapping("/login")
+    @PostMapping("/int/auth/login")
     public ApiResponse<LoginResult> login(@RequestBody LoginRequest body, HttpServletRequest request) {
         return ApiResponse.ok(startSession(request,
                 authService.login(Req.trim(body.getEmployeeNo()), Req.trim(body.getPassword()))));
@@ -45,14 +45,14 @@ public class AuthController {
 
     @Operation(summary = "企业微信免密登录", description = "用企微授权 code (H5 网页授权或小程序 wx.qy.login) 换成员 UserID 并登录, 不需要密码. 需要启用并配置企业微信.")
     @SecurityRequirements
-    @PostMapping("/wecom-login")
+    @PostMapping("/ext/auth/wecom-login")
     public ApiResponse<LoginResult> wecomLogin(@RequestBody WeComLoginRequest body, HttpServletRequest request) {
         return ApiResponse.ok(startSession(request, weComLoginService.login(Req.trim(body.getCode()), body.isOauth())));
     }
 
     @Operation(summary = "企业微信网页授权入口", description = "返回授权跳转地址; 企业微信未启用时 data 为空, 前端改用工号密码登录.")
     @SecurityRequirements
-    @GetMapping("/wecom-entry")
+    @GetMapping("/ext/auth/wecom-entry")
     public ApiResponse<String> wecomEntry(@RequestParam String redirectUri) {
         return ApiResponse.ok(weComLoginService.oauthUrl(redirectUri));
     }
@@ -68,7 +68,7 @@ public class AuthController {
 
     @Operation(summary = "退出登录")
     @SecurityRequirements
-    @PostMapping("/logout")
+    @PostMapping("/int/auth/logout")
     public ApiResponse<Void> logout(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
         if (session != null) {
@@ -78,13 +78,13 @@ public class AuthController {
     }
 
     @Operation(summary = "当前用户信息")
-    @GetMapping("/me")
+    @GetMapping("/ext/auth/me")
     public ApiResponse<CurrentUser> me(HttpServletRequest request) {
         return ApiResponse.ok(authService.me(SessionUtil.current(request)));
     }
 
     @Operation(summary = "修改本人密码", description = "新密码不能与原密码或初始密码相同.")
-    @PostMapping("/change-password")
+    @PostMapping("/int/auth/change-password")
     public ApiResponse<Void> changePassword(@RequestBody ChangePasswordRequest body, HttpServletRequest request) {
         LoginUser loginUser = SessionUtil.current(request);
         int sessionVersion = authService.changePassword(loginUser.getId(), Req.trim(body.getOldPassword()), Req.trim(body.getNewPassword()));

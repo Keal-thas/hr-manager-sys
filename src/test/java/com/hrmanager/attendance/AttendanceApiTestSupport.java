@@ -81,7 +81,7 @@ abstract class AttendanceApiTestSupport extends AbstractApiTest {
 
     protected ResultActions upload(MockHttpSession session, YearMonth yearMonth, String mode, byte[] content)
             throws Exception {
-        return mockMvc.perform(multipart("/api/admin/attendance/upload")
+        return mockMvc.perform(multipart("/api/int/admin/attendance/upload")
                 .file(XlsxFixture.multipart("attendance.xlsx", content))
                 .param("year", String.valueOf(yearMonth.getYear()))
                 .param("month", String.valueOf(yearMonth.getMonthValue()))
@@ -91,7 +91,7 @@ abstract class AttendanceApiTestSupport extends AbstractApiTest {
 
     protected ResultActions uploadPenalties(MockHttpSession session, Long batchId, byte[] content)
             throws Exception {
-        return mockMvc.perform(multipart("/api/admin/attendance/batches/penalties/upload?batchId=" + batchId)
+        return mockMvc.perform(multipart("/api/int/admin/attendance/batches/penalties/upload?batchId=" + batchId)
                 .file(XlsxFixture.multipart("penalty.xlsx", content))
                 .session(session));
     }

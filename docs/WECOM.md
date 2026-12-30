@@ -11,7 +11,7 @@
 通知发布
 ```
 
-员工自助 (企微身份自动登录, 查看考勤, 手写签字) 已有两种形态, 共用 `POST /api/auth/wecom-login`:
+员工自助 (企微身份自动登录, 查看考勤, 手写签字) 已有两种形态, 共用 `POST /api/ext/auth/wecom-login`:
 
 - H5 手机页 `web/mobile.html` (当前推荐): 企微网页授权跳转带回 `code`, 后端用 `cgi-bin/auth/getuserinfo` 换成员 UserID. 技术栈和管理端一致, 本机浏览器就能预览. 配置要求: 应用的可信域名设为前端域名, 授权跳转地址是 `https://<域名>/mobile.html`.
 - 小程序 `miniapp/` (原型, 备选): 用 `jscode2session` 换 UserID, 见 [miniapp/README.md](../miniapp/README.md).
@@ -171,8 +171,8 @@ reject=CallerRunsPolicy
 生产建议:
 
 - 同一条通知发给很多人时, 企微的发送接口支持一次传入多个接收人, 可以合并请求, 大幅减少调用次数 (现在是每人一次, 5000 人约 5000 次调用)
-- 监控 `wecom_task` 的 DEAD 数量和 `wecom_message_log` 的失败率; 管理端 `GET /api/admin/wecom/status` 返回待发和死信条数
-- 排除故障 (如企微配置, 网络) 后, 用 `POST /api/admin/wecom/tasks/retry-dead` 把死信放回队列重发
+- 监控 `wecom_task` 的 DEAD 数量和 `wecom_message_log` 的失败率; 管理端 `GET /api/int/admin/wecom/status` 返回待发和死信条数
+- 排除故障 (如企微配置, 网络) 后, 用 `POST /api/int/admin/wecom/tasks/retry-dead` 把死信放回队列重发
 
 ## 7.1 推送任务表和参数
 
@@ -213,14 +213,14 @@ wecom_message_log
 查询接口:
 
 ```text
-GET /api/admin/wecom/logs?page=1&size=10
+GET /api/int/admin/wecom/logs?page=1&size=10
 ```
 
 ## 9. 管理接口
 
 ```text
-GET /api/admin/wecom/status
-GET /api/admin/wecom/logs?page=1&size=10
+GET /api/int/admin/wecom/status
+GET /api/int/admin/wecom/logs?page=1&size=10
 ```
 
 `status` 返回:
@@ -240,7 +240,7 @@ GET /api/admin/wecom/logs?page=1&size=10
 权限:
 
 ```text
-/api/admin/wecom/**  -> admin-notice
+/api/int/admin/wecom/**  -> admin-notice
 ```
 
 管理员和 HR 可以查看, 普通员工 403.
@@ -405,8 +405,8 @@ web/src/
 需要新增:
 
 ```text
-/api/auth/wecom/authorize
-/api/auth/wecom/callback
+/api/ext/auth/wecom/authorize
+/api/ext/auth/wecom/callback
 ```
 
 注意:

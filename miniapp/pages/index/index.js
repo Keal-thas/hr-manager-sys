@@ -15,7 +15,7 @@ Page({
       .then((result) => {
         const user = result.user
         this.setData({ name: user.name, department: user.departmentName })
-        return api.get('/api/my/attendance/history?page=1&size=20')
+        return api.get('/api/ext/my/attendance/history?page=1&size=20')
       })
       .then((page) => {
         const items = page.records.map((r) => ({

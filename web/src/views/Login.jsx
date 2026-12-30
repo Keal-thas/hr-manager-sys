@@ -9,7 +9,7 @@ export default function Login({ onLogin }) {
   const submit = async (values) => {
     setLoading(true);
     try {
-      const data = await api.post('/auth/login', values);
+      const data = await api.post('/int/auth/login', values);
       onLogin(data);
     } finally {
       setLoading(false);

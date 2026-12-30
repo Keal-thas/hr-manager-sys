@@ -21,7 +21,7 @@ import java.util.List;
 
 @Tag(name = "角色管理", description = "需要 admin-role 权限")
 @RestController
-@RequestMapping("/api/admin/roles")
+@RequestMapping("/api/int/admin/roles")
 @RequiredArgsConstructor
 public class RoleController {
 

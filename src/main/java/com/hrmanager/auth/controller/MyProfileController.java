@@ -20,7 +20,7 @@ import javax.servlet.http.HttpServletRequest;
 
 @Tag(name = "个人中心", description = "本人资料")
 @RestController
-@RequestMapping("/api/my/profile")
+@RequestMapping("/api/ext/my/profile")
 @RequiredArgsConstructor
 public class MyProfileController {
 

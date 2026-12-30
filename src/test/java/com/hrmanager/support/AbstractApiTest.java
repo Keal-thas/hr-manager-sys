@@ -35,7 +35,7 @@ public abstract class AbstractApiTest {
 
     protected MockHttpSession login(String employeeNo, String password) throws Exception {
         String body = objectMapper.writeValueAsString(new LoginRequest(employeeNo, password));
-        MvcResult result = mockMvc.perform(post("/api/auth/login")
+        MvcResult result = mockMvc.perform(post("/api/int/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk())

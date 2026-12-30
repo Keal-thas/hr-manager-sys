@@ -25,14 +25,14 @@ class WeComLoginApiTests extends AbstractApiTest {
         // 种子用户没有填企微 UserID, 按工号回退匹配
         when(weComClient.userIdOfLoginCode("code-1")).thenReturn("10001");
 
-        MockHttpSession session = (MockHttpSession) mockMvc.perform(post("/api/auth/wecom-login")
+        MockHttpSession session = (MockHttpSession) mockMvc.perform(post("/api/ext/auth/wecom-login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"code\":\"code-1\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.user.employeeNo").value("10001"))
                 .andReturn().getRequest().getSession();
 
-        mockMvc.perform(get("/api/auth/me").session(session))
+        mockMvc.perform(get("/api/ext/auth/me").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.user.employeeNo").value("10001"));
     }
@@ -41,7 +41,7 @@ class WeComLoginApiTests extends AbstractApiTest {
     void unboundWecomUserIsRejected() throws Exception {
         when(weComClient.userIdOfLoginCode("code-2")).thenReturn("nobody");
 
-        mockMvc.perform(post("/api/auth/wecom-login")
+        mockMvc.perform(post("/api/ext/auth/wecom-login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"code\":\"code-2\"}"))
                 .andExpect(jsonPath("$.code").value(1))
@@ -50,7 +50,7 @@ class WeComLoginApiTests extends AbstractApiTest {
 
     @Test
     void missingCodeIsRejected() throws Exception {
-        mockMvc.perform(post("/api/auth/wecom-login")
+        mockMvc.perform(post("/api/ext/auth/wecom-login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(jsonPath("$.message").value("缺少企业微信登录 code"));
@@ -60,7 +60,7 @@ class WeComLoginApiTests extends AbstractApiTest {
     void h5OauthCodeLogsIn() throws Exception {
         when(weComClient.userIdOfOAuthCode("code-3")).thenReturn("10001");
 
-        mockMvc.perform(post("/api/auth/wecom-login")
+        mockMvc.perform(post("/api/ext/auth/wecom-login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"code\":\"code-3\",\"oauth\":true}"))
                 .andExpect(jsonPath("$.data.user.employeeNo").value("10001"));
@@ -68,7 +68,7 @@ class WeComLoginApiTests extends AbstractApiTest {
 
     @Test
     void entryHasNoUrlWhenWecomIsOff() throws Exception {
-        mockMvc.perform(get("/api/auth/wecom-entry").param("redirectUri", "https://hr.example.com/mobile.html"))
+        mockMvc.perform(get("/api/ext/auth/wecom-entry").param("redirectUri", "https://hr.example.com/mobile.html"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").doesNotExist());
     }

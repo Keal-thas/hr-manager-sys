@@ -62,7 +62,7 @@ class LoginLockoutPersistenceTests extends AbstractApiTest {
             wrongLogin();
         }
 
-        mockMvc.perform(post("/api/admin/users/reset-password?id=" + find().getId())
+        mockMvc.perform(post("/api/int/admin/users/reset-password?id=" + find().getId())
                         .session(login("10001", "Admin1234"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"newPassword\":\"Another123\"}"))
@@ -75,7 +75,7 @@ class LoginLockoutPersistenceTests extends AbstractApiTest {
         Map<String, String> body = new HashMap<>();
         body.put("employeeNo", EMPLOYEE_NO);
         body.put("password", "WrongPass1");
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/int/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(body)))
                 .andExpect(status().isBadRequest());

@@ -20,7 +20,7 @@ import java.util.List;
 
 @Tag(name = "部门管理", description = "需要 admin-dept 权限")
 @RestController
-@RequestMapping("/api/admin/departments")
+@RequestMapping("/api/int/admin/departments")
 @RequiredArgsConstructor
 public class DepartmentController {
 

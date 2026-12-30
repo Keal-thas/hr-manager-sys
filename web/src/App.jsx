@@ -26,7 +26,7 @@ export default function App() {
   const [passwordForm] = Form.useForm();
 
   useEffect(() => {
-    api.get('/auth/me')
+    api.get('/ext/auth/me')
       .then(setSession)
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -51,7 +51,7 @@ export default function App() {
 
   const logout = async () => {
     try {
-      await api.post('/auth/logout');
+      await api.post('/int/auth/logout');
     } finally {
       setSession(null);
     }
@@ -62,11 +62,11 @@ export default function App() {
       message.warning('两次输入的新密码不一致');
       return;
     }
-    await api.post('/auth/change-password', {
+    await api.post('/int/auth/change-password', {
       oldPassword: values.oldPassword,
       newPassword: values.newPassword
     });
-    const data = await api.get('/auth/me');
+    const data = await api.get('/ext/auth/me');
     setSession(data);
     message.success('密码已修改');
   };

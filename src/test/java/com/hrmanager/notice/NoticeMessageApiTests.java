@@ -27,7 +27,7 @@ class NoticeMessageApiTests extends AbstractApiTest {
         MockHttpSession admin = login("10001", "Admin1234");
         String title = "测试全员通知";
 
-        mockMvc.perform(post("/api/admin/notices")
+        mockMvc.perform(post("/api/int/admin/notices")
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"" + title + "\",\"content\":\"通知内容\",\"targetType\":\"ALL\"}"))
@@ -35,7 +35,7 @@ class NoticeMessageApiTests extends AbstractApiTest {
                 .andExpect(jsonPath("$.data.targetCount").value(4));
 
         MockHttpSession employee = login("10003", "Emp123456");
-        mockMvc.perform(get("/api/my/messages")
+        mockMvc.perform(get("/api/ext/my/messages")
                         .session(employee)
                         .param("type", "NOTICE")
                         .param("status", "UNREAD")
@@ -48,7 +48,7 @@ class NoticeMessageApiTests extends AbstractApiTest {
     void publishRequiresTitle() throws Exception {
         MockHttpSession admin = login("10001", "Admin1234");
 
-        mockMvc.perform(post("/api/admin/notices")
+        mockMvc.perform(post("/api/int/admin/notices")
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"content\":\"通知内容\",\"targetType\":\"ALL\"}"))
@@ -60,14 +60,14 @@ class NoticeMessageApiTests extends AbstractApiTest {
     void employeeCanMarkAllMessagesRead() throws Exception {
         MockHttpSession employee = login("10003", "Emp123456");
 
-        mockMvc.perform(get("/api/my/messages/unread-count").session(employee))
+        mockMvc.perform(get("/api/ext/my/messages/unread-count").session(employee))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.count").value(org.hamcrest.Matchers.greaterThan(0)));
 
-        mockMvc.perform(post("/api/my/messages/read-all").session(employee))
+        mockMvc.perform(post("/api/ext/my/messages/read-all").session(employee))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(get("/api/my/messages/unread-count").session(employee))
+        mockMvc.perform(get("/api/ext/my/messages/unread-count").session(employee))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.count").value(0));
     }
@@ -77,7 +77,7 @@ class NoticeMessageApiTests extends AbstractApiTest {
         MockHttpSession admin = login("10001", "Admin1234");
         String title = "测试模板";
 
-        MvcResult created = mockMvc.perform(post("/api/admin/templates")
+        MvcResult created = mockMvc.perform(post("/api/int/admin/templates")
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"" + title + "\",\"content\":\"模板内容\"}"))
@@ -86,16 +86,16 @@ class NoticeMessageApiTests extends AbstractApiTest {
                 .andReturn();
         Integer templateId = JsonPath.read(created.getResponse().getContentAsString(StandardCharsets.UTF_8), "$.data.id");
 
-        MvcResult listed = mockMvc.perform(get("/api/admin/templates").session(admin))
+        MvcResult listed = mockMvc.perform(get("/api/int/admin/templates").session(admin))
                 .andExpect(status().isOk())
                 .andReturn();
         List<String> titles = JsonPath.read(listed.getResponse().getContentAsString(StandardCharsets.UTF_8), "$.data[*].title");
         assertTrue(titles.contains(title));
 
-        mockMvc.perform(post("/api/admin/templates/disable?id=" + templateId).session(admin))
+        mockMvc.perform(post("/api/int/admin/templates/disable?id=" + templateId).session(admin))
                 .andExpect(status().isOk());
 
-        MvcResult afterDelete = mockMvc.perform(get("/api/admin/templates").session(admin))
+        MvcResult afterDelete = mockMvc.perform(get("/api/int/admin/templates").session(admin))
                 .andExpect(status().isOk())
                 .andReturn();
         List<String> remaining = JsonPath.read(afterDelete.getResponse().getContentAsString(StandardCharsets.UTF_8), "$.data[*].title");

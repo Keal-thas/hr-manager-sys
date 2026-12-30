@@ -17,20 +17,20 @@ class AuthorizationApiTests extends AbstractApiTest {
     void employeeCanUseSelfServiceButNotAdminApis() throws Exception {
         MockHttpSession employee = login("10003", "Emp123456");
 
-        mockMvc.perform(get("/api/dashboard").session(employee))
+        mockMvc.perform(get("/api/int/dashboard").session(employee))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(get("/api/my/messages").session(employee))
+        mockMvc.perform(get("/api/ext/my/messages").session(employee))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(get("/api/admin/users").session(employee))
+        mockMvc.perform(get("/api/int/admin/users").session(employee))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value("无权限操作"));
 
-        mockMvc.perform(get("/api/admin/attendance/batches").session(employee))
+        mockMvc.perform(get("/api/int/admin/attendance/batches").session(employee))
                 .andExpect(status().isForbidden());
 
-        mockMvc.perform(get("/api/admin/wecom/status").session(employee))
+        mockMvc.perform(get("/api/int/admin/wecom/status").session(employee))
                 .andExpect(status().isForbidden());
     }
 
@@ -38,23 +38,23 @@ class AuthorizationApiTests extends AbstractApiTest {
     void hrCanUseHrMenusButNotRoleManagement() throws Exception {
         MockHttpSession hr = login("10002", "Hr123456");
 
-        mockMvc.perform(get("/api/admin/users").session(hr))
+        mockMvc.perform(get("/api/int/admin/users").session(hr))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(get("/api/admin/departments").session(hr))
+        mockMvc.perform(get("/api/int/admin/departments").session(hr))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(get("/api/admin/attendance/batches").session(hr))
+        mockMvc.perform(get("/api/int/admin/attendance/batches").session(hr))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(get("/api/admin/roles").session(hr))
+        mockMvc.perform(get("/api/int/admin/roles").session(hr))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value("无权限操作"));
 
-        mockMvc.perform(get("/api/admin/menus").session(hr))
+        mockMvc.perform(get("/api/int/admin/menus").session(hr))
                 .andExpect(status().isForbidden());
 
-        mockMvc.perform(get("/api/admin/wecom/status").session(hr))
+        mockMvc.perform(get("/api/int/admin/wecom/status").session(hr))
                 .andExpect(status().isOk());
     }
 
@@ -62,22 +62,22 @@ class AuthorizationApiTests extends AbstractApiTest {
     void adminCanUseAllAdminApis() throws Exception {
         MockHttpSession admin = login("10001", "Admin1234");
 
-        mockMvc.perform(get("/api/admin/roles").session(admin))
+        mockMvc.perform(get("/api/int/admin/roles").session(admin))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(get("/api/admin/menus").session(admin))
+        mockMvc.perform(get("/api/int/admin/menus").session(admin))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(get("/api/admin/users").session(admin))
+        mockMvc.perform(get("/api/int/admin/users").session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message", containsString("ok")));
 
-        mockMvc.perform(get("/api/admin/wecom/status").session(admin))
+        mockMvc.perform(get("/api/int/admin/wecom/status").session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.enabled").value(false))
                 .andExpect(jsonPath("$.data.ready").value(false));
 
-        mockMvc.perform(get("/api/admin/wecom/logs").session(admin))
+        mockMvc.perform(get("/api/int/admin/wecom/logs").session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.records").isArray());
     }

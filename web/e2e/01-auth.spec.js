@@ -39,7 +39,7 @@ test.describe('登录与会话', () => {
     await page.getByRole('button', { name: '退出' }).click();
 
     await expect(page.getByTestId('login-employee-no')).toBeVisible();
-    const me = await page.request.get('/api/auth/me');
+    const me = await page.request.get('/api/ext/auth/me');
     expect(me.status()).toBe(401);
   });
 });

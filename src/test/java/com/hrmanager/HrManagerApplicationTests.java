@@ -39,7 +39,7 @@ class HrManagerApplicationTests {
 
     @Test
     void adminCanLogin() throws Exception {
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/int/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"employeeNo\":\"10001\",\"password\":\"Admin1234\"}"))
                 .andExpect(status().isOk())
@@ -55,7 +55,7 @@ class HrManagerApplicationTests {
 
     @Test
     void wrongPasswordIsRejected() throws Exception {
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/int/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"employeeNo\":\"10001\",\"password\":\"wrong\"}"))
                 .andExpect(status().isBadRequest())

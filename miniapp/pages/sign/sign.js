@@ -62,7 +62,7 @@ Page({
       return
     }
     this.setData({ saving: true })
-    api.post('/api/my/attendance/confirm?batchId=' + this.data.batchId, {
+    api.post('/api/ext/my/attendance/confirm?batchId=' + this.data.batchId, {
       signatureImage: this.canvas.toDataURL('image/png'),
       agree: true
     })

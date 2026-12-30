@@ -22,7 +22,7 @@ import javax.servlet.http.HttpServletRequest;
 
 @Tag(name = "我的消息", description = "本人站内消息")
 @RestController
-@RequestMapping("/api/my/messages")
+@RequestMapping("/api/ext/my/messages")
 @RequiredArgsConstructor
 public class MyMessageController {
 

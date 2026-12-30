@@ -27,7 +27,7 @@ import javax.servlet.http.HttpServletRequest;
 
 @Tag(name = "首页", description = "首页概览")
 @RestController
-@RequestMapping("/api/dashboard")
+@RequestMapping("/api/int/dashboard")
 @RequiredArgsConstructor
 public class DashboardController {
 

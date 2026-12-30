@@ -26,7 +26,7 @@ import javax.servlet.http.HttpServletRequest;
 
 @Tag(name = "导入导出记录", description = "需要权限 admin-transfer")
 @RestController
-@RequestMapping("/api/admin/transfers")
+@RequestMapping("/api/int/admin/transfers")
 @RequiredArgsConstructor
 public class TransferLogController {
 

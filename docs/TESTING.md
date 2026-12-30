@@ -85,7 +85,7 @@ src/test/java/com/hrmanager/HrManagerApplicationTests.java
 src/test/java/com/hrmanager/auth/AuthApiTests.java
   /api/health 公开访问
   未登录访问受保护接口返回 401
-  登录后可读取 /api/auth/me
+  登录后可读取 /api/ext/auth/me
   登出后会话失效
   连续 5 次密码错误锁定账号
   弱密码和相同密码被拒绝
@@ -225,7 +225,7 @@ web/e2e/01-auth.spec.js
   未登录只能看到登录页
   错误密码不进入系统
   管理员登录后看到全部菜单和首页统计
-  退出后 /api/auth/me 返回 401
+  退出后 /api/ext/auth/me 返回 401
 
 web/e2e/02-employee-attendance.spec.js
   员工阅读考勤, 勾选同意, canvas 签名, 确认成功
@@ -398,7 +398,7 @@ PR 必须等 CI 通过.
 8. 查看我的考勤并签字确认
 9. 员工消息列表可读
 10. 管理员发布通知
-11. 退出后 /api/auth/me = 401
+11. 退出后 /api/ext/auth/me = 401
 ```
 
 ## 9. 已知缺口

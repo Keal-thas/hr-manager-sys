@@ -21,7 +21,7 @@ import java.util.List;
 
 @Tag(name = "通知模板", description = "需要 admin-template 权限")
 @RestController
-@RequestMapping("/api/admin")
+@RequestMapping("/api/int/admin")
 @RequiredArgsConstructor
 public class NoticeTemplateController {
 

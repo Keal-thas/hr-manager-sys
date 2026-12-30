@@ -16,8 +16,8 @@ Page({
   load() {
     const batchId = this.data.batchId
     Promise.all([
-      api.get('/api/my/attendance/detail?batchId=' + batchId),
-      api.get('/api/attendance/columns')
+      api.get('/api/ext/my/attendance/detail?batchId=' + batchId),
+      api.get('/api/ext/attendance/columns')
     ])
       .then((res) => {
         const record = res[0]

@@ -23,15 +23,15 @@ class JdbcSessionTests extends AbstractApiTest {
         Map<String, String> body = new HashMap<>();
         body.put("employeeNo", "10001");
         body.put("password", "Admin1234");
-        Cookie cookie = mockMvc.perform(post("/api/auth/login")
+        Cookie cookie = mockMvc.perform(post("/api/int/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(body)))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getCookie("SESSION");
         assertNotNull(cookie);
 
-        mockMvc.perform(get("/api/auth/me").cookie(cookie)).andExpect(status().isOk());
-        mockMvc.perform(post("/api/auth/logout").cookie(cookie)).andExpect(status().isOk());
-        mockMvc.perform(get("/api/auth/me").cookie(cookie)).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/ext/auth/me").cookie(cookie)).andExpect(status().isOk());
+        mockMvc.perform(post("/api/int/auth/logout").cookie(cookie)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/ext/auth/me").cookie(cookie)).andExpect(status().isUnauthorized());
     }
 }

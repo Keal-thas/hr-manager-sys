@@ -24,7 +24,7 @@ class AuthApiTests extends AbstractApiTest {
 
     @Test
     void protectedApiRequiresLogin() throws Exception {
-        mockMvc.perform(get("/api/dashboard"))
+        mockMvc.perform(get("/api/int/dashboard"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value(1))
                 .andExpect(jsonPath("$.message").value("未登录"));
@@ -34,7 +34,7 @@ class AuthApiTests extends AbstractApiTest {
     void loginReturnsSessionAndProfile() throws Exception {
         MockHttpSession session = login("10001", "Admin1234");
 
-        mockMvc.perform(get("/api/auth/me").session(session))
+        mockMvc.perform(get("/api/ext/auth/me").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
                 .andExpect(jsonPath("$.data.user.employeeNo").value("10001"))
@@ -46,17 +46,17 @@ class AuthApiTests extends AbstractApiTest {
     void logoutInvalidatesSession() throws Exception {
         MockHttpSession session = login("10001", "Admin1234");
 
-        mockMvc.perform(post("/api/auth/logout").session(session))
+        mockMvc.perform(post("/api/int/auth/logout").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0));
 
-        mockMvc.perform(get("/api/auth/me").session(session))
+        mockMvc.perform(get("/api/ext/auth/me").session(session))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     void wrongPasswordIsRejectedWithoutLocking() throws Exception {
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/int/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"employeeNo\":\"10004\",\"password\":\"wrong\"}"))
                 .andExpect(status().isBadRequest())
@@ -66,20 +66,20 @@ class AuthApiTests extends AbstractApiTest {
     @Test
     void fiveWrongPasswordsLockAccount() throws Exception {
         for (int attempt = 1; attempt <= 4; attempt++) {
-            mockMvc.perform(post("/api/auth/login")
+            mockMvc.perform(post("/api/int/auth/login")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"employeeNo\":\"10004\",\"password\":\"wrong\"}"))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.message").value("密码错误，请重新输入"));
         }
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/int/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"employeeNo\":\"10004\",\"password\":\"wrong\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("密码错误5次，请稍后再试"));
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/int/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"employeeNo\":\"10004\",\"password\":\"Emp123456\"}"))
                 .andExpect(status().isBadRequest())
@@ -90,7 +90,7 @@ class AuthApiTests extends AbstractApiTest {
     void changePasswordRejectsWeakPassword() throws Exception {
         MockHttpSession session = login("10003", "Emp123456");
 
-        mockMvc.perform(post("/api/auth/change-password")
+        mockMvc.perform(post("/api/int/auth/change-password")
                         .session(session)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"oldPassword\":\"Emp123456\",\"newPassword\":\"short\"}"))
@@ -102,7 +102,7 @@ class AuthApiTests extends AbstractApiTest {
     void changePasswordRejectsSamePassword() throws Exception {
         MockHttpSession session = login("10003", "Emp123456");
 
-        mockMvc.perform(post("/api/auth/change-password")
+        mockMvc.perform(post("/api/int/auth/change-password")
                         .session(session)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"oldPassword\":\"Emp123456\",\"newPassword\":\"Emp123456\"}"))

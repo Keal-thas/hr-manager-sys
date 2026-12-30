@@ -31,8 +31,8 @@ export default function MyAttendance() {
     setLoading(true);
     try {
       const [cur, hist] = await Promise.all([
-        api.get('/my/attendance/current', { params: { year: y, month: m } }),
-        api.get('/my/attendance/history?page=1&size=10')
+        api.get('/ext/my/attendance/current', { params: { year: y, month: m } }),
+        api.get('/ext/my/attendance/history?page=1&size=10')
       ]);
       setCurrent(cur);
       setHistory(hist.records || []);
@@ -49,13 +49,13 @@ export default function MyAttendance() {
 
   // 打开明细即视为已阅读, 同步刷新两处状态
   const openHistory = async (batchId) => {
-    setDetail(await api.get('/my/attendance/detail', { params: { batchId } }));
+    setDetail(await api.get('/ext/my/attendance/detail', { params: { batchId } }));
     await load();
   };
 
   const openSign = async () => {
     if (current && current.status !== 'CONFIRMED') {
-      const detail = await api.get('/my/attendance/detail', { params: { batchId: current.batchId } });
+      const detail = await api.get('/ext/my/attendance/detail', { params: { batchId: current.batchId } });
       setCurrent(detail);
     }
     setAgreed(false);
@@ -122,7 +122,7 @@ export default function MyAttendance() {
     const signatureImage = canvasRef.current.toDataURL('image/png');
     setSaving(true);
     try {
-      await api.post('/my/attendance/confirm', { signatureImage, agree: true }, { params: { batchId: current.batchId } });
+      await api.post('/ext/my/attendance/confirm', { signatureImage, agree: true }, { params: { batchId: current.batchId } });
       message.success('考勤确认成功');
       setOpen(false);
       await load();
