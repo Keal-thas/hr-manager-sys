@@ -16,7 +16,11 @@ export default defineConfig({
     baseURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    video: process.env.E2E_VIDEO || 'on'
+    video: process.env.E2E_VIDEO || 'on',
+    launchOptions: {
+      // 放慢每个操作, 录出来的视频更容易看; 传 E2E_SLOWMO=0 可关闭
+      slowMo: Number(process.env.E2E_SLOWMO || 300)
+    }
   },
   projects: [
     {

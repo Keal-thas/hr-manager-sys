@@ -86,7 +86,7 @@ web/playwright-report/index.html         Playwright HTML 报告
 web/test-results/                        E2E 失败截图, trace 和失败用例视频 video.webm
 ```
 
-Playwright 默认 `video: 'on'`, 所有用例都会保留视频 (测试视频很短, 一轮约 1-2 MB); 新一轮测试会覆盖旧报告目录. 需要节省磁盘时可以临时传 `E2E_VIDEO=retain-on-failure` 或 `E2E_VIDEO=off`.
+Playwright 默认 `video: 'on'`, 所有用例都会保留视频 (测试视频很短, 一轮约 1-2 MB); 新一轮测试会覆盖旧报告目录. 需要节省磁盘时可以临时传 `E2E_VIDEO=retain-on-failure` 或 `E2E_VIDEO=off`. 默认 `slowMo=300ms`, 每个操作会放慢 300ms, 视频更便于人工观看; 需要更快跑 CI 时可传 `E2E_SLOWMO=0`.
 
 后端 surefire 和 JaCoCo 报告在 Docker 数据卷 `hr-test_target` 里, 没有直接写宿主机 `target/`. 需要查看时复制出来:
 
