@@ -17,7 +17,7 @@ bash scripts/docker-test.sh
 
 ### 在 Linux 测试服务器上运行自动化测试
 
-测试服务器不需要安装 JDK, Node, MySQL 或浏览器, 只需要 Docker 和 git.
+测试服务器不需要安装 JDK, Node, MySQL 或浏览器, 只需要 Docker 和 git. 脚本不依赖 `flock`, macOS 上也可以直接执行.
 
 ### 首次准备
 
@@ -76,7 +76,7 @@ bash scripts/test-server.sh e2e
 */30 * * * * cd /opt/hr-manager-sys && git pull --ff-only >> logs/test-server-git.log 2>&1 && bash scripts/test-server.sh >> /var/log/hr-test-server.log 2>&1
 ```
 
-也可以使用 systemd timer. `scripts/test-server.sh` 自带 `flock`, 上一轮没结束时不会重复启动; 每次启动时也会自动删除 `logs/test-server-*.log` 中 60 天前的旧日志, 不需要额外配置日志清理任务.
+也可以使用 systemd timer. `scripts/test-server.sh` 使用 `mkdir` 原子锁, 上一轮没结束时不会重复启动; 每次启动时也会自动删除 `logs/test-server-*.log` 中 60 天前的旧日志, 不需要额外配置日志清理任务.
 
 ### 日志和报告
 
