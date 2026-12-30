@@ -43,7 +43,7 @@
 
 - [ ] 把用到的镜像推到 Harbor: `prom/prometheus`, `grafana/grafana`, `pgsty/silo`, 以及按需的 `grafana/loki`, `grafana/alloy`, `prom/node-exporter`, `prom/mysqld-exporter`; 版本见各 compose 文件.
 - [ ] 设置 `HRMS_IMAGE_REGISTRY`, 在 `ops/monitoring/.env` 和 `ops/storage/.env`.
-- [ ] Actuator 与业务共用 8080, 反向代理屏蔽 `/actuator/**`, 防火墙只允许监控机直接访问应用服务器的 8080.
+- [ ] Actuator 与业务共用 8080, 仅内网可达即可; 对外网关必须屏蔽 `/actuator/**`.
 - [ ] `ops/monitoring/targets.yml` 改成应用服务器内网地址 `<host>:8080`.
 - [ ] Grafana 管理员密码已设置; `HRMS_MONITORING_BIND` 按需改成内网地址, 不要对外.
 - [ ] 日志目录有足够空间 (滚动上限 5GB), Alloy 挂载同一目录.
@@ -106,7 +106,7 @@ gunzip -c backups/hr_manager-20261210-023000.sql.gz | mysql -h <host> -u <user> 
 | `/api/external/**` | 员工自助: `/api/external/my/**` (考勤, 消息, 资料), `/api/external/attendance/columns`, `/api/external/auth/wecom-*`, `/api/external/auth/me` | 是 | 是 |
 | `/api/internal/**` | 仅内网: `/api/internal/admin/**` (管理端), `/api/internal/auth/login`, `/api/internal/auth/logout`, `/api/internal/auth/change-password`, `/api/internal/dashboard`, `/api/internal/menus` | 是 | **否** |
 | `/api/health` | 存活探针 | 是 | **否**, 不经过对外网关 |
-| `/actuator/**` (与业务共用 8080) | 监控 | 只对监控机 | **否**, 反向代理/防火墙屏蔽 |
+| `/actuator/**` (与业务共用 8080) | 监控 | 内网所有人可访问 | **否**, 对外网关屏蔽 |
 | 接口文档 (springdoc) | 开发用, prod 已关闭 | 否 | **否** |
 | 对象存储, MySQL | 数据 | 只对应用服务器 | **否**. 签名图片走接口, 不发预签名链接 |
 

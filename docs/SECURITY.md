@@ -126,16 +126,15 @@
 
 生产要求:
 
-- 只在内网或管理网暴露
-- 反向代理限制来源 IP
-- Actuator 与业务共用 8080, 由反向代理屏蔽 `/actuator/**`, 防火墙只允许监控机直接访问应用服务器
+- 仅内网可达即可, 内网所有人可以访问
+- Actuator 与业务共用 8080, 对外网关必须屏蔽 `/actuator/**`
 - 不要把 Actuator 暴露到公网
 - 生产配置已将 `management.endpoint.health.show-details` 设为 `never`
 
 ## 10. 生产检查清单
 
 - 关闭或限制 Swagger UI
-- 限制 Actuator 暴露面, 只允许监控系统访问
+- 限制 Actuator 暴露面, 只允许内网访问, 对外网关屏蔽
 - 使用 HTTPS
 - 修改默认账号密码
 - 使用独立数据库账号, 最小权限; 账号密码通过 `HRMS_DB_USERNAME` / `HRMS_DB_PASSWORD` 环境变量注入
