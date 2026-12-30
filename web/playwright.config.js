@@ -16,7 +16,7 @@ export default defineConfig({
     baseURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    video: process.env.E2E_VIDEO || 'retain-on-failure'
+    video: process.env.E2E_VIDEO || 'on'
   },
   projects: [
     {

@@ -93,7 +93,7 @@ services:
     command: npx playwright test
     environment:
       E2E_BASE_URL: http://backend:18080
-      # 默认 retain-on-failure; 传 E2E_VIDEO=on 可保留所有用例视频用于演示
+      # 默认保留所有用例视频; 需要省空间时传 E2E_VIDEO=retain-on-failure 或 off
       E2E_VIDEO: ${E2E_VIDEO:-}
     volumes:
       - ../..:/src
