@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 
 export async function login(page, employeeNo, password) {
-  await page.goto('/');
+  await page.goto('/internal/index.html');
   await page.getByTestId('login-employee-no').fill(employeeNo);
   await page.getByTestId('login-password').fill(password);
   await page.getByTestId('login-submit').click();

@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "npm run build:internal && npm run build:external",
+    "build:internal": "BUILD_APP=internal vite build",
+    "build:external": "BUILD_APP=external vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "npm run build && playwright test",

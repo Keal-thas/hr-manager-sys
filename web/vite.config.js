@@ -19,35 +19,39 @@ function pageRoutes() {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), pageRoutes()],
-  server: {
-    port: 5173,
-    strictPort: true,
-    proxy: {
-      // 在容器里开发时用 VITE_API_PROXY 指向后端容器
-      '/api': process.env.VITE_API_PROXY || 'http://localhost:8080'
-    }
-  },
-  build: {
-    outDir: 'dist',
-    emptyOutDir: true,
-    chunkSizeWarningLimit: 1200,
-    rollupOptions: {
-      // 两个页面入口: 管理端 (index.html) 和企业微信里打开的手机页 (mobile.html)
-      input: { main: 'index.html', mobile: 'mobile.html' },
-      output: {
-        manualChunks(id) {
-          if (!id.includes('node_modules')) return;
-          if (id.includes('/antd/') || id.includes('@ant-design')) return 'antd';
-          if (id.includes('/react-dom/') || id.includes('/react/')) return 'react';
-          if (id.includes('/axios/')) return 'axios';
+export default defineConfig(({ command }) => {
+  const isExternal = process.env.BUILD_APP === 'external';
+  return {
+    base: command === 'serve' ? '/' : (isExternal ? '/external/' : '/internal/'),
+    plugins: [react(), pageRoutes()],
+    server: {
+      port: 5173,
+      strictPort: true,
+      proxy: {
+        // 在容器里开发时用 VITE_API_PROXY 指向后端容器
+        '/api': process.env.VITE_API_PROXY || 'http://localhost:8080'
+      }
+    },
+    build: {
+      outDir: isExternal ? 'dist/external' : 'dist/internal',
+      emptyOutDir: true,
+      chunkSizeWarningLimit: 1200,
+      rollupOptions: {
+        // 管理端和员工手机页分开构建, 静态资源也按入口分开目录
+        input: isExternal ? { mobile: 'mobile.html' } : { main: 'index.html' },
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return;
+            if (id.includes('/antd/') || id.includes('@ant-design')) return 'antd';
+            if (id.includes('/react-dom/') || id.includes('/react/')) return 'react';
+            if (id.includes('/axios/')) return 'axios';
+          }
         }
       }
+    },
+    test: {
+      environment: 'node',
+      include: ['src/**/*.test.js']
     }
-  },
-  test: {
-    environment: 'node',
-    include: ['src/**/*.test.js']
-  }
+  };
 });

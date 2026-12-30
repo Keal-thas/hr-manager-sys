@@ -3,14 +3,14 @@ import { login } from './support/auth';
 
 test.describe('登录与会话', () => {
   test('未登录时只能看到登录页', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/internal/index.html');
     await expect(page.getByTestId('login-employee-no')).toBeVisible();
     await expect(page.getByTestId('login-submit')).toBeVisible();
     await expect(page.getByTestId('dashboard-page')).toHaveCount(0);
   });
 
   test('密码错误不会进入系统', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/internal/index.html');
     await page.getByTestId('login-employee-no').fill('10001');
     await page.getByTestId('login-password').fill('WrongPass1');
     await page.getByTestId('login-submit').click();

@@ -8,7 +8,7 @@ if [ ! -d web/node_modules ]; then
   exit 1
 fi
 
-if [ ! -f web/dist/index.html ]; then
+if [ ! -f web/dist/internal/index.html ]; then
   echo "[e2e] frontend build missing, building"
   (cd web && npm run build)
 fi

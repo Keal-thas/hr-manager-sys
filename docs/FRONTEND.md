@@ -179,7 +179,8 @@ npm run build
 构建产物:
 
 ```text
-web/dist/
+web/dist/internal/index.html   管理端, 资源在 /internal/assets/**
+web/dist/external/mobile.html  员工手机页, 资源在 /external/assets/**
 ```
 
 不要手工编辑该目录, 不要提交到 git. 本地想让后端 8080 同时提供页面: `HRMS_WEB_DIR=file:/绝对路径/web/dist/` (末尾要有斜杠).
@@ -302,7 +303,7 @@ E2E 规划:
 
 ## 手机页 (企业微信 H5)
 
-页面 URI 是显式指定的: 管理端 `/internal/` 对应 `web/dist/index.html`, 员工手机页 `/external/` 对应 `web/dist/mobile.html`, 静态资源统一走 `/assets/**`. Nginx 不做 SPA 兜底, 其他前端路径返回 404.
+页面 URI 是显式指定的: 管理端 `/internal/` 对应 `web/dist/internal/index.html`, 员工手机页 `/external/` 对应 `web/dist/external/mobile.html`. 两次构建分别输出静态资源到 `/internal/assets/**` 和 `/external/assets/**`, 对外网关只暴露 `/external/` 和 `/external/assets/**`. Nginx 不做 SPA 兜底, 其他前端路径返回 404.
 
 `web/mobile.html` 是第二个页面入口, 代码在 `web/src/mobile/`, 给员工在企业微信里看考勤和签字用, 和管理端共用 `api.js` 和列定义, 不用 Ant Design 组件.
 

@@ -21,8 +21,13 @@ server {
     gzip on;
     gzip_types text/css application/javascript application/json image/svg+xml;
 
-    # 带内容哈希的资源可以长期缓存; 页面入口每次都要重新校验
-    location /assets/ {
+    # 前后端静态资源分开构建, 目录分开; 带内容哈希可长期缓存
+    location /internal/assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    location /external/assets/ {
         expires 1y;
         add_header Cache-Control "public, immutable";
     }
@@ -33,12 +38,12 @@ server {
 
     location = /internal/ {
         add_header Cache-Control "no-cache";
-        try_files /index.html =404;
+        try_files /internal/index.html =404;
     }
 
     location = /external/ {
         add_header Cache-Control "no-cache";
-        try_files /mobile.html =404;
+        try_files /external/mobile.html =404;
     }
 
     # Actuator 与业务共用 8080, 内网所有人可访问; 对外网关必须屏蔽 /actuator/**

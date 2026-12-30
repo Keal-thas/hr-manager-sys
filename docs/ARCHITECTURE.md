@@ -68,7 +68,7 @@ common <- user <- integration <- notice <- attendance <- dashboard, config
 
 `web/src` 下按 `views`, `layouts`, `components`, `api.js`, `theme.js` 组织, 没有路由库, 通过 `view` 状态切换页面. 树形菜单由 `/api/external/auth/me` 返回. 交互元素带 `data-testid`.
 
-前端页面 URI 显式指定: 管理端 `/internal/`, 员工手机页 `/external/`, 静态资源 `/assets/**`; Nginx 不做 SPA 兜底, 其他前端路径返回 404.
+前端页面 URI 显式指定: 管理端 `/internal/` + `/internal/assets/**`, 员工手机页 `/external/` + `/external/assets/**`; Nginx 不做 SPA 兜底, 其他前端路径返回 404.
 
 ## 可观测性
 
