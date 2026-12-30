@@ -39,7 +39,7 @@ public class AuthController {
 
     @Operation(summary = "登录", description = "成功后写入会话 Cookie. 连续 5 次密码错误锁定 15 分钟.")
     @SecurityRequirements
-    @PostMapping("/int/auth/login")
+    @PostMapping("/internal/auth/login")
     public ApiResponse<LoginResult> login(@RequestBody LoginRequest body, HttpServletRequest request) {
         return ApiResponse.ok(startSession(request,
                 authService.login(Req.trim(body.getEmployeeNo()), Req.trim(body.getPassword()))));
@@ -47,28 +47,28 @@ public class AuthController {
 
     @Operation(summary = "企业微信免密登录", description = "用企微授权 code (H5 网页授权或小程序 wx.qy.login) 换成员 UserID 并登录, 不需要密码. 需要启用并配置企业微信.")
     @SecurityRequirements
-    @PostMapping("/ext/auth/wecom-login")
+    @PostMapping("/external/auth/wecom-login")
     public ApiResponse<LoginResult> wecomLogin(@RequestBody WeComLoginRequest body, HttpServletRequest request) {
         return ApiResponse.ok(startSession(request, weComLoginService.login(Req.trim(body.getCode()), body.isOauth())));
     }
 
     @Operation(summary = "企业微信网页授权入口", description = "返回授权跳转地址; 企业微信未启用时 data 为空.")
     @SecurityRequirements
-    @GetMapping("/ext/auth/wecom-entry")
+    @GetMapping("/external/auth/wecom-entry")
     public ApiResponse<String> wecomEntry(@RequestParam String redirectUri) {
         return ApiResponse.ok(weComLoginService.oauthUrl(redirectUri));
     }
 
     @Operation(summary = "外网登录选项", description = "返回外网 H5 是否允许工号密码登录; 默认关闭, 仅测试或应急时由后端开关打开.")
     @SecurityRequirements
-    @GetMapping("/ext/auth/login-options")
+    @GetMapping("/external/auth/login-options")
     public ApiResponse<ExternalLoginOptions> loginOptions() {
         return ApiResponse.ok(new ExternalLoginOptions(weComLoginService.isExternalPasswordLoginEnabled()));
     }
 
     @Operation(summary = "外网工号密码登录", description = "仅当外网密码登录开关打开时可用; 默认关闭, 企业微信登录失败直接拒绝.")
     @SecurityRequirements
-    @PostMapping("/ext/auth/password-login")
+    @PostMapping("/external/auth/password-login")
     public ApiResponse<LoginResult> passwordLogin(@RequestBody LoginRequest body, HttpServletRequest request) {
         if (!weComLoginService.isExternalPasswordLoginEnabled()) {
             throw new BusinessException("工号密码登录未启用");
@@ -88,7 +88,7 @@ public class AuthController {
 
     @Operation(summary = "退出登录")
     @SecurityRequirements
-    @PostMapping("/int/auth/logout")
+    @PostMapping("/internal/auth/logout")
     public ApiResponse<Void> logout(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
         if (session != null) {
@@ -98,13 +98,13 @@ public class AuthController {
     }
 
     @Operation(summary = "当前用户信息")
-    @GetMapping("/ext/auth/me")
+    @GetMapping("/external/auth/me")
     public ApiResponse<CurrentUser> me(HttpServletRequest request) {
         return ApiResponse.ok(authService.me(SessionUtil.current(request)));
     }
 
     @Operation(summary = "修改本人密码", description = "新密码不能与原密码或初始密码相同.")
-    @PostMapping("/int/auth/change-password")
+    @PostMapping("/internal/auth/change-password")
     public ApiResponse<Void> changePassword(@RequestBody ChangePasswordRequest body, HttpServletRequest request) {
         LoginUser loginUser = SessionUtil.current(request);
         int sessionVersion = authService.changePassword(loginUser.getId(), Req.trim(body.getOldPassword()), Req.trim(body.getNewPassword()));
