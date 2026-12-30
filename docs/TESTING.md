@@ -86,7 +86,7 @@ web/playwright-report/index.html         Playwright HTML 报告
 web/test-results/                        E2E 失败截图, trace 和失败用例视频 video.webm
 ```
 
-Playwright 配置为 `video: 'retain-on-failure'`: 每个用例执行时都会录制, 通过用例的视频会被删除, 只保留失败用例的视频; 新一轮测试会覆盖旧报告目录.
+Playwright 配置为 `video: 'retain-on-failure'`: 每个用例执行时都会录制, 通过用例的视频会被删除, 只保留失败用例的视频; 新一轮测试会覆盖旧报告目录. 想临时保留所有用例视频做演示, 可以传 `E2E_VIDEO=on bash scripts/test-server.sh`.
 
 后端 surefire 和 JaCoCo 报告在 Docker 数据卷 `hr-test_target` 里, 没有直接写宿主机 `target/`. 需要查看时复制出来:
 
