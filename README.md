@@ -282,7 +282,7 @@ bash scripts/check.sh
 
 `check.sh` 会依次执行前端 `npm test`, 前端构建, 检查 `src/main/resources/static` 和 `web/dist` 没有被 git 跟踪, 最后执行后端 `mvn verify`.
 
-CI 在 `.github/workflows/ci.yml`, 打 `v*` tag 时由 `.github/workflows/release.yml` 自动构建并发布 jar. 依赖更新由 Dependabot 每周检查.
+CI 在 `.github/workflows/ci.yml`, 打 `v*` tag 时由 `.github/workflows/release.yml` 自动构建并发布 jar.
 
 ## 测试
 

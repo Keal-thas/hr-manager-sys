@@ -131,7 +131,6 @@ tests
 ```text
 .github/workflows/ci.yml        push / PR / 手动触发
 .github/workflows/release.yml   v* tag 自动发布
-.github/dependabot.yml          每周依赖更新
 .github/pull_request_template.md
 ```
 
