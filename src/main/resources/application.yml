@@ -10,6 +10,9 @@ server:
 spring:
   application:
     name: hr-manager-sys
+  profiles:
+    # 未显式指定 profile 时默认按本地开发环境运行
+    default: local
   task:
     scheduling:
       pool:
@@ -27,10 +30,6 @@ spring:
     import: "optional:file:ops/storage/.env[.properties]"
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
-    url: "jdbc:mysql://${HRMS_DB_HOST:localhost}:${HRMS_DB_PORT:3306}/${HRMS_DB_NAME:hr_dev}?${hrms.db.url-params}&createDatabaseIfNotExist=true"
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    username: ${HRMS_DB_USERNAME:root}
-    password: ${HRMS_DB_PASSWORD:}
     druid:
       initial-size: 5
       min-idle: 5

@@ -31,7 +31,7 @@ bash scripts/docker-local.sh purge          # 数据和依赖缓存全部删除 
 
 ## 说明
 
-- 环境定义在 `ops/local/docker-compose.yml`, 项目名 `hr-local`. 端口只绑本机.
+- 环境定义在 `ops/local/docker-compose.yml`, 项目名 `hr-local`. 端口只绑本机. 后端显式启用 `local` profile; 没有指定 profile 时 `application.yml` 的 `spring.profiles.default=local` 也会回退到本地配置.
 - 源码直接挂进容器: 改前端代码热更新; 改后端代码需要 `docker compose -f ops/local/docker-compose.yml restart backend`.
 - 编译产物 `target` 和 `node_modules` 放在数据卷里, 不会出现在宿主机目录.
 - 账号密码是本地固定值, 只能用于本机, 不要带到任何共享环境.

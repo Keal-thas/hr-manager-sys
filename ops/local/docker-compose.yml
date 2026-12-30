@@ -44,6 +44,7 @@ services:
     command: mvn -B -ntp -DskipTests spring-boot:run
     environment:
       <<: *app-env
+      SPRING_PROFILES_ACTIVE: local
       HRMS_DB_HOST: mysql
       HRMS_DB_PASSWORD: root
       # 灌入演示账号和考勤数据, 见 README
