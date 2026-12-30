@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import api from '../api';
+import api from './api';
 
 export default function SignPad({ batchId, onDone, onBack }) {
   const canvasRef = useRef(null);

@@ -1,15 +1,7 @@
-import axios from 'axios';
 import { message } from 'antd';
+import { createApi, REQUEST_TIMEOUT, BATCH_TIMEOUT } from '../shared/api';
 
-// 普通请求 30 秒; 批量导入, 批量发送这类操作按需求允许的 180 秒放宽, 见 docs/TIMEOUTS.md
-export const REQUEST_TIMEOUT = 30000;
-export const BATCH_TIMEOUT = 180000;
-
-const api = axios.create({
-  baseURL: '/api',
-  withCredentials: true,
-  timeout: REQUEST_TIMEOUT
-});
+export { REQUEST_TIMEOUT, BATCH_TIMEOUT };
 
 // 文件下载直接交给浏览器, 会话 Cookie 自动带上
 export const openDownload = (path) => window.open(`/api${path}`, '_blank');
@@ -38,6 +30,6 @@ export function handleError(error) {
   return Promise.reject(error);
 }
 
-api.interceptors.response.use(handleResponse, handleError);
+const api = createApi({ handleResponse, handleError });
 
 export default api;

@@ -31,3 +31,4 @@ body { margin: 0; background: #f5f6f8; color: #1f2329; font: 14px/1.5 -apple-sys
 .m-login h1 { margin: 0 0 4px; }
 .m-login input { display: block; width: 100%; margin-top: 12px; padding: 12px; font-size: 16px; border: 1px solid #d0d3d9; border-radius: 6px; }
 .m-login .m-btn { width: 100%; margin: 20px 0 0; }
+.m-toast { position: fixed; left: 50%; top: 20%; z-index: 999; display: none; max-width: 80%; padding: 10px 14px; color: #fff; text-align: center; background: rgba(0, 0, 0, .75); border-radius: 6px; transform: translateX(-50%); }

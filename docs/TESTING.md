@@ -199,7 +199,7 @@ src/test/java/com/hrmanager/integration/wecom/WeComNotifierTest.java
 ## 3. 前端自动化测试
 
 ```text
-web/src/api.test.js
+web/src/internal/api.test.js
 ```
 
 覆盖:

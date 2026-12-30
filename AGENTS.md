@@ -112,10 +112,10 @@ The Flyway migrations are the schema source of truth. Keep `docs/DATA-SCOPE.md` 
 
 ## Frontend
 
-- Use Ant Design components and existing `api` wrapper.
-- Keep layout and shared components in `web/src/layouts` and `web/src/components`.
+- Use Ant Design components and the existing `api` wrapper for the internal admin app.
+- Keep admin layout and components in `web/src/internal/layouts` and `web/src/internal/components`; employee H5 lives in `web/src/external/`; only pure logic shared by both goes in `web/src/shared/`. Do not put AntD, admin-only labels or constants in `external/` or `shared/`.
 - Add `data-testid` to interactive elements used by E2E.
-- Follow the design tokens in `web/src/theme.js`.
+- Follow the design tokens in `web/src/internal/theme.js`.
 - After changing frontend code, run:
   ```bash
   cd web && npm test && npm run build

@@ -31,7 +31,7 @@
 | | 一次调用总计 | 60 秒 | `hrms.storage.call-timeout-ms` | 含 SDK 内部重试 |
 | 企业微信 (公网) | 建立连接 | 3 秒 | `hrms.wecom.connect-timeout-ms` | 公网, 比内网放宽 |
 | | 读取 | 5 秒 | `hrms.wecom.read-timeout-ms` | 发送在异步线程里, 失败写发送日志 |
-| 前端 | 普通请求 | 30 秒 | `web/src/api.js` `REQUEST_TIMEOUT` | |
+| 前端 | 普通请求 | 30 秒 | `web/src/shared/api.js` `REQUEST_TIMEOUT` | |
 | | 批量请求 | 180 秒 | `BATCH_TIMEOUT` | 考勤上传, 催办, 异常清单上传, 通知发布, 接收人导入 |
 | 上传限制 | 单文件, 单请求 | 10MB | `spring.servlet.multipart` | 不是时间, 但决定批量耗时上限 |
 | 监控 | Prometheus 抓取间隔, 超时 | 15 秒, 10 秒 | `ops/monitoring/prometheus.yml` | |

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import api from '../api';
-import { attendanceStatus, formatTime } from '../labels';
-import { columnLabel, columnValue, useAttendanceColumns } from '../attendanceColumns';
+import api from './api';
+import { attendanceStatus, formatTime } from '../shared/attendance';
+import { columnLabel, columnValue, useAttendanceColumns } from './attendanceColumns';
 import StatusTag from './StatusTag';
 
 // 手机上只看有内容的项

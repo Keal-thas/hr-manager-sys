@@ -18,38 +18,54 @@ Playwright (E2E)
 
 ```text
 web/
-  index.html
-  vite.config.js            构建, 开发代理, Vitest 配置
-  playwright.config.js      E2E 配置和 webServer
+  index.html                     管理端入口
+  mobile.html                    员工 H5 入口
+  vite.config.js                 构建, 开发代理, Vitest 配置
+  playwright.config.js           E2E 配置和 webServer
   src/
-    main.jsx                React 入口, AntD locale 和 theme
-    App.jsx                 会话, 菜单, 视图切换, 初始密码弹窗
-    api.js                  Axios 实例和统一响应处理
-    theme.js                AntD 设计 token
-    labels.js               编码值的界面文字, 时间格式
-    attendanceColumns.js    考勤和处罚列定义 (来自后端)
-    hooks/
-      usePagedList.js       分页表格的查询和翻页
-    styles.css              全局设计变量, 布局和响应式
-    layouts/
-      AppLayout.jsx         侧栏, 顶部栏, 内容区
-    components/
-      ErrorBoundary.jsx     页面级错误兜底
-      CodeTag.jsx           按 labels.js 显示状态标签
-    views/
-      Login.jsx             登录页
-      Dashboard.jsx         首页统计
-      MyAttendance.jsx      我的考勤和手写签名
-      MyMessages.jsx        站内消息
-      Profile.jsx           个人资料和改密
-      AdminAttendance.jsx   考勤批次和上传
-      attendance/           考勤明细, 异常, 线下签字等弹窗
-      AdminNotices.jsx      通知发布
-      AdminTemplates.jsx    通知模板
-      AdminDepartments.jsx  部门
-      AdminRoles.jsx        角色
-      AdminUsers.jsx        用户
-      AdminTransfers.jsx    导入导出记录
+    internal/                    管理端专用代码, 仅内网构建
+      main.jsx                   React 入口, AntD locale 和 theme
+      App.jsx                    会话, 菜单, 视图切换, 初始密码弹窗
+      api.js                     AntD message 提示 + shared/api
+      theme.js                   AntD 设计 token
+      labels.js                  管理端界面文字和常量
+      attendanceColumns.js       管理端列查询 hook
+      hooks/
+        usePagedList.js          分页表格的查询和翻页
+      styles.css                 全局设计变量, 布局和响应式
+      layouts/
+        AppLayout.jsx            侧栏, 顶部栏, 内容区
+      components/
+        ErrorBoundary.jsx        页面级错误兜底
+        CodeTag.jsx              按 labels.js 显示状态标签
+      views/
+        Login.jsx                登录页
+        Dashboard.jsx            首页统计
+        MyAttendance.jsx         我的考勤和手写签名
+        MyMessages.jsx           站内消息
+        Profile.jsx              个人资料和改密
+        AdminAttendance.jsx      考勤批次和上传
+        attendance/              考勤明细, 异常, 线下签字等弹窗
+        AdminNotices.jsx         通知发布
+        AdminTemplates.jsx       通知模板
+        AdminDepartments.jsx     部门
+        AdminRoles.jsx           角色
+        AdminUsers.jsx           用户
+        AdminTransfers.jsx       导入导出记录
+    external/                    员工 H5 专用代码, 可对外构建, 不依赖 AntD
+      main.jsx
+      MobileApp.jsx
+      Entry.jsx
+      AttendanceList.jsx
+      AttendanceDetail.jsx
+      SignPad.jsx
+      StatusTag.jsx
+      mobile.css
+      api.js                     轻量提示 + shared/api
+      attendanceColumns.js       手机页列查询 hook
+    shared/                      两端共用的纯逻辑, 不依赖 UI 库
+      api.js                     Axios 基础实例和超时常量
+      attendance.js              考勤状态, 时间格式, 列 helper
   e2e/
     01-auth.spec.js
     02-employee-attendance.spec.js
@@ -85,7 +101,7 @@ App
 
 ## 4. 设计系统
 
-`src/theme.js` 定义 Ant Design token:
+`src/internal/theme.js` 定义 Ant Design token:
 
 ```text
 主色         #1769ff
@@ -243,35 +259,25 @@ web/test-results/
 两者都已加入 `.gitignore`.
 
 
-## 9. 企业微信 H5 规划 (未实现)
+## 9. 企业微信 H5
 
-当前前端只服务 PC 管理端和普通浏览器. 还没有企业微信内嵌 H5.
-
-如果后续接入, 原则是:
+员工自助 H5 已实现, 入口是 `web/mobile.html` 和 `/external/`:
 
 ```text
-共享 api.js, theme.js, 校验和业务组件
-独立 WeComLayout 和员工页面
-不把 AppLayout 和管理端宽表搬进企业微信
+web/src/external/    H5 页面, 不依赖 AntD
+web/src/internal/    PC 管理端
+web/src/shared/      两端共用的纯逻辑和 Axios 基础实例
 ```
 
-规划目录:
+当前 H5 页面包括: 考勤列表, 考勤明细, 手写签字. 消息通知, 个人资料, 修改密码等扩展页面仍待做.
 
-```text
-web/src/wecom/
-  WeComLayout.jsx
-  WeComHome.jsx
-  WeComAttendance.jsx
-  WeComMessages.jsx
-  WeComProfile.jsx
-```
-
-布局:
+布局原则:
 
 ```text
 手机企业微信    底部 Tab, 卡片, 全屏签名
 PC 企业微信     最大宽度 720-900, 居中, 卡片
 管理后台        保持现有侧栏和宽表
+```
 ```
 
 断点:
@@ -305,6 +311,6 @@ E2E 规划:
 
 页面 URI 是显式指定的: 管理端 `/internal/` 对应 `web/dist/internal/index.html`, 员工手机页 `/external/` 对应 `web/dist/external/mobile.html`. 两次构建分别输出静态资源到 `/internal/assets/**` 和 `/external/assets/**`, 对外网关只暴露 `/external/` 和 `/external/assets/**`. Nginx 不做 SPA 兜底, 其他前端路径返回 404.
 
-`web/mobile.html` 是第二个页面入口, 代码在 `web/src/mobile/`, 给员工在企业微信里看考勤和签字用, 和管理端共用 `api.js` 和列定义, 不用 Ant Design 组件.
+`web/mobile.html` 是第二个页面入口, 代码在 `web/src/external/`, 给员工在企业微信里看考勤和签字用. 它不依赖 Ant Design, 只使用 `shared/` 里的纯逻辑和自己的轻量 API 封装; 管理端代码在 `web/src/internal/`.
 
 打开流程 (`Entry.jsx`): 已有会话直接进; 带着企微的 `code` 跳回来就 `POST /api/external/auth/wecom-login`; 都没有就取 `GET /api/external/auth/wecom-entry` 的授权地址跳转. 企业微信未启用 (本机浏览器预览) 时返回空, 页面退回工号密码登录, 本机预览走内网登录 `POST /api/internal/auth/login` (对外网关不转发 `/api/internal/**`). 登录细节见 [WECOM.md](WECOM.md).

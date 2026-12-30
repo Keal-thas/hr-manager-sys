@@ -1,13 +1,7 @@
-// 接口返回的编码值与界面文字, 时间显示格式
-export const formatTime = (value) => (value ? String(value).replace('T', ' ').slice(0, 19) : '-');
+// 管理端界面文字和编码映射.
+export { formatTime, attendanceStatus } from '../shared/attendance';
 
 const entry = (text, color = 'default') => ({ text, color });
-
-export const attendanceStatus = {
-  UNREAD: entry('未阅读'),
-  READ: entry('已阅读', 'blue'),
-  CONFIRMED: entry('已确认', 'green')
-};
 
 export const batchStatus = { PUBLISHED: entry('已发布', 'green') };
 

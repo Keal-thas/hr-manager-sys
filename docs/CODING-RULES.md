@@ -36,7 +36,7 @@
 ## 前端
 
 - React 19 函数组件 + hooks, Ant Design 6.
-- 统一用 `web/src/api.js`, 不在组件里直接写 axios.
+- 统一用 `web/src/internal/api.js` 或 `web/src/external/api.js`, 不在组件里直接写 axios; 公共 axios 基础实例在 `web/src/shared/api.js`. 不要把管理端文案, 常量或 AntD 依赖放进 `shared/` 或 `external/`.
 - 新交互元素加 `data-testid`.
 - 分页表格用 `hooks/usePagedList`; 编码值的界面文字放 `labels.js`, 用 `CodeTag` 显示; 一个菜单一个页面组件.
 - `web/dist` 是构建产物, 不手工编辑, 不提交; 后端 jar 不含页面, 前端单独部署 (ADR-020).

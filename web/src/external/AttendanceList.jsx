@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import api from '../api';
-import { attendanceStatus } from '../labels';
+import api from './api';
+import { attendanceStatus } from '../shared/attendance';
 import StatusTag from './StatusTag';
 
 export default function AttendanceList({ user, onOpen }) {

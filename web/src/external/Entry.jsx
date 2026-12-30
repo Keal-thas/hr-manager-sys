@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import api from '../api';
+import api from './api';
 
 // 打开即登录: 已有会话直接进; 企业微信带着 code 跳回来就换会话; 否则跳去企微授权.
 // 企业微信没有启用 (本机浏览器预览) 时退回工号密码登录.
@@ -35,6 +35,11 @@ export default function Entry({ onLogin }) {
         window.location.replace(url);
         return;
       }
+      if (!import.meta.env.DEV) {
+        setError('企业微信未启用，无法登录');
+        setState('error');
+        return;
+      }
       setState('password');
     } catch (e) {
       setError(e.message);
@@ -45,7 +50,7 @@ export default function Entry({ onLogin }) {
   const submit = async (event) => {
     event.preventDefault();
     try {
-      onLogin(await api.post('/internal/auth/login', form));
+      onLogin(await api.post(import.meta.env.DEV ? '/internal/auth/login' : '/external/auth/login', form));
     } catch (e) {
       // 错误提示已由接口封装弹出
     }

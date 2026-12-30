@@ -28,7 +28,7 @@ git log --oneline -5
 - 不覆盖用户未提交的改动
 - 主动提交并 push, 无需逐次确认
 - 先定位模块, 再读文件, 不要一上来全仓库搜索
-- 涉及前端先看 `web/src/views`, `web/src/layouts`, `web/src/api.js`
+- 涉及前端先看 `web/src/internal/views`, `web/src/internal/layouts`, `web/src/internal/api.js`; 员工 H5 在 `web/src/external/`, 共享纯逻辑在 `web/src/shared/`
 - 涉及数据库先看 `db/migration/mysql`
 
 ## 2. 任务分类
@@ -55,11 +55,11 @@ git log --oneline -5
 
 ### 2.3 前端功能
 
-1. 先看 `web/src/App.jsx` 的视图映射
-2. 页面放 `web/src/views`, 共享布局放 `web/src/layouts`, 共享组件放 `web/src/components`
-3. 统一用 `web/src/api.js`
+1. 先看 `web/src/internal/App.jsx` 的视图映射
+2. 管理端页面放 `web/src/internal/views`, 布局放 `web/src/internal/layouts`, 组件放 `web/src/internal/components`; 员工 H5 放在 `web/src/external/`; 两端共用的纯逻辑才放 `web/src/shared/`
+3. 统一用对应端的 `api.js` (`web/src/internal/api.js` 或 `web/src/external/api.js`), 公共 Axios 配置在 `web/src/shared/api.js`
 4. 新交互元素加 `data-testid`
-5. 需要新设计 token 时改 `web/src/theme.js` 或 `styles.css`
+5. 需要新设计 token 时改 `web/src/internal/theme.js` 或 `styles.css`
 6. 更新 `docs/FRONTEND.md` 的目录或选择器清单
 
 ### 2.4 E2E

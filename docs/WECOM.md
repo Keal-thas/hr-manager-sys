@@ -314,35 +314,38 @@ AuthorizationApiTests
 
 ### 13.2 一个代码库, 两个 Shell
 
-推荐结构:
+当前结构:
 
 ```text
 web/src/
-  App.jsx                 现有 PC 管理端
-  layouts/AppLayout.jsx   PC 侧栏布局
-  wecom/
-    WeComLayout.jsx       企业微信 H5 布局
-    WeComHome.jsx
-    WeComAttendance.jsx
-    WeComMessages.jsx
-    WeComProfile.jsx
-  components/             共享组件
-  api.js                  共享 API
-  theme.js                共享主题
+  internal/
+    App.jsx               现有 PC 管理端
+    layouts/AppLayout.jsx PC 侧栏布局
+    components/           管理端组件
+    api.js                AntD 提示 + shared/api
+    theme.js              AntD 主题
+  external/
+    Entry.jsx             员工 H5 登录
+    MobileApp.jsx         员工 H5 外壳
+    AttendanceList.jsx
+    AttendanceDetail.jsx
+    SignPad.jsx
+    api.js                轻量提示 + shared/api, 不依赖 AntD
+  shared/
+    api.js                Axios 基础实例和超时常量
+    attendance.js         考勤状态, 时间格式和列 helper
 ```
 
 共享:
 
-- API 封装
-- 主题和设计 token
-- 表单校验
-- 业务展示组件
+- Axios 基础实例和超时常量
+- 考勤状态, 时间格式和列 helper
 
 分开:
 
-- 导航
-- 布局
-- 列表形态
+- 管理端和 H5 的页面, 布局, 样式
+- 管理端使用 AntD, H5 使用轻量组件和自己的提示
+- 管理端的内部文案和常量不进入 H5 构建
 - 签字交互
 - 移动端安全区处理
 

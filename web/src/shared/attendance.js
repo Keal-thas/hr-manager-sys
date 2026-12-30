@@ -1,5 +1,13 @@
-import { useEffect, useState } from 'react';
-import api from './api';
+// 考勤状态, 时间格式和列定义的纯逻辑, 管理端和员工 H5 共用; 不依赖 UI 库和内部常量.
+export const formatTime = (value) => (value ? String(value).replace('T', ' ').slice(0, 19) : '-');
+
+const entry = (text, color = 'default') => ({ text, color });
+
+export const attendanceStatus = {
+  UNREAD: entry('未阅读'),
+  READ: entry('已阅读', 'blue'),
+  CONFIRMED: entry('已确认', 'green')
+};
 
 export const columnLabel = ({ title, code, group }) => {
   if (code) return `${title}，${code}`;
@@ -10,14 +18,6 @@ export const columnLabel = ({ title, code, group }) => {
 const RECORD_FIELDS = { 编号: 'code', 工号: 'employeeNo', 姓名: 'name', 部门: 'departmentName' };
 
 export const columnValue = (row, key) => (RECORD_FIELDS[key] ? row[RECORD_FIELDS[key]] : row.data?.[key]);
-
-export function useAttendanceColumns() {
-  const [columns, setColumns] = useState({ attendance: [], penalty: [] });
-  useEffect(() => {
-    api.get('/external/attendance/columns').then(setColumns).catch(() => {});
-  }, []);
-  return columns;
-}
 
 export const tableColumn = (column, width = 130) => ({
   key: column.key,
