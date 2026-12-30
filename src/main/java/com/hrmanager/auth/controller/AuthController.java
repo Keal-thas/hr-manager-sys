@@ -5,12 +5,14 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import com.hrmanager.auth.dto.ChangePasswordRequest;
 import com.hrmanager.auth.dto.CurrentUser;
+import com.hrmanager.auth.dto.ExternalLoginOptions;
 import com.hrmanager.auth.dto.LoginRequest;
 import com.hrmanager.auth.dto.LoginResult;
 import com.hrmanager.auth.dto.WeComLoginRequest;
 import com.hrmanager.auth.service.AuthService;
 import com.hrmanager.auth.service.WeComLoginService;
 import com.hrmanager.common.ApiResponse;
+import com.hrmanager.common.BusinessException;
 import com.hrmanager.common.LoginUser;
 import com.hrmanager.common.Req;
 import com.hrmanager.common.SessionKeys;
@@ -50,11 +52,29 @@ public class AuthController {
         return ApiResponse.ok(startSession(request, weComLoginService.login(Req.trim(body.getCode()), body.isOauth())));
     }
 
-    @Operation(summary = "企业微信网页授权入口", description = "返回授权跳转地址; 企业微信未启用时 data 为空, 前端改用工号密码登录.")
+    @Operation(summary = "企业微信网页授权入口", description = "返回授权跳转地址; 企业微信未启用时 data 为空.")
     @SecurityRequirements
     @GetMapping("/ext/auth/wecom-entry")
     public ApiResponse<String> wecomEntry(@RequestParam String redirectUri) {
         return ApiResponse.ok(weComLoginService.oauthUrl(redirectUri));
+    }
+
+    @Operation(summary = "外网登录选项", description = "返回外网 H5 是否允许工号密码登录; 默认关闭, 仅测试或应急时由后端开关打开.")
+    @SecurityRequirements
+    @GetMapping("/ext/auth/login-options")
+    public ApiResponse<ExternalLoginOptions> loginOptions() {
+        return ApiResponse.ok(new ExternalLoginOptions(weComLoginService.isExternalPasswordLoginEnabled()));
+    }
+
+    @Operation(summary = "外网工号密码登录", description = "仅当外网密码登录开关打开时可用; 默认关闭, 企业微信登录失败直接拒绝.")
+    @SecurityRequirements
+    @PostMapping("/ext/auth/password-login")
+    public ApiResponse<LoginResult> passwordLogin(@RequestBody LoginRequest body, HttpServletRequest request) {
+        if (!weComLoginService.isExternalPasswordLoginEnabled()) {
+            throw new BusinessException("工号密码登录未启用");
+        }
+        return ApiResponse.ok(startSession(request,
+                authService.login(Req.trim(body.getEmployeeNo()), Req.trim(body.getPassword()))));
     }
 
     private LoginResult startSession(HttpServletRequest request, LoginResult result) {

@@ -17,6 +17,13 @@
 - 技术栈和管理端一致, 本机浏览器就能预览. 配置要求: 应用的可信域名设为前端域名, 授权跳转地址是 `https://<域名>/external/`.
 - 原 `miniapp/` 小程序原型已删除, 员工端统一使用 H5.
 
+外网工号密码登录开关:
+
+- 默认关闭: 企业微信登录失败或未启用时直接失败, H5 不显示密码登录表单.
+- 打开方式: 后端配置 `hrms.wecom.external-password-login-enabled=true` 或环境变量 `HRMS_WECOM_EXTERNAL_PASSWORD_LOGIN_ENABLED=true`, 重启后端生效.
+- 打开后: H5 通过 `GET /api/external/auth/login-options` 读到开关, 显示工号密码登录并调用 `POST /api/external/auth/password-login`; 该接口使用和管理端登录相同的 5 次错误锁定 15 分钟策略.
+- 仅用于测试或突发应急, 用完关闭; 本机 `docker-local.sh` 已默认打开.
+
 UserID 到员工的映射见第 4 节; 登录不校验密码.
 
 需求说明书要求企微工作台员工自助、企微身份登录和企微侧电子签名, 本期未实现:
@@ -78,6 +85,7 @@ UserID 到员工的映射见第 4 节; 登录不校验密码.
 hrms:
   wecom:
     enabled: ${HRMS_WECOM_ENABLED:false}
+    external-password-login-enabled: ${HRMS_WECOM_EXTERNAL_PASSWORD_LOGIN_ENABLED:false}
     corp-id: ${HRMS_WECOM_CORP_ID:}
     agent-id: ${HRMS_WECOM_AGENT_ID:}
     secret: ${HRMS_WECOM_SECRET:}

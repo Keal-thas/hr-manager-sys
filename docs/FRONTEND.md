@@ -313,4 +313,4 @@ E2E 规划:
 
 `web/mobile.html` 是第二个页面入口, 代码在 `web/src/external/`, 给员工在企业微信里看考勤和签字用. 它不依赖 Ant Design, 只使用 `shared/` 里的纯逻辑和自己的轻量 API 封装; 管理端代码在 `web/src/internal/`.
 
-打开流程 (`Entry.jsx`): 已有会话直接进; 带着企微的 `code` 跳回来就 `POST /api/external/auth/wecom-login`; 都没有就取 `GET /api/external/auth/wecom-entry` 的授权地址跳转. 企业微信未启用 (本机浏览器预览) 时返回空, 页面退回工号密码登录, 本机预览走内网登录 `POST /api/internal/auth/login` (对外网关不转发 `/api/internal/**`). 登录细节见 [WECOM.md](WECOM.md).
+打开流程 (`Entry.jsx`): 已有会话直接进; 带着企微的 `code` 跳回来就 `POST /api/external/auth/wecom-login`; 都没有就取 `GET /api/external/auth/wecom-entry` 的授权地址跳转. 默认企业微信登录失败直接失败; 后端开关 `HRMS_WECOM_EXTERNAL_PASSWORD_LOGIN_ENABLED` 打开时, 前端通过 `GET /api/external/auth/login-options` 得知后显示工号密码登录, 调用 `POST /api/external/auth/password-login`. 登录细节见 [WECOM.md](WECOM.md).

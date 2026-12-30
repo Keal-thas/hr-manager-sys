@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import api from './api';
 
 // 打开即登录: 已有会话直接进; 企业微信带着 code 跳回来就换会话; 否则跳去企微授权.
-// 企业微信没有启用 (本机浏览器预览) 时退回工号密码登录.
+// 默认企业微信登录失败直接失败; 后端开关打开时才显示工号密码登录 (测试或应急).
 export default function Entry({ onLogin }) {
   const [state, setState] = useState('loading');
   const [error, setError] = useState('');
+  const [wecomUrl, setWecomUrl] = useState('');
   const [form, setForm] = useState({ employeeNo: '', password: '' });
 
   useEffect(() => {
@@ -20,27 +21,45 @@ export default function Entry({ onLogin }) {
     } catch (e) {
       // 未登录, 继续
     }
+    let passwordLoginEnabled = false;
+    try {
+      const options = await api.get('/external/auth/login-options');
+      passwordLoginEnabled = Boolean(options?.passwordLoginEnabled);
+    } catch (e) {
+      // 读不到选项时按关闭处理
+    }
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
     const here = window.location.origin + window.location.pathname;
     try {
       if (code) {
-        const data = await api.post('/external/auth/wecom-login', { code, oauth: true });
-        window.history.replaceState(null, '', window.location.pathname);
-        onLogin(data);
-        return;
+        try {
+          const data = await api.post('/external/auth/wecom-login', { code, oauth: true });
+          window.history.replaceState(null, '', window.location.pathname);
+          onLogin(data);
+          return;
+        } catch (e) {
+          window.history.replaceState(null, '', window.location.pathname);
+          if (!passwordLoginEnabled) {
+            setError(e.message || '企业微信登录失败');
+            setState('error');
+            return;
+          }
+          setError(e.message || '企业微信登录失败');
+        }
       }
       const url = await api.get('/external/auth/wecom-entry', { params: { redirectUri: here } });
+      if (passwordLoginEnabled) {
+        setWecomUrl(url || '');
+        setState('password');
+        return;
+      }
       if (url) {
         window.location.replace(url);
         return;
       }
-      if (!import.meta.env.DEV) {
-        setError('企业微信未启用，无法登录');
-        setState('error');
-        return;
-      }
-      setState('password');
+      setError('企业微信未启用, 无法登录');
+      setState('error');
     } catch (e) {
       setError(e.message);
       setState('error');
@@ -49,8 +68,9 @@ export default function Entry({ onLogin }) {
 
   const submit = async (event) => {
     event.preventDefault();
+    setError('');
     try {
-      onLogin(await api.post(import.meta.env.DEV ? '/internal/auth/login' : '/external/auth/login', form));
+      onLogin(await api.post('/external/auth/password-login', form));
     } catch (e) {
       // 错误提示已由接口封装弹出
     }
@@ -68,7 +88,11 @@ export default function Entry({ onLogin }) {
     return (
       <form className="m-login" onSubmit={submit}>
         <h1>我的考勤</h1>
-        <p className="m-muted">未启用企业微信，使用工号密码登录</p>
+        {error ? <div className="m-error">{error}</div> : null}
+        {wecomUrl ? (
+          <button className="m-btn" type="button" onClick={() => window.location.replace(wecomUrl)}>企业微信登录</button>
+        ) : null}
+        <p className="m-muted">工号密码登录 (测试或应急开启)</p>
         <input placeholder="工号" value={form.employeeNo} data-testid="m-employee-no"
           onChange={(e) => setForm({ ...form, employeeNo: e.target.value })} />
         <input placeholder="密码" type="password" value={form.password} data-testid="m-password"

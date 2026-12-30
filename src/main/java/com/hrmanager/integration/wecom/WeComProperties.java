@@ -14,6 +14,8 @@ import java.util.List;
 public class WeComProperties {
 
     private boolean enabled;
+    /** 外网 H5 是否允许工号密码登录; 默认关闭, 仅测试或应急时临时开启. */
+    private boolean externalPasswordLoginEnabled;
     private String corpId;
     private String agentId;
     private String secret;

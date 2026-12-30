@@ -35,8 +35,13 @@ public class WeComLoginService {
         return authService.loginByWecomUser(userId, properties.isUseEmployeeNoFallback());
     }
 
-    /** H5 入口: 企微已启用时返回授权跳转地址, 否则前端退回到工号密码登录. */
+    /** H5 入口: 企微已启用时返回授权跳转地址, 否则返回 null. */
     public String oauthUrl(String redirectUri) {
         return properties.isReady() ? weComClient.oauthUrl(redirectUri) : null;
+    }
+
+    /** 外网 H5 工号密码登录开关, 默认关闭. */
+    public boolean isExternalPasswordLoginEnabled() {
+        return properties.isExternalPasswordLoginEnabled();
     }
 }

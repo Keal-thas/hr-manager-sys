@@ -145,6 +145,8 @@ hrms:
     demo: ${HRMS_SEED_DEMO:false}
   wecom:
     enabled: ${HRMS_WECOM_ENABLED:false}
+    # 外网 H5 工号密码登录开关; 默认关闭, 仅测试或应急时临时开启
+    external-password-login-enabled: ${HRMS_WECOM_EXTERNAL_PASSWORD_LOGIN_ENABLED:false}
     corp-id: ${HRMS_WECOM_CORP_ID:}
     agent-id: ${HRMS_WECOM_AGENT_ID:}
     secret: ${HRMS_WECOM_SECRET:}

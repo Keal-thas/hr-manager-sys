@@ -68,8 +68,24 @@ class WeComLoginApiTests extends AbstractApiTest {
 
     @Test
     void entryHasNoUrlWhenWecomIsOff() throws Exception {
-        mockMvc.perform(get("/api/external/auth/wecom-entry").param("redirectUri", "https://hr.example.com/mobile.html"))
+        mockMvc.perform(get("/api/external/auth/wecom-entry").param("redirectUri", "https://hr.example.com/external/"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void externalPasswordLoginIsOffByDefault() throws Exception {
+        mockMvc.perform(get("/api/external/auth/login-options"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.passwordLoginEnabled").value(false));
+    }
+
+    @Test
+    void externalPasswordLoginIsRejectedWhenOff() throws Exception {
+        mockMvc.perform(post("/api/external/auth/password-login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"employeeNo\":\"10003\",\"password\":\"Emp123456\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("工号密码登录未启用"));
     }
 }

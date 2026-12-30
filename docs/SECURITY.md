@@ -9,6 +9,7 @@
 - 停用账号, 重置密码或本人改密码后, 该账号的其他会话立即失效 (`sys_user.session_version`); 会话里只存用户 ID 和版本, 身份和权限每个请求从库里取, 角色和权限变更立即生效 (页面菜单在刷新后更新)
 - `/api/**` 由 `AuthInterceptor` 保护, 登录, 企微登录和 `/api/health` 白名单除外
 - 接口按访问范围分层 (ADR-021): `/api/external/**` 外网和内网都可访问 (员工自助), `/api/internal/**` 仅内网访问 (管理端, 内网登录, 首页菜单)
+- 外网 H5 默认只允许企微免密登录; 工号密码登录 `/api/external/auth/password-login` 默认关闭, 仅 `HRMS_WECOM_EXTERNAL_PASSWORD_LOGIN_ENABLED=true` 时临时开启, 用于测试或应急, 同样受 5 次错误锁定 15 分钟约束
 - 未登录返回 401
 - 初始密码未修改时, 只允许修改密码, me, logout
 

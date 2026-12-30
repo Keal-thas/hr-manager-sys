@@ -103,7 +103,8 @@ gunzip -c backups/hr_manager-20261210-023000.sql.gz | mysql -h <host> -u <user> 
 
 | 路径 | 用途 | 内网网页 | 对外 (供企微小程序) |
 |---|---|---|---|
-| `/api/external/**` | 员工自助: `/api/external/my/**` (考勤, 消息, 资料), `/api/external/attendance/columns`, `/api/external/auth/wecom-*`, `/api/external/auth/me` | 是 | 是 |
+| `/api/external/**` | 员工自助: `/api/external/my/**` (考勤, 消息, 资料), `/api/external/attendance/columns`, `/api/external/auth/wecom-*`, `/api/external/auth/me`, `/api/external/auth/login-options` | 是 | 是 |
+| `/api/external/auth/password-login` | 外网工号密码登录, 默认关闭; 仅 `HRMS_WECOM_EXTERNAL_PASSWORD_LOGIN_ENABLED=true` 时可用 | 是 | 开关打开时可用 |
 | `/api/internal/**` | 仅内网: `/api/internal/admin/**` (管理端), `/api/internal/auth/login`, `/api/internal/auth/logout`, `/api/internal/auth/change-password`, `/api/internal/dashboard`, `/api/internal/menus` | 是 | **否** |
 | `/api/health` | 存活探针 | 是 | **否**, 不经过对外网关 |
 | `/internal/`, `/internal/assets/**` | 管理端页面和静态资源 (`web/dist/internal/`) | 是 | **否** |

@@ -48,6 +48,8 @@ services:
       HRMS_DB_PASSWORD: root
       # 灌入演示账号和考勤数据, 见 README
       HRMS_SEED_DEMO: "true"
+      # 本机浏览器预览 H5 用: 打开外网工号密码登录开关
+      HRMS_WECOM_EXTERNAL_PASSWORD_LOGIN_ENABLED: "true"
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:

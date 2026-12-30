@@ -13,7 +13,7 @@ bash scripts/docker-local.sh up
 | 地址 | 用途 |
 |---|---|
 | http://localhost:5173/internal/ | 管理端 |
-| http://localhost:5173/external/ | 员工手机页 (企业微信 H5), 本机用工号密码登录 |
+| http://localhost:5173/external/ | 员工手机页 (企业微信 H5), 本机用工号密码登录 (本地 compose 已打开外网密码登录开关) |
 | http://localhost:8080/swagger-ui.html | 接口文档 |
 | http://localhost:9001 | 对象存储控制台, `hrlocal` / `hrlocal-only-secret` |
 | 127.0.0.1:13306 | MySQL, `root` / `root`, 库 `hr_dev` |
