@@ -19,6 +19,13 @@ spring:
 hrms:
   storage:
     bucket: hr-e2e
+  wecom:
+    # E2E 固定关闭真实企微, 打开外网工号密码登录供 H5 用例使用
+    enabled: false
+    external-password-login-enabled: true
+    corp-id: ""
+    agent-id: ""
+    secret: ""
 
 logging:
   level:

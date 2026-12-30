@@ -333,9 +333,15 @@ web/e2e/02-employee-attendance.spec.js
 
 web/e2e/03-admin.spec.js
   用户和部门数据浏览
+  新建通知模板
+  查看角色和导入导出记录
   发布全员通知
   下载考勤模板, 查看批次明细
+  上传当月考勤
   Actuator health 和 prometheus
+
+web/e2e/04-mobile.spec.js
+  外部员工 H5 手机页用外网密码登录开关登录, 查看考勤列表和明细
 ```
 
 E2E 使用:

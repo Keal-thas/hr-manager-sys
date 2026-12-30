@@ -15,6 +15,34 @@ test.describe('管理员流程', () => {
     await expect(page.getByRole('cell', { name: '人力资源部' })).toBeVisible();
   });
 
+  test('管理员可以新建通知模板', async ({ page }) => {
+    await login(page, '10001', 'Admin1234');
+    await openMenu(page, 'admin-template');
+
+    await expect(page.getByText('新员工入职通知')).toBeVisible();
+    await page.getByRole('button', { name: '新建模板' }).click();
+    const modal = page.locator('.ant-modal').filter({ hasText: '新建模板' });
+    await expect(modal).toBeVisible();
+
+    const title = `E2E 模板 ${Date.now()}`;
+    await modal.getByLabel('标题').fill(title);
+    await modal.getByLabel('内容').fill('这是一条由 Playwright 创建的端到端测试模板。');
+    await modal.getByRole('button', { name: /保\s*存/ }).click();
+
+    await expectMessage(page, '模板已保存');
+    await expect(page.getByText(title)).toBeVisible();
+  });
+
+  test('管理员可以查看角色和导入导出记录', async ({ page }) => {
+    await login(page, '10001', 'Admin1234');
+
+    await openMenu(page, 'admin-role');
+    await expect(page.getByRole('cell', { name: '系统管理员' })).toBeVisible();
+
+    await openMenu(page, 'admin-transfer');
+    await expect(page.getByTestId('admin-transfers-page')).toBeVisible();
+  });
+
   test('管理员可以发布全员通知', async ({ page }) => {
     await login(page, '10001', 'Admin1234');
     await openMenu(page, 'admin-notice');

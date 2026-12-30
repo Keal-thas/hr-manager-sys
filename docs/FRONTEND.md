@@ -70,6 +70,7 @@ web/
     01-auth.spec.js
     02-employee-attendance.spec.js
     03-admin.spec.js
+    04-mobile.spec.js       外部员工 H5 手机页
     support/auth.js         登录和菜单辅助
 ```
 
