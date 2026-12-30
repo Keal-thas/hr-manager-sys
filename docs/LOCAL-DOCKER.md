@@ -38,6 +38,7 @@ bash scripts/docker-local.sh purge          # 数据和依赖缓存全部删除 
 - 想看企业微信自动登录, 需要配置 `HRMS_WECOM_*` 并有真实企业, 见 [WECOM.md](WECOM.md); 本机浏览器预览会自动退回工号密码登录.
 - 用 Tailscale Funnel 或其他反向代理访问本地环境时, 只暴露 `5173`: 页面和 `/api` 都走 Vite, `/api` 再由 Vite 代理到后端 `8080`. 本机域名配置不要提交进仓库. 企业微信 H5 的 WebView 兼容性注意事项见 [WECOM.md](WECOM.md) 第 15 节.
 - 和 `scripts/docker-test.sh` (跑测试, 项目名 `hr-test`) 互不影响.
+- 上线前数据库迁移已合并为单个 `V1__init.sql`; 如果本地 `hr_dev` 是旧版迁移建的, 首次用新代码前执行 `bash scripts/docker-local.sh clean` 重建开发库.
 
 ## 从零启动的操作记录 (2026-12-15)
 

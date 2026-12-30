@@ -7,7 +7,6 @@ attendance_batch,upload_mode,upload_mode,上传方式,D,enum,NEW/OVERWRITE/INCRE
 attendance_batch,created_by,created_by,上传人,K,integer,FK sys_user.id,N,当前登录用户,通用,N,Y,
 attendance_batch,created_at,created_at,创建时间,A,datetime,,N,系统,通用,N,Y,
 attendance_batch,published_at,published_at,发布时间,A,datetime,,N,系统,通用,N,Y,
-attendance_batch,latest,latest,是否最新批次,C,boolean,,N,系统,通用,N,N,按批次时间维护
 attendance_record,id,id,主键,K,integer,PK,Y,系统,通用,N,Y,
 attendance_record,batch_id,batch_id,批次,K,integer,FK attendance_batch.id,Y,系统,通用,N,Y,
 attendance_record,employee_no,employee_no,工号,K,string,^\d+$,Y,考勤清单,通用,Y,Y,批次内唯一

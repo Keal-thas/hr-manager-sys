@@ -16,7 +16,7 @@ spring:
         # 定时任务 (企微推送轮询, 会话清理, 过期文件清理) 互不阻塞
         size: 3
   session:
-    # 会话存数据库, 多实例共享; 表由 Flyway 建 (V8), 过期会话每分钟清理一次
+    # 会话存数据库, 多实例共享; 表由 Flyway 创建, 过期会话每分钟清理一次
     store-type: jdbc
     jdbc:
       initialize-schema: never
