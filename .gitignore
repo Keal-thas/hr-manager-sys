@@ -16,9 +16,6 @@ web/playwright-report/
 .local/
 tools/export-pandoc/out/
 tools/export-pandoc/.build/
-py-e2e/.pytest_cache/
-py-e2e/__pycache__/
-py-e2e/artifacts/
 
 # 监控依赖账号配置 (含密码)
 ops/host-db-monitoring/mysqld-exporter.cnf
