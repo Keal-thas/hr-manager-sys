@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-test.use({ viewport: { width: 390, height: 844 } });
+test.use({
+  viewport: { width: 390, height: 844 },
+  video: {
+    mode: process.env.E2E_VIDEO || 'on',
+    size: { width: 720, height: 1280 },
+    fps: 30
+  }
+});
 
 test.describe('员工手机 H5', () => {
   test('员工可以在外部手机页登录并查看考勤明细', async ({ page }) => {

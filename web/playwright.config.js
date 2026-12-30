@@ -16,7 +16,12 @@ export default defineConfig({
     baseURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    video: process.env.E2E_VIDEO || 'on',
+    video: {
+      mode: process.env.E2E_VIDEO || 'on',
+      // 默认不指定 size 会被缩到 800x800 以内, 1280x720 和桌面视口一致, 文字更清楚
+      size: { width: 1280, height: 720 },
+      fps: 30
+    },
     launchOptions: {
       // 放慢每个操作, 录出来的视频更容易看; 传 E2E_SLOWMO=0 可关闭
       slowMo: Number(process.env.E2E_SLOWMO || 300)
