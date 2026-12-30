@@ -15,6 +15,96 @@ bash scripts/docker-test.sh
 - 以 Linux 为准. `web/test-results` 等报告文件归 root 所有.
 - 换行符和产物是否误入库的检查在宿主机做 (`scripts/check.sh`, CI).
 
+### 在 Linux 测试服务器上运行自动化测试
+
+测试服务器不需要安装 JDK, Node, MySQL 或浏览器, 只需要 Docker 和 git.
+
+### 首次准备
+
+```text
+1. 准备一台 Linux 服务器 (x86_64 或 arm64), 建议至少 4GB 内存和 10GB 可用磁盘
+2. 安装 Docker Engine 24+ 和 docker compose 插件
+3. 当前用户加入 docker 组, 重新登录使权限生效
+4. 拉取仓库到固定目录, 例如 /opt/hr-manager-sys
+5. 如果服务器通过内网 Harbor 拉镜像, 建好 ops/test/.env (不入库)
+```
+
+`ops/test/.env` 示例:
+
+```text
+HRMS_IMAGE_REGISTRY=harbor.example.com/hr/
+HRMS_PLAYWRIGHT_IMAGE=harbor.example.com/hr/playwright:v1.65.1-noble
+```
+
+先确认 Docker 正常:
+
+```bash
+docker version
+docker compose version
+```
+
+### 手动运行
+
+```bash
+cd /opt/hr-manager-sys
+bash scripts/test-server.sh
+```
+
+脚本内部调用 `scripts/docker-test.sh`, 依次执行:
+
+```text
+backend-test  mvn verify (MockMvc 接口测试 + JaCoCo)
+web-test      npm ci && npm test && npm run build
+e2e           Playwright Chromium 执行浏览器 E2E
+```
+
+也可以只跑某一步:
+
+```bash
+bash scripts/test-server.sh backend-test
+bash scripts/test-server.sh web-test
+bash scripts/test-server.sh e2e
+```
+
+`e2e` 使用 `web-test` 产出的 `web/dist`, 单独跑 `e2e` 前需要先跑过 `web-test`.
+
+### 定时运行
+
+测试服务器可以用 cron 定时检查 master:
+
+```cron
+*/30 * * * * cd /opt/hr-manager-sys && git pull --ff-only >> logs/test-server-git.log 2>&1 && bash scripts/test-server.sh >> /var/log/hr-test-server.log 2>&1
+```
+
+也可以使用 systemd timer. `scripts/test-server.sh` 自带 `flock`, 上一轮没结束时不会重复启动.
+
+### 日志和报告
+
+```text
+logs/test-server-YYYYMMDD-HHMMSS.log     本轮输出
+target/surefire-reports/                 后端 JUnit 报告
+target/site/jacoco/index.html            后端覆盖率报告
+web/playwright-report/index.html         Playwright HTML 报告
+web/test-results/                        E2E 失败截图和 trace
+```
+
+容器内的 root 会在宿主机生成 root 所有的报告文件. 清理时可以执行:
+
+```bash
+sudo rm -rf web/playwright-report web/test-results
+```
+
+测试脚本结束时会自动 `docker compose down --remove-orphans` 删除 `hr-test` 容器; 如果中途 Ctrl-C 或异常退出, 可手动清理:
+
+```bash
+docker compose -f ops/test/docker-compose.yml down --remove-orphans
+docker ps --filter name=hr-test
+```
+
+### 首次拉镜像慢
+
+`playwright` 镜像约 1GB, 使用公司 Harbor 或镜像站见下一节. Maven 和 npm 依赖缓存放在 Docker 数据卷 `hr-test_*` 里, 第一次下载后会复用.
+
 ### 镜像拉得慢怎么办
 
 慢的通常只有 E2E 用的 Playwright 镜像: 它只发布在微软仓库 `mcr.microsoft.com` (下载约 1 GB), Docker 的 `registry-mirrors` 加速设置只对 Docker Hub 生效, 管不到它. 按推荐顺序:
