@@ -52,7 +52,7 @@ micrometer-registry-prometheus
 
 ## 3. 端点
 
-本地默认与业务共用端口 `8080`; `prod` profile 单独使用管理端口 `8081` (环境变量 `HRMS_MANAGEMENT_PORT`):
+Actuator 与业务共用端口 `8080` (`prod` 也是同一端口):
 
 ```text
 GET /actuator/health       健康检查
@@ -66,9 +66,9 @@ Actuator 端点不经过 `/api/**` 的登录拦截器.
 
 生产环境建议:
 
-- 只在内网或管理网暴露 `/actuator`
-- 通过反向代理限制来源 IP
-- 管理端口 `8081` 默认监听所有网卡, 用防火墙限制只对监控系统开放; 也可用 `MANAGEMENT_SERVER_ADDRESS` 指定监听地址
+- Actuator 与业务共用 8080, 不单独开放端口
+- 对用户的反向代理必须屏蔽 `/actuator/**`, 监控机直接访问应用服务器的 8080
+- 防火墙限制 8080 的来源, 或对 `/actuator/**` 做来源白名单
 - 不要把 `/actuator/prometheus` 暴露到公网
 
 ## 4. 自动采集的指标
@@ -199,7 +199,7 @@ Grafana      http://127.0.0.1:3000   账号 admin, 密码见 ops/monitoring/.env
 
 ```yaml
 - targets:
-    - 10.0.0.12:8081      # prod profile 的管理端口
+    - 10.0.0.12:8080      # Actuator 与业务共用端口
   labels:
     application: hr-manager-sys
 ```

@@ -163,7 +163,7 @@ cd web && npm ci && npm run build && cd ..
 java -jar target/hr-manager-sys-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
 ```
 
-`prod` 下监控端点在单独的管理端口 `8081`, 见 [docs/MONITORING.md](docs/MONITORING.md).
+`prod` 下监控端点与业务共用端口 `8080`, 需在反向代理或防火墙屏蔽 `/actuator/**`, 见 [docs/MONITORING.md](docs/MONITORING.md).
 
 Flyway 会在启动时自动执行 `db/migration/mysql` 下的迁移, 不再手工执行 schema 文件.
 

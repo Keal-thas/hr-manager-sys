@@ -31,6 +31,11 @@ server {
         add_header Cache-Control "no-cache";
     }
 
+    # Actuator 与业务共用 8080, 这里默认屏蔽; 监控机直接访问应用服务器的 8080
+    location ^~ /actuator/ {
+        return 404;
+    }
+
     location / {
         try_files $uri $uri/ /index.html;
     }
@@ -49,5 +54,4 @@ server {
         proxy_read_timeout    300s;
     }
 
-    # 管理端口 8081 (actuator) 不通过这里转发, 只对监控机开放
 }

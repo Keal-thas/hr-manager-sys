@@ -1,6 +1,6 @@
 # 被监控的应用实例. 修改后 Prometheus 自动重新加载, 无需重启.
 # 本机开发: host.docker.internal:8080
-# 生产 (prod profile 的管理端口): <应用服务器内网地址>:8081
+# 生产: <应用服务器内网地址>:8080 (Actuator 与业务共用端口)
 - targets:
     - host.docker.internal:8080
   labels:

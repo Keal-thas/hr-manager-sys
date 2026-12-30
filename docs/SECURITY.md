@@ -126,7 +126,7 @@
 
 - 只在内网或管理网暴露
 - 反向代理限制来源 IP
-- 或使用独立管理端口 `management.server.port=8081`
+- Actuator 与业务共用 8080, 由反向代理屏蔽 `/actuator/**`, 防火墙只允许监控机直接访问应用服务器
 - 不要把 Actuator 暴露到公网
 - 生产配置已将 `management.endpoint.health.show-details` 设为 `never`
 

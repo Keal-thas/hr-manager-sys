@@ -6,14 +6,14 @@
 
 | 组件 | 形态 | 必需 | 说明 |
 |---|---|---|---|
-| 后端 | jar (只含接口) | 是 | prod profile, 业务端口 8080, 管理端口 8081 |
+| 后端 | jar (只含接口) | 是 | prod profile, 端口 8080 (业务 + Actuator 共用) |
 | 前端 | 静态文件 (`web/dist` 或 Release 的 `hr-manager-web-<tag>.tar.gz`) | 是 | 由 Nginx 提供, 与后端分开发布, 见 ADR-020 |
 | MySQL 8 | 独立部署 | 是 | 业务数据, Flyway 自动迁移 |
 | 对象存储 | `pgsty/silo` (S3 协议) | 是 | 自建, 存签名和上传原件, 见 `ops/storage` |
 | Prometheus + Grafana | 容器 | 建议 | `ops/monitoring`, 指标和看板 |
 | node-exporter, mysqld-exporter | 容器 | 可选 (低优先级) | 磁盘, 内存, MySQL 监控, 见 `ops/host-db-monitoring` |
 | Loki + Alloy | 容器 | 可选 | 日志集中, `COMPOSE_PROFILES=logs` |
-| 反向代理 / 负载均衡 | Nginx 等 | 是 | 提供前端静态文件, `/api` 转发到至少两台应用, HTTPS, 挡住管理端口. 示例 `ops/nginx/hr-manager.conf.example` |
+| 反向代理 / 负载均衡 | Nginx 等 | 是 | 提供前端静态文件, `/api` 转发到至少两台应用, HTTPS, 屏蔽 `/actuator/**`. 示例 `ops/nginx/hr-manager.conf.example` |
 
 本机一条命令起对象存储和监控: `bash scripts/ops.sh up|down|status`. 容器都不自动重启.
 
@@ -23,7 +23,6 @@
 |---|---|
 | `HRMS_DB_HOST` `HRMS_DB_PORT` `HRMS_DB_NAME` `HRMS_DB_USERNAME` `HRMS_DB_PASSWORD` | MySQL 连接 |
 | `HRMS_S3_ENDPOINT` `HRMS_S3_ACCESS_KEY` `HRMS_S3_SECRET_KEY` `HRMS_S3_BUCKET` `HRMS_S3_REGION` | 对象存储, 缺密钥时应用拒绝启动 |
-| `HRMS_MANAGEMENT_PORT` | 管理端口, 默认 8081 |
 | `HRMS_LOG_DIR` | 日志目录, 默认 `logs` |
 | `HRMS_WECOM_ENABLED` | 企微消息开关, 默认 false |
 | `HRMS_IMAGE_REGISTRY` | 镜像前缀, 如 `harbor.example.com/proxy/` |
@@ -44,8 +43,8 @@
 
 - [ ] 把用到的镜像推到 Harbor: `prom/prometheus`, `grafana/grafana`, `pgsty/silo`, 以及按需的 `grafana/loki`, `grafana/alloy`, `prom/node-exporter`, `prom/mysqld-exporter`; 版本见各 compose 文件.
 - [ ] 设置 `HRMS_IMAGE_REGISTRY`, 在 `ops/monitoring/.env` 和 `ops/storage/.env`.
-- [ ] 管理端口 8081 只对监控机开放 (防火墙或反向代理不转发).
-- [ ] `ops/monitoring/targets.yml` 改成应用服务器内网地址 `<host>:8081`.
+- [ ] Actuator 与业务共用 8080, 反向代理屏蔽 `/actuator/**`, 防火墙只允许监控机直接访问应用服务器的 8080.
+- [ ] `ops/monitoring/targets.yml` 改成应用服务器内网地址 `<host>:8080`.
 - [ ] Grafana 管理员密码已设置; `HRMS_MONITORING_BIND` 按需改成内网地址, 不要对外.
 - [ ] 日志目录有足够空间 (滚动上限 5GB), Alloy 挂载同一目录.
 - [ ] MySQL 备份已加入定时任务并做过一次恢复演练 (见第 5 节).
@@ -110,7 +109,7 @@ gunzip -c backups/hr_manager-20261210-023000.sql.gz | mysql -h <host> -u <user> 
 | `/api/auth/wecom/**` (待做) | 企微登录: 小程序 code 换会话令牌 | 是 | 是 |
 | `/api/auth/login`, `/api/auth/change-password` | 工号密码登录和改密 | 是 | **否** (减少被暴力破解的入口; 小程序免密码) |
 | `/api/dashboard`, `/api/menus`, `/api/auth/me` | 页面首页和菜单 | 是 | 视小程序设计, 默认否 |
-| 管理端口 8081 (actuator) | 监控 | 只对监控机 | **否** |
+| `/actuator/**` (与业务共用 8080) | 监控 | 只对监控机 | **否**, 反向代理/防火墙屏蔽 |
 | 接口文档 (springdoc) | 开发用, prod 已关闭 | 否 | **否** |
 | 对象存储, MySQL | 数据 | 只对应用服务器 | **否**. 签名图片走接口, 不发预签名链接 |
 
