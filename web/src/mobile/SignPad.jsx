@@ -59,7 +59,7 @@ export default function SignPad({ batchId, onDone, onBack }) {
     setError('');
     setSaving(true);
     try {
-      await api.post('/ext/my/attendance/confirm', { signatureImage: canvasRef.current.toDataURL('image/png'), agree: true },
+      await api.post('/external/my/attendance/confirm', { signatureImage: canvasRef.current.toDataURL('image/png'), agree: true },
         { params: { batchId } });
       onDone();
     } catch (e) {

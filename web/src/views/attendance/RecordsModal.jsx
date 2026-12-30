@@ -12,17 +12,17 @@ const SIGNATURE_COLUMN = '员工本人签字确认';
 const REMARK_COLUMN = '说明';
 
 export default function RecordsModal({ batch, columns, onClose }) {
-  const records = usePagedList('/int/admin/attendance/batches/records', { batchId: batch.id });
+  const records = usePagedList('/internal/admin/attendance/batches/records', { batchId: batch.id });
   const [departments, setDepartments] = useState([]);
   const [detail, setDetail] = useState(null);
   const [signing, setSigning] = useState(null);
 
   useEffect(() => {
-    api.get('/int/admin/attendance/departments', { params: { batchId: batch.id } }).then(setDepartments).catch(() => {});
+    api.get('/internal/admin/attendance/departments', { params: { batchId: batch.id } }).then(setDepartments).catch(() => {});
   }, [batch.id]);
 
   const openDetail = async (id) => {
-    setDetail(await api.get('/int/admin/attendance/records/detail', { params: { id } }));
+    setDetail(await api.get('/internal/admin/attendance/records/detail', { params: { id } }));
   };
 
   const tableColumns = [

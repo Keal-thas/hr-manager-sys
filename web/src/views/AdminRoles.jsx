@@ -12,12 +12,12 @@ export default function AdminRoles() {
   const [form] = Form.useForm();
 
   const load = async () => {
-    setRoles(await api.get('/int/admin/roles'));
+    setRoles(await api.get('/internal/admin/roles'));
   };
 
   useEffect(() => {
     load();
-    api.get('/int/admin/menus').then(setMenus);
+    api.get('/internal/admin/menus').then(setMenus);
   }, []);
 
   const edit = (record) => {
@@ -37,9 +37,9 @@ export default function AdminRoles() {
   const save = async (values) => {
     const payload = { ...values, permissions: (values.permissions || []).join(',') };
     if (editing) {
-      await api.post('/int/admin/roles/update', payload, { params: { id: editing.id } });
+      await api.post('/internal/admin/roles/update', payload, { params: { id: editing.id } });
     } else {
-      await api.post('/int/admin/roles', payload);
+      await api.post('/internal/admin/roles', payload);
     }
     message.success('角色已保存');
     setOpen(false);
@@ -47,13 +47,13 @@ export default function AdminRoles() {
   };
 
   const disable = async (id) => {
-    await api.post('/int/admin/roles/disable', null, { params: { id } });
+    await api.post('/internal/admin/roles/disable', null, { params: { id } });
     message.success('角色已停用');
     load();
   };
 
   const enable = async (id) => {
-    await api.post('/int/admin/roles/update', { status: 'ACTIVE' }, { params: { id } });
+    await api.post('/internal/admin/roles/update', { status: 'ACTIVE' }, { params: { id } });
     message.success('角色已启用');
     load();
   };

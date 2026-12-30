@@ -11,7 +11,7 @@ const formatSize = (bytes) => {
 };
 
 export default function AdminTransfers() {
-  const transfers = usePagedList('/int/admin/transfers');
+  const transfers = usePagedList('/internal/admin/transfers');
 
   return (
     <div data-testid="admin-transfers-page">
@@ -57,7 +57,7 @@ export default function AdminTransfers() {
               width: 110,
               fixed: 'right',
               render: (_, row) => (row.downloadable ? (
-                <Button size="small" onClick={() => openDownload(`/int/admin/transfers/file?id=${row.id}`)}>
+                <Button size="small" onClick={() => openDownload(`/internal/admin/transfers/file?id=${row.id}`)}>
                   下载原文件
                 </Button>
               ) : null)

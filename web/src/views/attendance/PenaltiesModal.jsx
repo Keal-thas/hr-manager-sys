@@ -6,7 +6,7 @@ import usePagedList from '../../hooks/usePagedList';
 import { tableColumn } from '../../attendanceColumns';
 
 export default function PenaltiesModal({ batch, columns, onClose }) {
-  const penalties = usePagedList('/int/admin/attendance/batches/penalties', { batchId: batch.id });
+  const penalties = usePagedList('/internal/admin/attendance/batches/penalties', { batchId: batch.id });
   const [fileList, setFileList] = useState([]);
   const [uploading, setUploading] = useState(false);
 
@@ -19,7 +19,7 @@ export default function PenaltiesModal({ batch, columns, onClose }) {
     formData.append('file', fileList[0].originFileObj);
     setUploading(true);
     try {
-      await api.post('/int/admin/attendance/batches/penalties/upload', formData,
+      await api.post('/internal/admin/attendance/batches/penalties/upload', formData,
         { params: { batchId: batch.id }, timeout: BATCH_TIMEOUT });
       message.success('异常清单上传成功');
       setFileList([]);

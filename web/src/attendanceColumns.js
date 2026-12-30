@@ -14,7 +14,7 @@ export const columnValue = (row, key) => (RECORD_FIELDS[key] ? row[RECORD_FIELDS
 export function useAttendanceColumns() {
   const [columns, setColumns] = useState({ attendance: [], penalty: [] });
   useEffect(() => {
-    api.get('/ext/attendance/columns').then(setColumns).catch(() => {});
+    api.get('/external/attendance/columns').then(setColumns).catch(() => {});
   }, []);
   return columns;
 }

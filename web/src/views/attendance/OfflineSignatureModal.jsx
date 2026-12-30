@@ -17,7 +17,7 @@ export default function OfflineSignatureModal({ record, onClose, onDone }) {
     formData.append('file', fileList[0].originFileObj);
     setUploading(true);
     try {
-      await api.post('/int/admin/attendance/records/offline-signature', formData, { params: { id: record.id } });
+      await api.post('/internal/admin/attendance/records/offline-signature', formData, { params: { id: record.id } });
       message.success('线下签字已上传');
       onDone();
     } finally {

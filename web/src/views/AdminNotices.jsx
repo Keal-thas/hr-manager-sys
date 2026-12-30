@@ -10,7 +10,7 @@ import { formatTime, noticeStatus, noticeTarget } from '../labels';
 const mergeUsers = (base, extra) => [...base, ...extra.filter((item) => !base.some((user) => user.id === item.id))];
 
 export default function AdminNotices() {
-  const notices = usePagedList('/int/admin/notices');
+  const notices = usePagedList('/internal/admin/notices');
   const [templates, setTemplates] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [users, setUsers] = useState([]);
@@ -21,15 +21,15 @@ export default function AdminNotices() {
 
   // 员工按关键字向后端搜索; 已选中的人保留在选项里, 才能显示姓名
   const searchUsers = async (keyword) => {
-    const found = await api.get('/int/admin/notices/recipients', { params: { keyword } });
+    const found = await api.get('/internal/admin/notices/recipients', { params: { keyword } });
     const selected = publishForm.getFieldValue('targetIds') || [];
     setUsers((old) => mergeUsers(old.filter((user) => selected.includes(user.id)), found));
   };
 
   useEffect(() => {
-    api.get('/int/admin/templates').then(setTemplates);
-    api.get('/int/admin/departments').then(setDepartments);
-    api.get('/int/admin/wecom/status').then(setWecom).catch(() => {});
+    api.get('/internal/admin/templates').then(setTemplates);
+    api.get('/internal/admin/departments').then(setDepartments);
+    api.get('/internal/admin/wecom/status').then(setWecom).catch(() => {});
   }, []);
 
   const publish = async (values) => {
@@ -42,12 +42,12 @@ export default function AdminNotices() {
       okText: '确定',
       cancelText: '取消',
       onOk: async () => {
-        const result = await api.post('/int/admin/notices', payload, { timeout: BATCH_TIMEOUT });
+        const result = await api.post('/internal/admin/notices', payload, { timeout: BATCH_TIMEOUT });
         message.success(`通知已发布，目标 ${result.targetCount} 人`);
         setPublishOpen(false);
         publishForm.resetFields();
         notices.search({});
-        if (values.saveAsTemplate) api.get('/int/admin/templates').then(setTemplates);
+        if (values.saveAsTemplate) api.get('/internal/admin/templates').then(setTemplates);
       }
     });
   };
@@ -56,7 +56,7 @@ export default function AdminNotices() {
   const importRecipients = async (file) => {
     const formData = new FormData();
     formData.append('file', file);
-    const imported = await api.post('/int/admin/notices/recipients/import', formData, { timeout: BATCH_TIMEOUT });
+    const imported = await api.post('/internal/admin/notices/recipients/import', formData, { timeout: BATCH_TIMEOUT });
     setUsers((old) => mergeUsers(old, imported));
     const selected = publishForm.getFieldValue('targetIds') || [];
     publishForm.setFieldsValue({ targetIds: [...new Set([...selected, ...imported.map((item) => item.id)])] });
@@ -175,7 +175,7 @@ export default function AdminNotices() {
               >
                 <Button data-testid="notice-recipients-import">批量导入</Button>
               </Upload>
-              <Button type="link" onClick={() => openDownload('/int/admin/notices/recipients/template')}>
+              <Button type="link" onClick={() => openDownload('/internal/admin/notices/recipients/template')}>
                 下载名单模板
               </Button>
             </Space>

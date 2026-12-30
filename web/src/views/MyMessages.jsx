@@ -6,7 +6,7 @@ import usePagedList from '../hooks/usePagedList';
 import { formatTime, messageType } from '../labels';
 
 export default function MyMessages() {
-  const messages = usePagedList('/ext/my/messages');
+  const messages = usePagedList('/external/my/messages');
   const [selected, setSelected] = useState(null);
   const [keyword, setKeyword] = useState('');
   const [status, setStatus] = useState('');
@@ -14,13 +14,13 @@ export default function MyMessages() {
   const open = async (record) => {
     setSelected(record);
     if (!record.readFlag) {
-      await api.post('/ext/my/messages/read', null, { params: { id: record.id } });
+      await api.post('/external/my/messages/read', null, { params: { id: record.id } });
       messages.reload();
     }
   };
 
   const readAll = async () => {
-    await api.post('/ext/my/messages/read-all');
+    await api.post('/external/my/messages/read-all');
     message.success('已全部标记为已读');
     messages.reload();
   };

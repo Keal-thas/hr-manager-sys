@@ -12,7 +12,7 @@ export default function AdminTemplates() {
   const [form] = Form.useForm();
 
   const load = async () => {
-    setTemplates(await api.get('/int/admin/templates', { params: filters }));
+    setTemplates(await api.get('/internal/admin/templates', { params: filters }));
   };
 
   useEffect(() => {
@@ -31,9 +31,9 @@ export default function AdminTemplates() {
 
   const save = async (values) => {
     if (editing) {
-      await api.post('/int/admin/templates/update', values, { params: { id: editing.id } });
+      await api.post('/internal/admin/templates/update', values, { params: { id: editing.id } });
     } else {
-      await api.post('/int/admin/templates', values);
+      await api.post('/internal/admin/templates', values);
     }
     message.success('模板已保存');
     setOpen(false);
@@ -41,13 +41,13 @@ export default function AdminTemplates() {
   };
 
   const disable = async (id) => {
-    await api.post('/int/admin/templates/disable', null, { params: { id } });
+    await api.post('/internal/admin/templates/disable', null, { params: { id } });
     message.success('模板已停用');
     load();
   };
 
   const restore = async (id) => {
-    await api.post('/int/admin/templates/restore', null, { params: { id } });
+    await api.post('/internal/admin/templates/restore', null, { params: { id } });
     message.success('模板已恢复');
     load();
   };

@@ -6,7 +6,7 @@ import usePagedList from '../hooks/usePagedList';
 import { DEFAULT_PASSWORD, accountStatus, toOptions } from '../labels';
 
 export default function AdminUsers() {
-  const users = usePagedList('/int/admin/users');
+  const users = usePagedList('/internal/admin/users');
   const [departments, setDepartments] = useState([]);
   const [roles, setRoles] = useState([]);
   const [open, setOpen] = useState(false);
@@ -14,9 +14,9 @@ export default function AdminUsers() {
   const [form] = Form.useForm();
 
   useEffect(() => {
-    api.get('/int/admin/departments').then(setDepartments);
+    api.get('/internal/admin/departments').then(setDepartments);
     // 只能分配权限不超过自己的角色
-    api.get('/int/admin/users/roles').then(setRoles);
+    api.get('/internal/admin/users/roles').then(setRoles);
   }, []);
 
   const edit = (record) => {
@@ -32,9 +32,9 @@ export default function AdminUsers() {
 
   const save = async (values) => {
     if (editing) {
-      await api.post('/int/admin/users/update', values, { params: { id: editing.id } });
+      await api.post('/internal/admin/users/update', values, { params: { id: editing.id } });
     } else {
-      await api.post('/int/admin/users', values);
+      await api.post('/internal/admin/users', values);
     }
     message.success('用户已保存');
     setOpen(false);
@@ -42,12 +42,12 @@ export default function AdminUsers() {
   };
 
   const resetPassword = async (id) => {
-    await api.post('/int/admin/users/reset-password', {}, { params: { id } });
+    await api.post('/internal/admin/users/reset-password', {}, { params: { id } });
     message.success(`密码已重置为 ${DEFAULT_PASSWORD}`);
   };
 
   const toggle = async (record) => {
-    await api.post('/int/admin/users/status', {
+    await api.post('/internal/admin/users/status', {
       status: record.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE'
     }, { params: { id: record.id } });
     message.success('用户状态已更新');

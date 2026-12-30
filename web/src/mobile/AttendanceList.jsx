@@ -7,7 +7,7 @@ export default function AttendanceList({ user, onOpen }) {
   const [items, setItems] = useState(null);
 
   useEffect(() => {
-    api.get('/ext/my/attendance/history', { params: { page: 1, size: 20 } })
+    api.get('/external/my/attendance/history', { params: { page: 1, size: 20 } })
       .then((page) => setItems(page.records))
       .catch(() => setItems([]));
   }, []);

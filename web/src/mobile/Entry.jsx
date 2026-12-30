@@ -15,7 +15,7 @@ export default function Entry({ onLogin }) {
   const start = async () => {
     setState('loading');
     try {
-      onLogin(await api.get('/ext/auth/me'));
+      onLogin(await api.get('/external/auth/me'));
       return;
     } catch (e) {
       // 未登录, 继续
@@ -25,12 +25,12 @@ export default function Entry({ onLogin }) {
     const here = window.location.origin + window.location.pathname;
     try {
       if (code) {
-        const data = await api.post('/ext/auth/wecom-login', { code, oauth: true });
+        const data = await api.post('/external/auth/wecom-login', { code, oauth: true });
         window.history.replaceState(null, '', window.location.pathname);
         onLogin(data);
         return;
       }
-      const url = await api.get('/ext/auth/wecom-entry', { params: { redirectUri: here } });
+      const url = await api.get('/external/auth/wecom-entry', { params: { redirectUri: here } });
       if (url) {
         window.location.replace(url);
         return;
@@ -45,7 +45,7 @@ export default function Entry({ onLogin }) {
   const submit = async (event) => {
     event.preventDefault();
     try {
-      onLogin(await api.post('/int/auth/login', form));
+      onLogin(await api.post('/internal/auth/login', form));
     } catch (e) {
       // 错误提示已由接口封装弹出
     }

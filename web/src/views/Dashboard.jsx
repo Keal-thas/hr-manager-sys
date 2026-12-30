@@ -9,7 +9,7 @@ export default function Dashboard({ session }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.get('/int/dashboard').then(setData).finally(() => setLoading(false));
+    api.get('/internal/dashboard').then(setData).finally(() => setLoading(false));
   }, []);
 
   if (loading) {
