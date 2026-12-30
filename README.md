@@ -234,7 +234,8 @@ src/test/java        后端集成测试和单元测试
 web/                  React 源码, 构建产物在 web/dist (git 忽略)
 web/e2e/              Playwright E2E
 ops/monitoring/       Prometheus, Grafana, 告警规则, 日志采集 (可选)
-ops/host-db-monitoring/  宿主机和数据库监控 (可选, 低优先级)
+ops/host-monitoring/     宿主机监控 node-exporter (可选, 低优先级)
+ops/mysql-monitoring/    MySQL 监控 mysqld-exporter (可选, 低优先级)
 ops/test/             Docker 里跑全量测试
 ops/nginx/            反向代理配置示例
 ops/storage/          本地对象存储

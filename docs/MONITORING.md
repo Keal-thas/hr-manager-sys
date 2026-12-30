@@ -208,7 +208,7 @@ Grafana 自动加载 `ops/monitoring/grafana/dashboards/hr-manager-technical.jso
 
 ### 6.1 镜像仓库
 
-宿主机和数据库监控 (node-exporter, mysqld-exporter) 是可选部分, 单独放在 [ops/host-db-monitoring](../ops/host-db-monitoring/README.md).
+宿主机监控 (node-exporter) 和 MySQL 监控 (mysqld-exporter) 是可选部分, 按职责分开放在 [ops/host-monitoring](../ops/host-monitoring/README.md) 和 [ops/mysql-monitoring](../ops/mysql-monitoring/README.md).
 
 内网用 Harbor 等私有仓库时, 在 `ops/monitoring/.env` (对象存储在 `ops/storage/.env`) 设置镜像前缀, 末尾带斜杠:
 
@@ -230,7 +230,7 @@ HRMS_IMAGE_REGISTRY=harbor.example.com/proxy/
 | `HighProcessCpu` | 进程 CPU > 85% 持续 10 分钟 | warning |
 | `DruidPoolSaturation` | pending > 5 或 active/max > 90% | warning |
 
-可选部分另有磁盘, 内存, MySQL 的告警, 见 `ops/host-db-monitoring/alert-rules.yml`.
+可选部分另有磁盘, 内存告警在 `ops/host-monitoring/alert-rules.yml`, MySQL 告警在 `ops/mysql-monitoring/alert-rules.yml`.
 告警阈值是演示值, 生产按实际流量调整.
 
 **TODO: 告警通知.** 现在规则触发后只在 Prometheus 界面显示, 没有人会收到消息. 计划接 Alertmanager, 发到企微群机器人 (需要一个转换 webhook 格式的小服务, webhook 地址放不入库的 `.env`). 暂缓原因: 还没有企业微信环境可测, 申请到后再做. 注意通知链路必须独立于业务后端, 否则后端挂了就发不出来.

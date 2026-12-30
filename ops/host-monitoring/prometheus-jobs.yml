@@ -5,9 +5,3 @@ scrape_configs:
       - targets: ["host.docker.internal:9100"]
         labels:
           application: hr-manager-sys
-
-  - job_name: hr-mysql
-    static_configs:
-      - targets: ["mysqld-exporter:9104"]
-        labels:
-          application: hr-manager-sys

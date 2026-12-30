@@ -11,7 +11,7 @@
 | MySQL 8 | 独立部署 | 是 | 业务数据, Flyway 自动迁移 |
 | 对象存储 | `pgsty/silo` (S3 协议) | 是 | 自建, 存签名和上传原件, 见 `ops/storage` |
 | Prometheus + Grafana | 容器 | 建议 | `ops/monitoring`, 指标和看板 |
-| node-exporter, mysqld-exporter | 容器 | 可选 (低优先级) | 磁盘, 内存, MySQL 监控, 见 `ops/host-db-monitoring` |
+| node-exporter, mysqld-exporter | 容器 | 可选 (低优先级) | 磁盘, 内存, MySQL 监控, 分别见 `ops/host-monitoring` 和 `ops/mysql-monitoring` |
 | Loki + Alloy | 容器 | 可选 | 日志集中, `COMPOSE_PROFILES=logs` |
 | 反向代理 / 负载均衡 | Nginx 等 | 是 | 提供前端静态文件, `/api` 转发到至少两台应用, HTTPS, 屏蔽 `/actuator/**`. 示例 `ops/nginx/hr-manager.conf.example` |
 
@@ -95,7 +95,8 @@ gunzip -c backups/hr_manager-20261210-023000.sql.gz | mysql -h <host> -u <user> 
 
 记下来, 有空再做, 不影响上线.
 
-- **宿主机和数据库监控** (`ops/host-db-monitoring`, 可选): 先问运维公司是否已有服务器和数据库监控, 有就不需要. 要用的话: 每台服务器各装一个 node-exporter, 在真实 Linux 上确认数据盘有指标.
+- **宿主机监控** (`ops/host-monitoring`, 可选): 先问运维公司是否已有服务器监控, 有就不需要. 要用的话: 每台服务器各装一个 node-exporter, 在真实 Linux 上确认数据盘有指标.
+- **MySQL 监控** (`ops/mysql-monitoring`, 可选): 先问 DBA 是否已有数据库监控, 有就不需要. 要用的话: 按 `mysqld-exporter.cnf.example` 建只读监控账号并生成配置.
 
 ## 7. 网络暴露面
 

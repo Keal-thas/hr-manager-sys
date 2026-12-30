@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 一条命令管理本机基础设施: 对象存储 + 监控.
-#   bash scripts/ops.sh up      启动 (日志采集用 COMPOSE_PROFILES=logs; 宿主机和数据库监控见 ops/host-db-monitoring)
+#   bash scripts/ops.sh up      启动 (日志采集用 COMPOSE_PROFILES=logs; 宿主机监控见 ops/host-monitoring; MySQL 监控见 ops/mysql-monitoring)
 #   bash scripts/ops.sh down    停止并删除容器, 数据卷保留
 #   bash scripts/ops.sh status  查看运行状态
 # 容器不会自动重启, 机器或 Docker 重启后需要重新 up.

@@ -18,6 +18,6 @@ tools/export-pandoc/out/
 tools/export-pandoc/.build/
 
 # 监控依赖账号配置 (含密码)
-ops/host-db-monitoring/mysqld-exporter.cnf
+ops/mysql-monitoring/mysqld-exporter.cnf
 backups/
 logs/

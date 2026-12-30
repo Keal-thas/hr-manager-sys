@@ -1,0 +1,19 @@
+# 可选: 宿主机监控 node-exporter. 叠加在 ops/monitoring 之上, 用同目录的 up.sh 启动, 只支持 Linux.
+# 叠加文件里的相对路径按第一个 compose 文件所在目录 (ops/monitoring) 解析, 所以写成 ../host-monitoring/.
+services:
+  prometheus:
+    volumes:
+      - ../host-monitoring/prometheus-jobs.yml:/etc/prometheus/scrape.d/host.yml:ro
+      - ../host-monitoring/alert-rules.yml:/etc/prometheus/rules.d/host.yml:ro
+
+  node-exporter:
+    image: ${HRMS_IMAGE_REGISTRY:-}prom/node-exporter:v1.8.2
+    container_name: hr-node-exporter
+    restart: "no"
+    command:
+      - --path.rootfs=/host
+    pid: host
+    network_mode: host
+    volumes:
+      # rslave 让单独挂载的数据盘也能统计到
+      - /:/host:ro,rslave

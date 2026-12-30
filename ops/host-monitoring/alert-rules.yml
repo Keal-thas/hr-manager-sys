@@ -1,5 +1,5 @@
 groups:
-  - name: host-db
+  - name: host
     rules:
       - alert: HostDiskAlmostFull
         expr: |
@@ -19,23 +19,6 @@ groups:
           severity: warning
         annotations:
           summary: Available memory below 10%
-
-      - alert: MysqlDown
-        expr: mysql_up == 0 or up{job="hr-mysql"} == 0
-        for: 2m
-        labels:
-          severity: critical
-        annotations:
-          summary: MySQL is unreachable
-          description: mysqld-exporter cannot connect to MySQL or Prometheus cannot scrape the exporter.
-
-      - alert: MysqlTooManyConnections
-        expr: mysql_global_status_threads_connected / mysql_global_variables_max_connections > 0.8
-        for: 5m
-        labels:
-          severity: warning
-        annotations:
-          summary: MySQL connections above 80% of max_connections
 
       - alert: NodeExporterDown
         expr: up{job="hr-node"} == 0
