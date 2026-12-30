@@ -23,7 +23,7 @@ import javax.servlet.http.HttpServletRequest;
 
 @Tag(name = "我的考勤", description = "员工查看和签字确认本人考勤")
 @RestController
-@RequestMapping("/api/ext/my/attendance")
+@RequestMapping("/api/external/my/attendance")
 @RequiredArgsConstructor
 public class MyAttendanceController {
 

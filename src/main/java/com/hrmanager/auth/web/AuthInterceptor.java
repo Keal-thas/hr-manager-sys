@@ -22,19 +22,19 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class AuthInterceptor implements HandlerInterceptor {
 
-    /** 管理接口路径前缀到所需权限. 不在表里的 /api/int/admin/ 路径一律拒绝. */
+    /** 管理接口路径前缀到所需权限. 不在表里的 /api/internal/admin/ 路径一律拒绝. */
     private static final Map<String, String> ADMIN_PERMISSIONS = new LinkedHashMap<>();
 
     static {
-        ADMIN_PERMISSIONS.put("/api/int/admin/attendance", "admin-attendance");
-        ADMIN_PERMISSIONS.put("/api/int/admin/notices", "admin-notice");
-        ADMIN_PERMISSIONS.put("/api/int/admin/wecom", "admin-notice");
-        ADMIN_PERMISSIONS.put("/api/int/admin/templates", "admin-template");
-        ADMIN_PERMISSIONS.put("/api/int/admin/departments", "admin-dept");
-        ADMIN_PERMISSIONS.put("/api/int/admin/roles", "admin-role");
-        ADMIN_PERMISSIONS.put("/api/int/admin/menus", "admin-role");
-        ADMIN_PERMISSIONS.put("/api/int/admin/users", "admin-user");
-        ADMIN_PERMISSIONS.put("/api/int/admin/transfers", "admin-transfer");
+        ADMIN_PERMISSIONS.put("/api/internal/admin/attendance", "admin-attendance");
+        ADMIN_PERMISSIONS.put("/api/internal/admin/notices", "admin-notice");
+        ADMIN_PERMISSIONS.put("/api/internal/admin/wecom", "admin-notice");
+        ADMIN_PERMISSIONS.put("/api/internal/admin/templates", "admin-template");
+        ADMIN_PERMISSIONS.put("/api/internal/admin/departments", "admin-dept");
+        ADMIN_PERMISSIONS.put("/api/internal/admin/roles", "admin-role");
+        ADMIN_PERMISSIONS.put("/api/internal/admin/menus", "admin-role");
+        ADMIN_PERMISSIONS.put("/api/internal/admin/users", "admin-user");
+        ADMIN_PERMISSIONS.put("/api/internal/admin/transfers", "admin-transfer");
     }
 
     private final ObjectMapper objectMapper;
@@ -67,13 +67,13 @@ public class AuthInterceptor implements HandlerInterceptor {
         request.setAttribute(SessionKeys.LOGIN_USER, user);
         String path = request.getRequestURI();
         if (user.isMustChangePassword()
-                && !path.equals("/api/int/auth/change-password")
-                && !path.equals("/api/ext/auth/me")
-                && !path.equals("/api/int/auth/logout")) {
+                && !path.equals("/api/internal/auth/change-password")
+                && !path.equals("/api/external/auth/me")
+                && !path.equals("/api/internal/auth/logout")) {
             write(response, HttpServletResponse.SC_FORBIDDEN, "请先修改初始密码");
             return false;
         }
-        if (path.startsWith("/api/int/admin/")) {
+        if (path.startsWith("/api/internal/admin/")) {
             String required = requiredPermission(path);
             if (required == null || !user.getPermissions().contains(required)) {
                 write(response, HttpServletResponse.SC_FORBIDDEN, "无权限操作");

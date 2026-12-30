@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "考勤列定义", description = "登录即可访问")
 @RestController
-@RequestMapping("/api/ext/attendance/columns")
+@RequestMapping("/api/external/attendance/columns")
 public class AttendanceColumnController {
 
     @Operation(summary = "考勤和处罚列定义")

@@ -17,12 +17,12 @@ class SessionAbsoluteTimeoutTests extends AbstractApiTest {
     void sessionExpiresAfterAbsoluteTimeout() throws Exception {
         MockHttpSession session = login("10001", "Admin1234");
 
-        mockMvc.perform(get("/api/ext/auth/me").session(session))
+        mockMvc.perform(get("/api/external/auth/me").session(session))
                 .andExpect(status().isOk());
 
         Thread.sleep(400);
 
-        mockMvc.perform(get("/api/ext/auth/me").session(session))
+        mockMvc.perform(get("/api/external/auth/me").session(session))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("登录已过期，请重新登录"));
     }

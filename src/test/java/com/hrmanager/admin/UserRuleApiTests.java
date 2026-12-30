@@ -59,7 +59,7 @@ class UserRuleApiTests extends AbstractApiTest {
     }
 
     private Long createUser(MockHttpSession admin, String employeeNo, String name) throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/int/admin/users")
+        MvcResult result = mockMvc.perform(post("/api/internal/admin/users")
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(body(employeeNo, name))))
@@ -74,60 +74,60 @@ class UserRuleApiTests extends AbstractApiTest {
         MockHttpSession admin = login("10001", "Admin1234");
 
         Map<String, Object> nonNumeric = body("ABC", "测试");
-        mockMvc.perform(post("/api/int/admin/users").session(admin)
+        mockMvc.perform(post("/api/internal/admin/users").session(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(json(nonNumeric)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("工号必须为数字"));
 
         Map<String, Object> noName = body("20001", null);
-        mockMvc.perform(post("/api/int/admin/users").session(admin)
+        mockMvc.perform(post("/api/internal/admin/users").session(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(json(noName)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("姓名不能为空"));
 
         Map<String, Object> noDepartment = body("20001", "测试");
         noDepartment.remove("departmentId");
-        mockMvc.perform(post("/api/int/admin/users").session(admin)
+        mockMvc.perform(post("/api/internal/admin/users").session(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(json(noDepartment)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("请选择部门"));
 
         Map<String, Object> noRole = body("20001", "测试");
         noRole.remove("roleId");
-        mockMvc.perform(post("/api/int/admin/users").session(admin)
+        mockMvc.perform(post("/api/internal/admin/users").session(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(json(noRole)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("请选择角色"));
 
         Map<String, Object> missingDepartment = body("20001", "测试");
         missingDepartment.put("departmentId", 999999);
-        mockMvc.perform(post("/api/int/admin/users").session(admin)
+        mockMvc.perform(post("/api/internal/admin/users").session(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(json(missingDepartment)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("部门不存在"));
 
         Map<String, Object> missingRole = body("20001", "测试");
         missingRole.put("roleId", 999999);
-        mockMvc.perform(post("/api/int/admin/users").session(admin)
+        mockMvc.perform(post("/api/internal/admin/users").session(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(json(missingRole)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("角色不存在"));
 
         Map<String, Object> invalidPhone = body("20001", "测试");
         invalidPhone.put("phone", "123");
-        mockMvc.perform(post("/api/int/admin/users").session(admin)
+        mockMvc.perform(post("/api/internal/admin/users").session(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(json(invalidPhone)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("手机号必须为11位数字"));
 
         Map<String, Object> invalidEmail = body("20001", "测试");
         invalidEmail.put("email", "test@example.com");
-        mockMvc.perform(post("/api/int/admin/users").session(admin)
+        mockMvc.perform(post("/api/internal/admin/users").session(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(json(invalidEmail)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("邮箱必须为@bydpcic.com"));
 
-        mockMvc.perform(post("/api/int/admin/users").session(admin)
+        mockMvc.perform(post("/api/internal/admin/users").session(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(json(body("10001", "重复"))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("员工工号已存在，请修改后保存"));
@@ -139,7 +139,7 @@ class UserRuleApiTests extends AbstractApiTest {
         Long id = createUser(admin, "20001", "测试员工");
 
         Map<String, Object> change = body("20002", "测试员工");
-        mockMvc.perform(post("/api/int/admin/users/update?id=" + id).session(admin)
+        mockMvc.perform(post("/api/internal/admin/users/update?id=" + id).session(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(json(change)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("员工工号创建后不可修改"));
@@ -147,7 +147,7 @@ class UserRuleApiTests extends AbstractApiTest {
         assertEquals("20001", userMapper.selectById(id).getEmployeeNo());
 
         Map<String, Object> same = body("20001", "改名员工");
-        mockMvc.perform(post("/api/int/admin/users/update?id=" + id).session(admin)
+        mockMvc.perform(post("/api/internal/admin/users/update?id=" + id).session(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(json(same)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.name").value("改名员工"));
@@ -161,33 +161,33 @@ class UserRuleApiTests extends AbstractApiTest {
 
         Map<String, Object> badDepartment = new HashMap<>();
         badDepartment.put("departmentId", 999999);
-        mockMvc.perform(post("/api/int/admin/users/update?id=" + id).session(admin)
+        mockMvc.perform(post("/api/internal/admin/users/update?id=" + id).session(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(json(badDepartment)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("部门不存在"));
 
         Map<String, Object> badRole = new HashMap<>();
         badRole.put("roleId", 999999);
-        mockMvc.perform(post("/api/int/admin/users/update?id=" + id).session(admin)
+        mockMvc.perform(post("/api/internal/admin/users/update?id=" + id).session(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(json(badRole)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("角色不存在"));
 
         Map<String, Object> badPhone = new HashMap<>();
         badPhone.put("phone", "abc");
-        mockMvc.perform(post("/api/int/admin/users/update?id=" + id).session(admin)
+        mockMvc.perform(post("/api/internal/admin/users/update?id=" + id).session(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(json(badPhone)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("手机号必须为11位数字"));
 
         Map<String, Object> badEmail = new HashMap<>();
         badEmail.put("email", "test@example.com");
-        mockMvc.perform(post("/api/int/admin/users/update?id=" + id).session(admin)
+        mockMvc.perform(post("/api/internal/admin/users/update?id=" + id).session(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(json(badEmail)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("邮箱必须为@bydpcic.com"));
 
-        mockMvc.perform(post("/api/int/admin/users/update?id=999999").session(admin)
+        mockMvc.perform(post("/api/internal/admin/users/update?id=999999").session(admin)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"不存在\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("用户不存在"));
@@ -197,7 +197,7 @@ class UserRuleApiTests extends AbstractApiTest {
         valid.put("phone", "13900000000");
         valid.put("email", "new@bydpcic.com");
         valid.put("status", "DISABLED");
-        mockMvc.perform(post("/api/int/admin/users/update?id=" + id).session(admin)
+        mockMvc.perform(post("/api/internal/admin/users/update?id=" + id).session(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(json(valid)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.name").value("新姓名"))
@@ -211,7 +211,7 @@ class UserRuleApiTests extends AbstractApiTest {
         MockHttpSession admin = login("10001", "Admin1234");
         Long id = createUser(admin, "20001", "测试员工");
 
-        mockMvc.perform(post("/api/int/admin/users/reset-password?id=" + id)
+        mockMvc.perform(post("/api/internal/admin/users/reset-password?id=" + id)
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"newPassword\":\"NewPass123\"}"))
@@ -219,25 +219,25 @@ class UserRuleApiTests extends AbstractApiTest {
 
         MockHttpSession newUser = login("20001", "NewPass123");
         assertNotNull(newUser);
-        mockMvc.perform(get("/api/int/dashboard").session(newUser))
+        mockMvc.perform(get("/api/internal/dashboard").session(newUser))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value("请先修改初始密码"));
 
-        mockMvc.perform(post("/api/int/admin/users/status?id=" + id)
+        mockMvc.perform(post("/api/internal/admin/users/status?id=" + id)
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\":\"LOCKED\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("请求格式错误"));
 
-        mockMvc.perform(post("/api/int/admin/users/status?id=" + id)
+        mockMvc.perform(post("/api/internal/admin/users/status?id=" + id)
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\":\"DISABLED\"}"))
                 .andExpect(status().isOk());
         assertEquals(EnableStatus.DISABLED, userMapper.selectById(id).getStatus());
 
-        mockMvc.perform(post("/api/int/admin/users/status?id=" + id)
+        mockMvc.perform(post("/api/internal/admin/users/status?id=" + id)
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\":\"ACTIVE\"}"))
@@ -251,21 +251,21 @@ class UserRuleApiTests extends AbstractApiTest {
         Long rdId = user("10003").getDepartmentId();
         Long employeeRoleId = employeeRoleId();
 
-        mockMvc.perform(get("/api/int/admin/users").param("keyword", "10003").session(admin))
+        mockMvc.perform(get("/api/internal/admin/users").param("keyword", "10003").session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.total").value(1))
                 .andExpect(jsonPath("$.data.records[0].employeeNo").value("10003"));
 
-        mockMvc.perform(get("/api/int/admin/users").param("departmentId", String.valueOf(rdId)).session(admin))
+        mockMvc.perform(get("/api/internal/admin/users").param("departmentId", String.valueOf(rdId)).session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.total").value(greaterThanOrEqualTo(1)))
                 .andExpect(jsonPath("$.data.records[*].employeeNo").value(hasItem("10003")));
 
-        mockMvc.perform(get("/api/int/admin/users").param("roleId", String.valueOf(employeeRoleId)).session(admin))
+        mockMvc.perform(get("/api/internal/admin/users").param("roleId", String.valueOf(employeeRoleId)).session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.total").value(2));
 
-        mockMvc.perform(get("/api/int/admin/users").param("status", "ACTIVE").session(admin))
+        mockMvc.perform(get("/api/internal/admin/users").param("status", "ACTIVE").session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.total").value(greaterThanOrEqualTo(4)));
     }
@@ -274,19 +274,19 @@ class UserRuleApiTests extends AbstractApiTest {
     void profileUpdateValidatesContact() throws Exception {
         MockHttpSession employee = login("10003", "Emp123456");
 
-        mockMvc.perform(post("/api/ext/my/profile").session(employee)
+        mockMvc.perform(post("/api/external/my/profile").session(employee)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"phone\":\"123\",\"email\":\"new@bydpcic.com\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("手机号必须为11位数字"));
 
-        mockMvc.perform(post("/api/ext/my/profile").session(employee)
+        mockMvc.perform(post("/api/external/my/profile").session(employee)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"phone\":\"13900000000\",\"email\":\"bad@example.com\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("邮箱必须为@bydpcic.com"));
 
-        mockMvc.perform(post("/api/ext/my/profile").session(employee)
+        mockMvc.perform(post("/api/external/my/profile").session(employee)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"phone\":\"13900000000\",\"email\":\"new@bydpcic.com\"}"))
                 .andExpect(status().isOk())

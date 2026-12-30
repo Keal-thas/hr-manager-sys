@@ -104,7 +104,7 @@
 
 决策:
 
-- `AuthInterceptor` 对 `/api/int/admin/**` 做权限校验.
+- `AuthInterceptor` 对 `/api/internal/admin/**` 做权限校验.
 - 路径映射到菜单 code.
 - 未映射的 admin 路径默认拒绝.
 
@@ -383,10 +383,10 @@
 
 决策:
 
-- `/api/ext/**`: 外网和内网都可访问, 只放员工自助和企微登录/会话: `/api/ext/my/**`, `/api/ext/attendance/columns`, `/api/ext/auth/wecom-login`, `/api/ext/auth/wecom-entry`, `/api/ext/auth/me`.
-- `/api/int/**`: 仅内网访问: 管理端 `/api/int/admin/**`, 密码登录/改密/退出, `/api/int/dashboard`, `/api/int/menus`.
+- `/api/external/**`: 外网和内网都可访问, 只放员工自助和企微登录/会话: `/api/external/my/**`, `/api/external/attendance/columns`, `/api/external/auth/wecom-login`, `/api/external/auth/wecom-entry`, `/api/external/auth/me`.
+- `/api/internal/**`: 仅内网访问: 管理端 `/api/internal/admin/**`, 密码登录/改密/退出, `/api/internal/dashboard`, `/api/internal/menus`.
 - `/api/health` 保留为存活探针, 不经过对外网关.
-- 对外网关只反代 `/api/ext/**`, 其余返回 404; 后端后续用会话渠道标记拒绝外网会话访问 `/api/int/**` (待做).
+- 对外网关只反代 `/api/external/**`, 其余返回 404; 后端后续用会话渠道标记拒绝外网会话访问 `/api/internal/**` (待做).
 - 不保留旧的 `/api/admin`, `/api/my`, `/api/auth` 路径.
 
 后果:

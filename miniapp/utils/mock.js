@@ -58,23 +58,23 @@ function handle(method, path, data) {
       query[kv[0]] = decodeURIComponent(kv[1] || '')
     }
   })
-  if (url === '/api/ext/auth/wecom-login') {
+  if (url === '/api/external/auth/wecom-login') {
     return ok({ user })
   }
-  if (url === '/api/ext/attendance/columns') {
+  if (url === '/api/external/attendance/columns') {
     return ok(columns)
   }
-  if (url === '/api/ext/my/attendance/history') {
+  if (url === '/api/external/my/attendance/history') {
     return ok({ records, total: records.length, current: 1, size: 20 })
   }
-  if (url === '/api/ext/my/attendance/detail') {
+  if (url === '/api/external/my/attendance/detail') {
     const record = find(query.batchId)
     if (record.status === 'UNREAD') {
       record.status = 'READ'
     }
     return ok(record)
   }
-  if (url === '/api/ext/my/attendance/confirm') {
+  if (url === '/api/external/my/attendance/confirm') {
     const record = find(query.batchId)
     if (!data || !data.agree) {
       return fail('请阅读并同意考勤内容')

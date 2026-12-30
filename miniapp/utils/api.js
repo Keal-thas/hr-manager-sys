@@ -50,11 +50,11 @@ function login() {
   if (!loggingIn) {
     loggingIn = new Promise((resolve, reject) => {
       if (config.mock) {
-        resolve(mock.handle('POST', '/api/ext/auth/wecom-login'))
+        resolve(mock.handle('POST', '/api/external/auth/wecom-login'))
         return
       }
       wx.qy.login({
-        success: (res) => resolve(send('POST', '/api/ext/auth/wecom-login', { code: res.code })),
+        success: (res) => resolve(send('POST', '/api/external/auth/wecom-login', { code: res.code })),
         fail: () => reject(new Error('企业微信登录失败，请在企业微信中打开'))
       })
     }).then(

@@ -31,16 +31,16 @@ class AdminApiTests extends AbstractApiTest {
     void adminCanListDepartmentsRolesAndUsers() throws Exception {
         MockHttpSession admin = login("10001", "Admin1234");
 
-        mockMvc.perform(get("/api/int/admin/departments/tree").session(admin))
+        mockMvc.perform(get("/api/internal/admin/departments/tree").session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").isArray())
                 .andExpect(jsonPath("$.data.length()").value(3));
 
-        mockMvc.perform(get("/api/int/admin/roles").session(admin))
+        mockMvc.perform(get("/api/internal/admin/roles").session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").isArray());
 
-        mockMvc.perform(get("/api/int/admin/users").session(admin))
+        mockMvc.perform(get("/api/internal/admin/users").session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.total").value(greaterThanOrEqualTo(4)));
     }
@@ -58,7 +58,7 @@ class AdminApiTests extends AbstractApiTest {
         String createBody = "{\"employeeNo\":\"20001\",\"name\":\"测试员工\",\"departmentId\":"
                 + adminUser.getDepartmentId() + ",\"roleId\":" + employeeRole.getId()
                 + ",\"wecomUserId\":\"TestUser20001\"}";
-        mockMvc.perform(post("/api/int/admin/users")
+        mockMvc.perform(post("/api/internal/admin/users")
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(createBody))
@@ -68,17 +68,17 @@ class AdminApiTests extends AbstractApiTest {
 
         MockHttpSession newUser = login("20001", "bydpcic@123");
 
-        mockMvc.perform(get("/api/int/dashboard").session(newUser))
+        mockMvc.perform(get("/api/internal/dashboard").session(newUser))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value("请先修改初始密码"));
 
-        mockMvc.perform(post("/api/int/auth/change-password")
+        mockMvc.perform(post("/api/internal/auth/change-password")
                         .session(newUser)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"oldPassword\":\"bydpcic@123\",\"newPassword\":\"NewPass123\"}"))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(get("/api/int/dashboard").session(newUser))
+        mockMvc.perform(get("/api/internal/dashboard").session(newUser))
                 .andExpect(status().isOk());
     }
 
@@ -89,7 +89,7 @@ class AdminApiTests extends AbstractApiTest {
                 .eq(SysUser::getEmployeeNo, "10001")
                 .last("limit 1"));
 
-        mockMvc.perform(post("/api/int/admin/departments/delete?id=" + adminUser.getDepartmentId()).session(admin))
+        mockMvc.perform(post("/api/internal/admin/departments/delete?id=" + adminUser.getDepartmentId()).session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("部门或下属部门中存在有效用户，请调整用户的归属部门后再删除"));
     }
@@ -99,14 +99,14 @@ class AdminApiTests extends AbstractApiTest {
         MockHttpSession admin = login("10001", "Admin1234");
         String body = "{\"name\":\"质量保证部\",\"sort\":1}";
 
-        mockMvc.perform(post("/api/int/admin/departments")
+        mockMvc.perform(post("/api/internal/admin/departments")
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.code").isString());
 
-        mockMvc.perform(post("/api/int/admin/departments")
+        mockMvc.perform(post("/api/internal/admin/departments")
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
@@ -118,7 +118,7 @@ class AdminApiTests extends AbstractApiTest {
     void duplicateRoleCodeIsRejected() throws Exception {
         MockHttpSession admin = login("10001", "Admin1234");
 
-        mockMvc.perform(post("/api/int/admin/roles")
+        mockMvc.perform(post("/api/internal/admin/roles")
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"code\":\"EMPLOYEE\",\"name\":\"重复角色\",\"permissions\":\"dashboard\"}"))

@@ -86,7 +86,7 @@ gunzip -c backups/hr_manager-20261210-023000.sql.gz | mysql -h <host> -u <user> 
 12. **会话超时时间**: 倾向 30 分钟无操作过期, 最长保留 8 小时.
 13. **消息队列**: 已决定不引入, 用数据库任务表 (ADR-018); 将来拆服务或吞吐不足时再评估.
 14. **成员初始化名单格式**: 工号, 姓名, 部门, 角色, 企微账号等字段的 CSV 模板, 由 HR 提供数据 (ADR-019).
-15. **企业微信小程序如何访问接口**: 小程序跑在员工手机上, 系统在纯内网. 选项: (a) 在网关对外暴露员工端接口的子集 (HTTPS, 受信任证书, 限流, 只开放 `/api/ext/**` 这层员工自助接口), 管理端 `/api/int/**` 仍只在内网; (b) 员工必须连公司 VPN 或内网 WiFi, 体验较差; (c) 企业微信提供的内网访问方案 (没有核对). 倾向 (a), 但需要网络和安全团队确认, 并确认域名, 证书, 备案要求.
+15. **企业微信小程序如何访问接口**: 小程序跑在员工手机上, 系统在纯内网. 选项: (a) 在网关对外暴露员工端接口的子集 (HTTPS, 受信任证书, 限流, 只开放 `/api/external/**` 这层员工自助接口), 管理端 `/api/internal/**` 仍只在内网; (b) 员工必须连公司 VPN 或内网 WiFi, 体验较差; (c) 企业微信提供的内网访问方案 (没有核对). 倾向 (a), 但需要网络和安全团队确认, 并确认域名, 证书, 备案要求.
 16. **负载均衡和网关的情况**: 先了解有没有负载均衡, CDN 或其他代理, 以及内外网入口能否分开, 再设计对外网关, 见 7.1.
 17. **H5 和小程序是否都要做**: 需求里同时出现"企微工作台员工自助小程序"和"企微 H5 员工页面 (适配手机企微和 PC 企微)". 需要向需求方确认是两者都要, 还是 H5 只是 PC 企微里的补充.
 
@@ -99,12 +99,12 @@ gunzip -c backups/hr_manager-20261210-023000.sql.gz | mysql -h <host> -u <user> 
 
 ## 7. 网络暴露面
 
-后端不整体暴露. 接口按访问范围分层 (ADR-021): `/api/ext/**` 外网和内网都可访问, `/api/int/**` 仅内网访问. 暴露面仍由网关白名单兜底:
+后端不整体暴露. 接口按访问范围分层 (ADR-021): `/api/external/**` 外网和内网都可访问, `/api/internal/**` 仅内网访问. 暴露面仍由网关白名单兜底:
 
 | 路径 | 用途 | 内网网页 | 对外 (供企微小程序) |
 |---|---|---|---|
-| `/api/ext/**` | 员工自助: `/api/ext/my/**` (考勤, 消息, 资料), `/api/ext/attendance/columns`, `/api/ext/auth/wecom-*`, `/api/ext/auth/me` | 是 | 是 |
-| `/api/int/**` | 仅内网: `/api/int/admin/**` (管理端), `/api/int/auth/login`, `/api/int/auth/logout`, `/api/int/auth/change-password`, `/api/int/dashboard`, `/api/int/menus` | 是 | **否** |
+| `/api/external/**` | 员工自助: `/api/external/my/**` (考勤, 消息, 资料), `/api/external/attendance/columns`, `/api/external/auth/wecom-*`, `/api/external/auth/me` | 是 | 是 |
+| `/api/internal/**` | 仅内网: `/api/internal/admin/**` (管理端), `/api/internal/auth/login`, `/api/internal/auth/logout`, `/api/internal/auth/change-password`, `/api/internal/dashboard`, `/api/internal/menus` | 是 | **否** |
 | `/api/health` | 存活探针 | 是 | **否**, 不经过对外网关 |
 | `/actuator/**` (与业务共用 8080) | 监控 | 只对监控机 | **否**, 反向代理/防火墙屏蔽 |
 | 接口文档 (springdoc) | 开发用, prod 已关闭 | 否 | **否** |
@@ -112,9 +112,9 @@ gunzip -c backups/hr_manager-20261210-023000.sql.gz | mysql -h <host> -u <user> 
 
 对外网关 (独立的 Nginx 站点或独立域名) 的做法:
 
-- 只反代 `/api/ext/**`, 其余路径返回 404; `/api/int/**` 在这个站点上根本不存在.
+- 只反代 `/api/external/**`, 其余路径返回 404; `/api/internal/**` 在这个站点上根本不存在.
 - HTTPS, 受信任证书; 限流 (按 IP 和按令牌); 请求体上限调小 (签名图片以外的接口 64k, 确认签名 1m).
-- 纵深防御: 令牌带渠道标记, 后端对小程序渠道的会话直接拒绝 `/api/int/admin/**`, 即使网关配置出错也不会越权 (待做).
+- 纵深防御: 令牌带渠道标记, 后端对小程序渠道的会话直接拒绝 `/api/internal/admin/**`, 即使网关配置出错也不会越权 (待做).
 - 只开放员工自助接口, 所以即使被攻破, 能读到的也是单个员工自己的数据范围, 而不是全员数据.
 
 出站 (应用服务器访问企业微信) 也要放行:
@@ -131,7 +131,7 @@ gunzip -c backups/hr_manager-20261210-023000.sql.gz | mysql -h <host> -u <user> 
 - **前面有没有负载均衡, CDN 或别的代理**: 决定网关能不能拿到用户的真实 IP. 有代理时, Nginx 需要用 `set_real_ip_from` 指定可信代理, 否则按 IP 的 `allow/deny` 会失效甚至全部放行; `X-Forwarded-For` 可以伪造, 不能直接信.
 - **能不能给内外网分开的入口**: 首选是独立入口 (内网 Nginx 只绑内网地址, 对外网关在 DMZ), 路径白名单和来源 IP 限制是第二, 第三道防线, 不是主要手段.
 - **防火墙和域名由谁管理**: 对外域名, 证书, 防火墙规则, 固定出口 IP (企业可信 IP) 都需要对应团队配合.
-- **路径约定**: `/api/ext/**` 外网和内网都可访问, `/api/int/**` 仅内网访问, 见 ADR-021; 新增接口先确定属于哪一层, 对外网关仍然只白名单 `/api/ext/**`.
+- **路径约定**: `/api/external/**` 外网和内网都可访问, `/api/internal/**` 仅内网访问, 见 ADR-021; 新增接口先确定属于哪一层, 对外网关仍然只白名单 `/api/external/**`.
 - **对外一律白名单**: 其余路径返回 404, 新增接口默认只在内网.
-- 了解完成后需要补: 对外网关的 Nginx 示例 (`ops/nginx`), 令牌渠道标记和后端对小程序会话拒绝 `/api/int/**` 的实现.
+- 了解完成后需要补: 对外网关的 Nginx 示例 (`ops/nginx`), 令牌渠道标记和后端对小程序会话拒绝 `/api/internal/**` 的实现.
 

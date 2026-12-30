@@ -30,7 +30,7 @@ class AttendanceRemindApiTests extends AttendanceApiTestSupport {
         assertNotNull(batch);
         deleteMessagesOfBatch(batch.getId());
 
-        mockMvc.perform(post("/api/int/admin/attendance/batches/remind?id=" + batch.getId())
+        mockMvc.perform(post("/api/internal/admin/attendance/batches/remind?id=" + batch.getId())
                         .session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.count").value(3));
@@ -54,7 +54,7 @@ class AttendanceRemindApiTests extends AttendanceApiTestSupport {
         uploadPenalties(admin, batch.getId(), penalties).andExpect(status().isOk());
         deleteMessagesOfBatch(batch.getId());
 
-        mockMvc.perform(post("/api/int/admin/attendance/batches/remind?id=" + batch.getId())
+        mockMvc.perform(post("/api/internal/admin/attendance/batches/remind?id=" + batch.getId())
                         .param("type", "ABNORMAL")
                         .session(admin))
                 .andExpect(status().isOk())
@@ -73,7 +73,7 @@ class AttendanceRemindApiTests extends AttendanceApiTestSupport {
         assertNotNull(batch);
         deleteMessagesOfBatch(batch.getId());
 
-        mockMvc.perform(post("/api/int/admin/attendance/batches/remind?id=" + batch.getId())
+        mockMvc.perform(post("/api/internal/admin/attendance/batches/remind?id=" + batch.getId())
                         .param("type", "abnormal")
                         .session(admin))
                 .andExpect(status().isOk())
@@ -95,7 +95,7 @@ class AttendanceRemindApiTests extends AttendanceApiTestSupport {
             recordMapper.updateById(record);
         }
 
-        mockMvc.perform(post("/api/int/admin/attendance/batches/remind?id=" + batch.getId())
+        mockMvc.perform(post("/api/internal/admin/attendance/batches/remind?id=" + batch.getId())
                         .session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.count").value(0));
@@ -112,7 +112,7 @@ class AttendanceRemindApiTests extends AttendanceApiTestSupport {
         AttendanceBatch batch = batchOf(historical);
         assertNotNull(batch);
 
-        mockMvc.perform(post("/api/int/admin/attendance/batches/remind?id=" + batch.getId())
+        mockMvc.perform(post("/api/internal/admin/attendance/batches/remind?id=" + batch.getId())
                         .session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("仅最新批次支持提醒"));
@@ -122,7 +122,7 @@ class AttendanceRemindApiTests extends AttendanceApiTestSupport {
     void remindRejectsUnknownBatch() throws Exception {
         MockHttpSession admin = admin();
 
-        mockMvc.perform(post("/api/int/admin/attendance/batches/remind?id=999999")
+        mockMvc.perform(post("/api/internal/admin/attendance/batches/remind?id=999999")
                         .session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("考勤记录不存在"));

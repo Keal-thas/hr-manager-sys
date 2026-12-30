@@ -38,7 +38,7 @@ class RoleRuleApiTests extends AbstractApiTest {
     }
 
     private Long createRole(MockHttpSession admin, String code, String name) throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/int/admin/roles")
+        MvcResult result = mockMvc.perform(post("/api/internal/admin/roles")
                         .session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"code\":\"" + code + "\",\"name\":\"" + name + "\"}"))
@@ -52,19 +52,19 @@ class RoleRuleApiTests extends AbstractApiTest {
     void createRejectsMissingCodeOrNameAndDefaultsPermissions() throws Exception {
         MockHttpSession admin = login("10001", "Admin1234");
 
-        mockMvc.perform(post("/api/int/admin/roles").session(admin)
+        mockMvc.perform(post("/api/internal/admin/roles").session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"测试角色\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("角色编码和名称不能为空"));
 
-        mockMvc.perform(post("/api/int/admin/roles").session(admin)
+        mockMvc.perform(post("/api/internal/admin/roles").session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"code\":\"TEST_ROLE\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("角色编码和名称不能为空"));
 
-        mockMvc.perform(post("/api/int/admin/roles").session(admin)
+        mockMvc.perform(post("/api/internal/admin/roles").session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"code\":\"TEST_ROLE\",\"name\":\"测试角色\"}"))
                 .andExpect(status().isOk())
@@ -79,24 +79,24 @@ class RoleRuleApiTests extends AbstractApiTest {
         MockHttpSession admin = login("10001", "Admin1234");
         Long id = createRole(admin, "TEST_ROLE", "测试角色");
 
-        mockMvc.perform(post("/api/int/admin/roles/update?id=" + id).session(admin)
+        mockMvc.perform(post("/api/internal/admin/roles/update?id=" + id).session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"新名称\",\"permissions\":\"dashboard,profile\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.name").value("新名称"))
                 .andExpect(jsonPath("$.data.permissions").value("dashboard,profile"));
 
-        mockMvc.perform(post("/api/int/admin/roles/disable?id=" + id).session(admin))
+        mockMvc.perform(post("/api/internal/admin/roles/disable?id=" + id).session(admin))
                 .andExpect(status().isOk());
         assertEquals(EnableStatus.DISABLED, roleMapper.selectById(id).getStatus());
 
-        mockMvc.perform(post("/api/int/admin/roles/update?id=999999").session(admin)
+        mockMvc.perform(post("/api/internal/admin/roles/update?id=999999").session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"不存在\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("角色不存在"));
 
-        mockMvc.perform(post("/api/int/admin/roles/disable?id=999999").session(admin))
+        mockMvc.perform(post("/api/internal/admin/roles/disable?id=999999").session(admin))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("角色不存在"));
     }
@@ -105,7 +105,7 @@ class RoleRuleApiTests extends AbstractApiTest {
     void roleManagerCannotGrantOrTouchPermissionsItLacks() throws Exception {
         MockHttpSession admin = login("10001", "Admin1234");
         Long managerRoleId = createRole(admin, "ROLE_MANAGER", "角色维护员");
-        mockMvc.perform(post("/api/int/admin/roles/update?id=" + managerRoleId).session(admin)
+        mockMvc.perform(post("/api/internal/admin/roles/update?id=" + managerRoleId).session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"permissions\":\"dashboard,admin-role\"}"))
                 .andExpect(status().isOk());
@@ -118,19 +118,19 @@ class RoleRuleApiTests extends AbstractApiTest {
         String denied = "无权分配或管理权限高于自己的角色";
 
         // 不能给自己的角色加权限
-        mockMvc.perform(post("/api/int/admin/roles/update?id=" + managerRoleId).session(manager)
+        mockMvc.perform(post("/api/internal/admin/roles/update?id=" + managerRoleId).session(manager)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"permissions\":\"dashboard,admin-role,admin-user\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value(denied));
 
-        mockMvc.perform(post("/api/int/admin/roles").session(manager)
+        mockMvc.perform(post("/api/internal/admin/roles").session(manager)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"code\":\"SNEAKY\",\"name\":\"越权\",\"permissions\":\"admin-user\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value(denied));
 
-        mockMvc.perform(post("/api/int/admin/roles/disable?id=" + role("ADMIN").getId()).session(manager))
+        mockMvc.perform(post("/api/internal/admin/roles/disable?id=" + role("ADMIN").getId()).session(manager))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value(denied));
     }
@@ -139,17 +139,17 @@ class RoleRuleApiTests extends AbstractApiTest {
     void disabledRoleGrantsNoPermissionsOnLogin() throws Exception {
         MockHttpSession admin = login("10001", "Admin1234");
         Long id = createRole(admin, "TEST_ROLE", "测试角色");
-        mockMvc.perform(post("/api/int/admin/roles/update?id=" + id).session(admin)
+        mockMvc.perform(post("/api/internal/admin/roles/update?id=" + id).session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"permissions\":\"dashboard,profile\"}"))
                 .andExpect(status().isOk());
-        mockMvc.perform(post("/api/int/admin/roles/disable?id=" + id).session(admin))
+        mockMvc.perform(post("/api/internal/admin/roles/disable?id=" + id).session(admin))
                 .andExpect(status().isOk());
 
         SysUser seed = userMapper.selectOne(Wrappers.<SysUser>lambdaQuery()
                 .eq(SysUser::getEmployeeNo, "10001")
                 .last("limit 1"));
-        mockMvc.perform(post("/api/int/admin/users").session(admin)
+        mockMvc.perform(post("/api/internal/admin/users").session(admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"employeeNo\":\"20001\",\"name\":\"测试员工\",\"departmentId\":"
                                 + seed.getDepartmentId() + ",\"roleId\":" + id + "}"))
@@ -157,7 +157,7 @@ class RoleRuleApiTests extends AbstractApiTest {
 
         MockHttpSession newUser = login("20001", "bydpcic@123");
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .get("/api/ext/auth/me").session(newUser))
+                        .get("/api/external/auth/me").session(newUser))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.permissions.length()").value(0));
     }

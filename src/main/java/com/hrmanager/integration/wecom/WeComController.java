@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "企业微信", description = "需要 admin-notice 权限")
 @RestController
-@RequestMapping("/api/int/admin/wecom")
+@RequestMapping("/api/internal/admin/wecom")
 @RequiredArgsConstructor
 public class WeComController {
 

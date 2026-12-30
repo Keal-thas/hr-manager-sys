@@ -8,7 +8,7 @@
 - 登录成功后调用 `changeSessionId` 防止 session fixation
 - 停用账号, 重置密码或本人改密码后, 该账号的其他会话立即失效 (`sys_user.session_version`); 会话里只存用户 ID 和版本, 身份和权限每个请求从库里取, 角色和权限变更立即生效 (页面菜单在刷新后更新)
 - `/api/**` 由 `AuthInterceptor` 保护, 登录, 企微登录和 `/api/health` 白名单除外
-- 接口按访问范围分层 (ADR-021): `/api/ext/**` 外网和内网都可访问 (员工自助), `/api/int/**` 仅内网访问 (管理端, 内网登录, 首页菜单)
+- 接口按访问范围分层 (ADR-021): `/api/external/**` 外网和内网都可访问 (员工自助), `/api/internal/**` 仅内网访问 (管理端, 内网登录, 首页菜单)
 - 未登录返回 401
 - 初始密码未修改时, 只允许修改密码, me, logout
 
@@ -34,25 +34,25 @@
 
 - 角色权限是叶子菜单 code 的逗号分隔列表, 菜单分组不是权限
 - 前端按菜单隐藏页面
-- 后端 `AuthInterceptor` 对 `/api/int/admin/**` 做权限校验
+- 后端 `AuthInterceptor` 对 `/api/internal/admin/**` 做权限校验
 - 路径和权限映射:
 
 ```text
-/api/int/admin/attendance   admin-attendance
-/api/int/admin/notices      admin-notice
-/api/int/admin/templates    admin-template
-/api/int/admin/departments  admin-dept
-/api/int/admin/roles        admin-role
-/api/int/admin/menus        admin-role
-/api/int/admin/users        admin-user
-/api/int/admin/wecom        admin-notice
-/api/int/admin/transfers    admin-transfer
+/api/internal/admin/attendance   admin-attendance
+/api/internal/admin/notices      admin-notice
+/api/internal/admin/templates    admin-template
+/api/internal/admin/departments  admin-dept
+/api/internal/admin/roles        admin-role
+/api/internal/admin/menus        admin-role
+/api/internal/admin/users        admin-user
+/api/internal/admin/wecom        admin-notice
+/api/internal/admin/transfers    admin-transfer
 ```
 
-- 未映射的 `/api/int/admin/**` 默认拒绝
+- 未映射的 `/api/internal/admin/**` 默认拒绝
 - 新增 admin 接口时必须同步更新 `AuthInterceptor.requiredPermission`
-- `/api/int/**` 仅内网入口可访问, 对外网关只反代 `/api/ext/**`
-- `/api/int/dashboard`, `/api/int/menus`, `/api/ext/my/**` 只要求登录
+- `/api/internal/**` 仅内网入口可访问, 对外网关只反代 `/api/external/**`
+- `/api/internal/dashboard`, `/api/internal/menus`, `/api/external/my/**` 只要求登录
 
 用户和角色管理按最小权限限制: 只能分配权限不超过自己的角色, 不能修改, 停用或重置权限高于自己的账号; 也不能改动权限高于自己的角色, 或给任何角色加上自己没有的权限.
 

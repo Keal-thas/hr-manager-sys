@@ -15,11 +15,11 @@ public class OpenApiConfig {
 
     private static final String DESCRIPTION = String.join("\n",
             "## 认证",
-            "先调用 `POST /api/int/auth/login`, 服务端写入会话 Cookie `JSESSIONID`, 后续请求携带该 Cookie.",
+            "先调用 `POST /api/internal/auth/login`, 服务端写入会话 Cookie `JSESSIONID`, 后续请求携带该 Cookie.",
             "在本页面调用登录接口后浏览器会自动携带, 无需点击 Authorize.",
             "",
             "`mustChangePassword` 为 true 时, 只能访问当前用户, 修改密码和退出接口.",
-            "`/api/int/admin/**` 还需要对应的菜单权限编码, 见各分组说明.",
+            "`/api/internal/admin/**` 还需要对应的菜单权限编码, 见各分组说明.",
             "",
             "## 请求方法",
             "只使用 GET 和 POST: 查询用 GET, 其余一律 POST, 动作名在路径末尾. 路径固定, ID 用查询参数传递.",

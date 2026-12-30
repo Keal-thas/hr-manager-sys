@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** 导入留痕和原文件保存, 连接真实的对象存储. */
 class FileTransferApiTests extends AbstractApiTest {
 
-    private static final String IMPORT = "/api/int/admin/notices/recipients/import";
+    private static final String IMPORT = "/api/internal/admin/notices/recipients/import";
 
     @Autowired
     private SysUserMapper userMapper;
@@ -37,7 +37,7 @@ class FileTransferApiTests extends AbstractApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(2));
 
-        MvcResult logs = mockMvc.perform(get("/api/int/admin/transfers")
+        MvcResult logs = mockMvc.perform(get("/api/internal/admin/transfers")
                         .param("bizType", "NOTICE_RECIPIENT")
                         .param("success", "true")
                         .session(admin))
@@ -48,7 +48,7 @@ class FileTransferApiTests extends AbstractApiTest {
         Integer id = JsonPath.read(logs.getResponse().getContentAsString(StandardCharsets.UTF_8),
                 "$.data.records[0].id");
 
-        mockMvc.perform(get("/api/int/admin/transfers/file").param("id", String.valueOf(id)).session(admin))
+        mockMvc.perform(get("/api/internal/admin/transfers/file").param("id", String.valueOf(id)).session(admin))
                 .andExpect(status().isOk())
                 .andExpect(content().bytes(sheet));
     }
@@ -62,7 +62,7 @@ class FileTransferApiTests extends AbstractApiTest {
                         .session(admin))
                 .andExpect(jsonPath("$.code").value(1));
 
-        mockMvc.perform(get("/api/int/admin/transfers")
+        mockMvc.perform(get("/api/internal/admin/transfers")
                         .param("bizType", "NOTICE_RECIPIENT")
                         .param("success", "false")
                         .session(admin))
@@ -74,10 +74,10 @@ class FileTransferApiTests extends AbstractApiTest {
     void transferRecordsNeedPermissionAndHrCannotTakeOverAdmin() throws Exception {
         MockHttpSession hr = login("10002", "Hr123456");
 
-        mockMvc.perform(get("/api/int/admin/transfers").session(hr)).andExpect(status().isForbidden());
-        mockMvc.perform(get("/api/int/admin/users/roles").session(hr))
+        mockMvc.perform(get("/api/internal/admin/transfers").session(hr)).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/internal/admin/users/roles").session(hr))
                 .andExpect(jsonPath("$.data[?(@.code=='ADMIN')]").isEmpty());
-        mockMvc.perform(post("/api/int/admin/users/reset-password")
+        mockMvc.perform(post("/api/internal/admin/users/reset-password")
                         .param("id", String.valueOf(userMapper.selectOne(Wrappers.<SysUser>lambdaQuery()
                                 .eq(SysUser::getEmployeeNo, "10001")).getId()))
                         .session(hr))

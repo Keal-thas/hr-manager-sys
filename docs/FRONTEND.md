@@ -120,7 +120,7 @@ App
   - 其他错误显示服务端消息
 - `ErrorBoundary` 捕获页面渲染异常, 提供刷新按钮.
 - 页面切换时同步 `document.title`.
-- 通知发布页读取 `/api/int/admin/wecom/status`, 显示企业微信是否启用.
+- 通知发布页读取 `/api/internal/admin/wecom/status`, 显示企业微信是否启用.
 - 用户管理页可以编辑企业微信 UserID.
 
 ## 6. 测试选择器约定
@@ -304,4 +304,4 @@ E2E 规划:
 
 `web/mobile.html` 是第二个页面入口, 代码在 `web/src/mobile/`, 给员工在企业微信里看考勤和签字用, 和管理端共用 `api.js` 和列定义, 不用 Ant Design 组件. 用单独的 html 而不是路由, 部署时不需要服务器做 SPA 回退.
 
-打开流程 (`Entry.jsx`): 已有会话直接进; 带着企微的 `code` 跳回来就 `POST /api/ext/auth/wecom-login`; 都没有就取 `GET /api/ext/auth/wecom-entry` 的授权地址跳转. 企业微信未启用 (本机浏览器预览) 时返回空, 页面退回工号密码登录, 本机预览走内网登录 `POST /api/int/auth/login` (对外网关不转发 `/api/int/**`). 登录细节见 [WECOM.md](WECOM.md).
+打开流程 (`Entry.jsx`): 已有会话直接进; 带着企微的 `code` 跳回来就 `POST /api/external/auth/wecom-login`; 都没有就取 `GET /api/external/auth/wecom-entry` 的授权地址跳转. 企业微信未启用 (本机浏览器预览) 时返回空, 页面退回工号密码登录, 本机预览走内网登录 `POST /api/internal/auth/login` (对外网关不转发 `/api/internal/**`). 登录细节见 [WECOM.md](WECOM.md).

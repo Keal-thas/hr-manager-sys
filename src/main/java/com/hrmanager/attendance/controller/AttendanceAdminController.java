@@ -39,7 +39,7 @@ import java.util.List;
 
 @Tag(name = "考勤管理", description = "需要 admin-attendance 权限")
 @RestController
-@RequestMapping("/api/int/admin/attendance")
+@RequestMapping("/api/internal/admin/attendance")
 @RequiredArgsConstructor
 public class AttendanceAdminController {
 

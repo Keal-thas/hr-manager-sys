@@ -28,26 +28,26 @@ class AttendanceApiTests extends AbstractApiTest {
     void adminCanListBatchesAndDownloadFiles() throws Exception {
         MockHttpSession admin = login("10001", "Admin1234");
 
-        MvcResult batches = mockMvc.perform(get("/api/int/admin/attendance/batches").session(admin))
+        MvcResult batches = mockMvc.perform(get("/api/internal/admin/attendance/batches").session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
                 .andExpect(jsonPath("$.data.records").isArray())
                 .andReturn();
         Integer batchId = JsonPath.read(batches.getResponse().getContentAsString(StandardCharsets.UTF_8), "$.data.records[0].id");
 
-        mockMvc.perform(get("/api/int/admin/attendance/batches/records?batchId=" + batchId).session(admin))
+        mockMvc.perform(get("/api/internal/admin/attendance/batches/records?batchId=" + batchId).session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.total").value(greaterThanOrEqualTo(4)));
 
-        mockMvc.perform(get("/api/int/admin/attendance/template").session(admin))
+        mockMvc.perform(get("/api/internal/admin/attendance/template").session(admin))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(XLSX));
 
-        mockMvc.perform(get("/api/int/admin/attendance/penalty-template").session(admin))
+        mockMvc.perform(get("/api/internal/admin/attendance/penalty-template").session(admin))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(XLSX));
 
-        mockMvc.perform(get("/api/int/admin/attendance/batches/export?id=" + batchId).session(admin))
+        mockMvc.perform(get("/api/internal/admin/attendance/batches/export?id=" + batchId).session(admin))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(XLSX));
     }
@@ -56,17 +56,17 @@ class AttendanceApiTests extends AbstractApiTest {
     void employeeCanReadAndConfirmAttendance() throws Exception {
         MockHttpSession employee = login("10004", "Emp123456");
 
-        MvcResult current = mockMvc.perform(get("/api/ext/my/attendance/current").session(employee))
+        MvcResult current = mockMvc.perform(get("/api/external/my/attendance/current").session(employee))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("UNREAD"))
                 .andReturn();
         Integer batchId = JsonPath.read(current.getResponse().getContentAsString(StandardCharsets.UTF_8), "$.data.batchId");
 
-        mockMvc.perform(get("/api/ext/my/attendance/detail?batchId=" + batchId).session(employee))
+        mockMvc.perform(get("/api/external/my/attendance/detail?batchId=" + batchId).session(employee))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("READ"));
 
-        mockMvc.perform(post("/api/ext/my/attendance/confirm?batchId=" + batchId)
+        mockMvc.perform(post("/api/external/my/attendance/confirm?batchId=" + batchId)
                         .session(employee)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"agree\":true,\"signatureImage\":\"data:image/png;base64,AAAA\"}"))
@@ -78,12 +78,12 @@ class AttendanceApiTests extends AbstractApiTest {
     void confirmRequiresAgreement() throws Exception {
         MockHttpSession employee = login("10004", "Emp123456");
 
-        MvcResult current = mockMvc.perform(get("/api/ext/my/attendance/current").session(employee))
+        MvcResult current = mockMvc.perform(get("/api/external/my/attendance/current").session(employee))
                 .andExpect(status().isOk())
                 .andReturn();
         Integer batchId = JsonPath.read(current.getResponse().getContentAsString(StandardCharsets.UTF_8), "$.data.batchId");
 
-        mockMvc.perform(post("/api/ext/my/attendance/confirm?batchId=" + batchId)
+        mockMvc.perform(post("/api/external/my/attendance/confirm?batchId=" + batchId)
                         .session(employee)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"agree\":false,\"signatureImage\":\"data:image/png;base64,AAAA\"}"))
@@ -96,7 +96,7 @@ class AttendanceApiTests extends AbstractApiTest {
         MockHttpSession admin = login("10001", "Admin1234");
         MockMultipartFile file = new MockMultipartFile("file", "attendance.xlsx", XLSX.toString(), new byte[0]);
 
-        mockMvc.perform(multipart("/api/int/admin/attendance/upload")
+        mockMvc.perform(multipart("/api/internal/admin/attendance/upload")
                         .file(file)
                         .param("year", "2026")
                         .param("month", "13")

@@ -56,7 +56,7 @@ class AttendanceExcelApiTests extends AttendanceApiTestSupport {
         SysRole role = roleMapper.selectOne(Wrappers.<SysRole>lambdaQuery()
                 .eq(SysRole::getCode, "EMPLOYEE")
                 .last("limit 1"));
-        mockMvc.perform(post("/api/int/admin/users")
+        mockMvc.perform(post("/api/internal/admin/users")
                         .session(admin())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"employeeNo\":\"" + employeeNo + "\",\"name\":\"" + name

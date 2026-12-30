@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "用户管理", description = "需要 admin-user 权限")
 @RestController
-@RequestMapping("/api/int/admin/users")
+@RequestMapping("/api/internal/admin/users")
 @RequiredArgsConstructor
 public class UserAdminController {
 

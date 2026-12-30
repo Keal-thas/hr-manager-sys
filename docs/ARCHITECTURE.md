@@ -14,7 +14,7 @@
 
 前后端同源部署, 开发时 Vite 把 `/api` 代理到 8080.
 
-接口按访问范围分两层 (ADR-021): `/api/ext/**` 外网和内网都可访问 (员工自助), `/api/int/**` 仅内网访问 (管理端和内部功能); `/api/health` 是存活探针.
+接口按访问范围分两层 (ADR-021): `/api/external/**` 外网和内网都可访问 (员工自助), `/api/internal/**` 仅内网访问 (管理端和内部功能); `/api/health` 是存活探针.
 
 ## 模块
 
@@ -66,7 +66,7 @@ common <- user <- integration <- notice <- attendance <- dashboard, config
 
 ## 前端
 
-`web/src` 下按 `views`, `layouts`, `components`, `api.js`, `theme.js` 组织, 没有路由库, 通过 `view` 状态切换页面. 树形菜单由 `/api/ext/auth/me` 返回. 交互元素带 `data-testid`.
+`web/src` 下按 `views`, `layouts`, `components`, `api.js`, `theme.js` 组织, 没有路由库, 通过 `view` 状态切换页面. 树形菜单由 `/api/external/auth/me` 返回. 交互元素带 `data-testid`.
 
 ## 可观测性
 
