@@ -82,11 +82,18 @@ bash scripts/test-server.sh e2e
 
 ```text
 logs/test-server-YYYYMMDD-HHMMSS.log     本轮输出 (脚本启动时自动删除 60 天前的旧日志)
-target/surefire-reports/                 后端 JUnit 报告
-target/site/jacoco/index.html            后端覆盖率报告
 web/playwright-report/index.html         Playwright HTML 报告
 web/test-results/                        E2E 失败截图和 trace
 ```
+
+后端 surefire 和 JaCoCo 报告在 Docker 数据卷 `hr-test_target` 里, 没有直接写宿主机 `target/`. 需要查看时复制出来:
+
+```bash
+docker run --rm -v hr-test_target:/from -v "$PWD/target":/to maven:3.9-eclipse-temurin-8 \
+  sh -c 'cp -a /from/surefire-reports /from/site /to/'
+```
+
+之后查看 `target/surefire-reports/` 和 `target/site/jacoco/index.html`.
 
 容器内的 root 会在宿主机生成 root 所有的报告文件. 清理时可以执行:
 
