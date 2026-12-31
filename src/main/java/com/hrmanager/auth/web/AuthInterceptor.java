@@ -3,39 +3,24 @@ package com.hrmanager.auth.web;
 import com.hrmanager.common.SessionKeys;
 import com.hrmanager.common.LoginUser;
 import com.hrmanager.common.ApiResponse;
+import com.hrmanager.common.RequiresPermission;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hrmanager.auth.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
+import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.nio.charset.StandardCharsets;
 
 /** 所有接口的登录和权限检查. */
 @Component
 @RequiredArgsConstructor
 public class AuthInterceptor implements HandlerInterceptor {
-
-    /** 管理接口路径前缀到所需权限. 不在表里的 /api/internal/admin/ 路径一律拒绝. */
-    private static final Map<String, String> ADMIN_PERMISSIONS = new LinkedHashMap<>();
-
-    static {
-        ADMIN_PERMISSIONS.put("/api/internal/admin/attendance", "admin-attendance");
-        ADMIN_PERMISSIONS.put("/api/internal/admin/notices", "admin-notice");
-        ADMIN_PERMISSIONS.put("/api/internal/admin/wecom", "admin-notice");
-        ADMIN_PERMISSIONS.put("/api/internal/admin/templates", "admin-template");
-        ADMIN_PERMISSIONS.put("/api/internal/admin/departments", "admin-dept");
-        ADMIN_PERMISSIONS.put("/api/internal/admin/roles", "admin-role");
-        ADMIN_PERMISSIONS.put("/api/internal/admin/menus", "admin-role");
-        ADMIN_PERMISSIONS.put("/api/internal/admin/users", "admin-user");
-        ADMIN_PERMISSIONS.put("/api/internal/admin/transfers", "admin-transfer");
-    }
 
     private final ObjectMapper objectMapper;
     private final SessionPolicy sessionPolicy;
@@ -73,12 +58,15 @@ public class AuthInterceptor implements HandlerInterceptor {
             write(response, HttpServletResponse.SC_FORBIDDEN, "请先修改初始密码");
             return false;
         }
-        if (path.startsWith("/api/internal/admin/")) {
-            String required = requiredPermission(path);
-            if (required == null || !user.getPermissions().contains(required)) {
+        String required = requiredPermission(handler);
+        if (required == null) {
+            if (path.startsWith("/api/internal/admin/")) {
                 write(response, HttpServletResponse.SC_FORBIDDEN, "无权限操作");
                 return false;
             }
+        } else if (!user.getPermissions().contains(required)) {
+            write(response, HttpServletResponse.SC_FORBIDDEN, "无权限操作");
+            return false;
         }
         return true;
     }
@@ -92,12 +80,16 @@ public class AuthInterceptor implements HandlerInterceptor {
         return elapsed >= sessionPolicy.getAbsoluteTimeout().toMillis();
     }
 
-    private String requiredPermission(String path) {
-        return ADMIN_PERMISSIONS.entrySet().stream()
-                .filter(entry -> path.startsWith(entry.getKey()))
-                .map(Map.Entry::getValue)
-                .findFirst()
-                .orElse(null);
+    private String requiredPermission(Object handler) {
+        if (!(handler instanceof HandlerMethod)) {
+            return null;
+        }
+        HandlerMethod method = (HandlerMethod) handler;
+        RequiresPermission permission = method.getMethodAnnotation(RequiresPermission.class);
+        if (permission == null) {
+            permission = method.getBeanType().getAnnotation(RequiresPermission.class);
+        }
+        return permission == null ? null : permission.value();
     }
 
     private void write(HttpServletResponse response, int status, String message) throws Exception {

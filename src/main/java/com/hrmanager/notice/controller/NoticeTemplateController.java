@@ -1,5 +1,7 @@
 package com.hrmanager.notice.controller;
 
+import com.hrmanager.common.Menus;
+import com.hrmanager.common.RequiresPermission;
 import com.hrmanager.common.ApiResponse;
 import com.hrmanager.common.EnableStatus;
 import com.hrmanager.notice.dto.TemplateSaveRequest;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @Tag(name = "通知模板", description = "需要 admin-template 权限")
+@RequiresPermission(Menus.ADMIN_TEMPLATE)
 @RestController
 @RequestMapping("/api/internal/admin")
 @RequiredArgsConstructor

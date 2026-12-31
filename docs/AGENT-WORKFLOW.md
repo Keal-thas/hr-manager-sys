@@ -126,7 +126,7 @@ git log --oneline -5
 - 前端构建产物在 `web/dist`, 不要提交; 后端 jar 不含页面
 - 数据库迁移只维护 `db/migration/mysql`, 不修改已应用迁移
 - JDK 8 不支持 `var`, records, text blocks, `List.of`
-- 新增 admin 接口时必须同步更新 `AuthInterceptor.requiredPermission`
+- 新增 admin 接口必须在 Controller 类或方法上标注 `@RequiresPermission`, 未标注的 admin 路径默认拒绝
 - 改动作业前先看 `git status`, 不要把用户未完成的改动一起格式化
 - E2E 服务端口固定 `18080`, 避免和开发环境 `8080` 冲突
 - `npm run e2e` 会先 build, 再启动 Spring Boot, 最后跑 Playwright

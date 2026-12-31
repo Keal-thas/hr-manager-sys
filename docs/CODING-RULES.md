@@ -6,6 +6,7 @@
 
 - JDK 8 语法. 禁止 `var`, records, text blocks, `List.of`, `Map.of`, switch expression.
 - Controller 只做参数接收和返回, 业务规则放 Service, 数据访问用 Mapper.
+- 管理端 admin 接口在 Controller 类或方法标注 `@RequiresPermission`, 权限编码使用 `Menus` 里的常量; 未标注的 `/api/internal/admin/**` 默认拒绝.
 - 请求体用 `dto` 里的请求对象接收, 不直接绑定实体, 否则客户端能写 ID, 状态这类字段. 文件下载用 `Downloads` 组装响应.
 - 统一 `ApiResponse<T>`, 分页 `PageResult<T>`, 业务错误抛 `BusinessException`.
 - 写操作加 `@Transactional`.

@@ -75,6 +75,23 @@ class RoleRuleApiTests extends AbstractApiTest {
     }
 
     @Test
+    void createRejectsGroupOrUnknownMenuPermission() throws Exception {
+        MockHttpSession admin = login("10001", "Admin1234");
+
+        mockMvc.perform(post("/api/internal/admin/roles").session(admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"BAD_GROUP\",\"name\":\"分组权限\",\"permissions\":\"group-system\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("无效的菜单权限: group-system"));
+
+        mockMvc.perform(post("/api/internal/admin/roles").session(admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"BAD_CODE\",\"name\":\"未知权限\",\"permissions\":\"dashboard,not-a-menu\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("无效的菜单权限: not-a-menu"));
+    }
+
+    @Test
     void updateAndDisableRole() throws Exception {
         MockHttpSession admin = login("10001", "Admin1234");
         Long id = createRole(admin, "TEST_ROLE", "测试角色");

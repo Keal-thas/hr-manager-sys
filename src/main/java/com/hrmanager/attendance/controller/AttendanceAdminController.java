@@ -1,5 +1,7 @@
 package com.hrmanager.attendance.controller;
 
+import com.hrmanager.common.Menus;
+import com.hrmanager.common.RequiresPermission;
 import com.hrmanager.attendance.entity.AttendanceStatus;
 import com.hrmanager.common.Downloads;
 import io.swagger.v3.oas.annotations.Operation;
@@ -38,6 +40,7 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 @Tag(name = "考勤管理", description = "需要 admin-attendance 权限")
+@RequiresPermission(Menus.ADMIN_ATTENDANCE)
 @RestController
 @RequestMapping("/api/internal/admin/attendance")
 @RequiredArgsConstructor

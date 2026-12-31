@@ -1,5 +1,7 @@
 package com.hrmanager.integration.wecom;
 
+import com.hrmanager.common.Menus;
+import com.hrmanager.common.RequiresPermission;
 import com.hrmanager.common.CountResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 
 @Tag(name = "企业微信", description = "需要 admin-notice 权限")
+@RequiresPermission(Menus.ADMIN_NOTICE)
 @RestController
 @RequestMapping("/api/internal/admin/wecom")
 @RequiredArgsConstructor

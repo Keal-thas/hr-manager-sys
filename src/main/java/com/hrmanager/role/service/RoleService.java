@@ -2,6 +2,7 @@ package com.hrmanager.role.service;
 
 import com.hrmanager.role.dto.RoleSaveRequest;
 import com.hrmanager.common.LoginUser;
+import com.hrmanager.common.Menus;
 import com.hrmanager.common.EnableStatus;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hrmanager.common.BusinessException;
@@ -49,9 +50,12 @@ public class RoleService {
         SysRole role = new SysRole();
         role.setCode(body.getCode());
         role.setName(body.getName());
-        role.setPermissions(body.getPermissions() == null ? "" : body.getPermissions());
+        String permissions = body.getPermissions() == null ? "" : body.getPermissions();
+        Set<String> requested = parse(permissions);
+        requireValidPermissions(requested);
+        requireCovers(operator, requested);
+        role.setPermissions(permissions);
         role.setStatus(EnableStatus.ACTIVE);
-        requireCovers(operator, parse(role.getPermissions()));
         roleMapper.insert(role);
         return role;
     }
@@ -64,7 +68,9 @@ public class RoleService {
             role.setName(body.getName());
         }
         if (body.getPermissions() != null) {
-            requireCovers(operator, parse(body.getPermissions()));
+            Set<String> requested = parse(body.getPermissions());
+            requireValidPermissions(requested);
+            requireCovers(operator, requested);
             role.setPermissions(body.getPermissions());
         }
         if (body.getStatus() != null) {
@@ -119,6 +125,15 @@ public class RoleService {
     private static void requireCovers(LoginUser operator, Set<String> permissions) {
         if (!covers(operator.getPermissions(), permissions)) {
             throw new BusinessException("无权分配或管理权限高于自己的角色");
+        }
+    }
+
+    /** 角色权限只能是叶子菜单编码; 分组编码和未知编码会拒绝. */
+    private static void requireValidPermissions(Set<String> permissions) {
+        for (String code : permissions) {
+            if (!"*".equals(code) && !Menus.isLeafCode(code)) {
+                throw new BusinessException("无效的菜单权限: " + code);
+            }
         }
     }
 

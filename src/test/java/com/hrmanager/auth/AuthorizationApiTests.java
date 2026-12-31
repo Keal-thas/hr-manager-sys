@@ -1,17 +1,51 @@
 package com.hrmanager.auth;
 
+import com.hrmanager.common.Menus;
+import com.hrmanager.common.RequiresPermission;
 import com.hrmanager.support.AbstractApiTest;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+
+import java.util.Map;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Transactional
 class AuthorizationApiTests extends AbstractApiTest {
+
+    @Autowired
+    private RequestMappingHandlerMapping handlerMapping;
+
+    @Test
+    void everyAdminEndpointDeclaresAValidLeafPermission() {
+        int adminEndpoints = 0;
+        for (Map.Entry<RequestMappingInfo, HandlerMethod> entry : handlerMapping.getHandlerMethods().entrySet()) {
+            boolean adminPath = entry.getKey().getPatternValues().stream()
+                    .anyMatch(path -> path.startsWith("/api/internal/admin/"));
+            if (!adminPath) {
+                continue;
+            }
+            HandlerMethod method = entry.getValue();
+            RequiresPermission permission = method.getMethodAnnotation(RequiresPermission.class);
+            if (permission == null) {
+                permission = method.getBeanType().getAnnotation(RequiresPermission.class);
+            }
+            assertNotNull(permission, "缺少 @RequiresPermission: " + method);
+            assertTrue(Menus.isLeafCode(permission.value()), "权限不是叶子菜单: " + permission.value());
+            adminEndpoints++;
+        }
+        assertTrue(adminEndpoints > 0);
+    }
 
     @Test
     void employeeCanUseSelfServiceButNotAdminApis() throws Exception {

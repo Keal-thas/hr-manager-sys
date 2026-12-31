@@ -1,5 +1,7 @@
 package com.hrmanager.dept.controller;
 
+import com.hrmanager.common.Menus;
+import com.hrmanager.common.RequiresPermission;
 import com.hrmanager.dept.dto.DepartmentSaveRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @Tag(name = "部门管理", description = "需要 admin-dept 权限")
+@RequiresPermission(Menus.ADMIN_DEPT)
 @RestController
 @RequestMapping("/api/internal/admin/departments")
 @RequiredArgsConstructor

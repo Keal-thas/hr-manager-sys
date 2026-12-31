@@ -33,25 +33,12 @@
 
 ## 4. 授权
 
-- 角色权限是叶子菜单 code 的逗号分隔列表, 菜单分组不是权限
+- 角色权限是叶子菜单 code 的逗号分隔列表, 菜单分组不是权限; 角色保存时校验编码必须是 `Menus` 里的叶子编码
 - 前端按菜单隐藏页面
 - 后端 `AuthInterceptor` 对 `/api/internal/admin/**` 做权限校验
-- 路径和权限映射:
-
-```text
-/api/internal/admin/attendance   admin-attendance
-/api/internal/admin/notices      admin-notice
-/api/internal/admin/templates    admin-template
-/api/internal/admin/departments  admin-dept
-/api/internal/admin/roles        admin-role
-/api/internal/admin/menus        admin-role
-/api/internal/admin/users        admin-user
-/api/internal/admin/wecom        admin-notice
-/api/internal/admin/transfers    admin-transfer
-```
-
-- 未映射的 `/api/internal/admin/**` 默认拒绝
-- 新增 admin 接口时必须同步更新 `AuthInterceptor.requiredPermission`
+- Controller 类或方法用 `@RequiresPermission("admin-xxx")` 声明所需权限, 权限编码来自 `Menus` 常量
+- 未标注 `@RequiresPermission` 的 `/api/internal/admin/**` 默认拒绝
+- 新增 admin 接口时必须标注 `@RequiresPermission`; `AuthorizationApiTests` 会检查所有 admin 接口都声明了合法叶子权限
 - `/api/internal/**` 仅内网入口可访问, 对外网关只反代 `/api/external/**`
 - `/api/internal/dashboard`, `/api/internal/menus`, `/api/external/my/**` 只要求登录
 

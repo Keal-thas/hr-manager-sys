@@ -1,5 +1,7 @@
 package com.hrmanager.user.controller;
 
+import com.hrmanager.common.Menus;
+import com.hrmanager.common.RequiresPermission;
 import com.hrmanager.user.dto.UserSaveRequest;
 import com.hrmanager.common.EnableStatus;
 import io.swagger.v3.oas.annotations.Operation;
@@ -26,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 
 @Tag(name = "用户管理", description = "需要 admin-user 权限")
+@RequiresPermission(Menus.ADMIN_USER)
 @RestController
 @RequestMapping("/api/internal/admin/users")
 @RequiredArgsConstructor

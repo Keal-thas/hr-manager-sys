@@ -1,5 +1,7 @@
 package com.hrmanager.integration.transfer.controller;
 
+import com.hrmanager.common.Menus;
+import com.hrmanager.common.RequiresPermission;
 import com.hrmanager.integration.transfer.service.TransferBizType;
 import com.hrmanager.integration.transfer.entity.TransferAction;
 import com.hrmanager.common.Downloads;
@@ -25,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.servlet.http.HttpServletRequest;
 
 @Tag(name = "导入导出记录", description = "需要权限 admin-transfer")
+@RequiresPermission(Menus.ADMIN_TRANSFER)
 @RestController
 @RequestMapping("/api/internal/admin/transfers")
 @RequiredArgsConstructor

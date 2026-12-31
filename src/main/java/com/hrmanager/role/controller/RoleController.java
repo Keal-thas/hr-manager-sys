@@ -1,5 +1,7 @@
 package com.hrmanager.role.controller;
 
+import com.hrmanager.common.Menus;
+import com.hrmanager.common.RequiresPermission;
 import javax.servlet.http.HttpServletRequest;
 import com.hrmanager.common.SessionUtil;
 import com.hrmanager.role.dto.RoleSaveRequest;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @Tag(name = "角色管理", description = "需要 admin-role 权限")
+@RequiresPermission(Menus.ADMIN_ROLE)
 @RestController
 @RequestMapping("/api/internal/admin/roles")
 @RequiredArgsConstructor

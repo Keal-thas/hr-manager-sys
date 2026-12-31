@@ -22,6 +22,7 @@ public class MenuController {
     }
 
     @Operation(summary = "全部菜单树", description = "用于角色授权, 需要 admin-role 权限.")
+    @RequiresPermission(Menus.ADMIN_ROLE)
     @GetMapping("/internal/admin/menus")
     public ApiResponse<List<MenuItem>> allMenus() {
         return ApiResponse.ok(Menus.ALL);

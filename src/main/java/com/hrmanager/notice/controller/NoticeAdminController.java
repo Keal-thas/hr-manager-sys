@@ -1,5 +1,7 @@
 package com.hrmanager.notice.controller;
 
+import com.hrmanager.common.Menus;
+import com.hrmanager.common.RequiresPermission;
 import com.hrmanager.common.Downloads;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -31,6 +33,7 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 @Tag(name = "通知管理", description = "需要 admin-notice 权限")
+@RequiresPermission(Menus.ADMIN_NOTICE)
 @RestController
 @RequestMapping("/api/internal/admin")
 @RequiredArgsConstructor
