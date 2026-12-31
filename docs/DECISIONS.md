@@ -286,15 +286,15 @@
 - 倾向用数据库 (`spring-session-jdbc`): 不新增组件, 也不新增登录链路上的故障点; 我们的并发下每个请求读一次会话并更新访问时间, 数据库没有压力. 并发或会话量明显上升时, 把存储换成 Redis (`spring-session-data-redis`) 只需换依赖和配置.
 - 将来并发明显上升再换 Redis.
 - 会话内容用 JSON 序列化, 避免类结构变化后旧会话反序列化失败.
-- 会话以工号为索引, 停用用户, 改角色, 重置密码时可以主动让该用户的会话失效 (现在权限在登录时固定下来, 改角色要重新登录才生效).
+- 会话只存用户 ID 和会话版本, 身份和权限每个请求重新读取; 改角色和权限立即生效, 停用用户, 重置密码和本人改密码通过 `sys_user.session_version` 让旧会话失效.
 - 会话超时, Cookie 的 HttpOnly, SameSite, Secure (HTTPS 后) 在配置里明确设置.
-- Redis 需要高可用 (哨兵或集群), Redis 不可用时所有请求按未登录处理, 要纳入监控.
-- 其他实例相关事项: 定时任务要加分布式锁 (只让一个实例跑, 用数据库锁表或 ShedLock 的 JDBC 版), 企微 access token 各实例各自获取或存数据库, 监控的 `targets.yml` 列出所有实例.
+- 目前使用数据库会话, 不引入 Redis; 并发或会话量明显上升时再换 (Redis 需要高可用, Redis 不可用时所有请求按未登录处理, 要纳入监控).
+- 其他实例相关事项: 定时任务要能多实例并行或加锁, 企微 access token 各实例各自获取或存数据库, 监控的 `targets.yml` 列出所有实例.
 
 后果:
 
 - 选数据库: 需要在迁移里加会话表, 并配置过期清理. 选 Redis: 多一个必须维护的组件, 且是登录链路上的强依赖.
-- 测试环境用 `spring.session.store-type: none`, E2E 和 CI 的 E2E 任务需要 Redis 服务.
+- 测试环境用 `spring.session.store-type: none`, 数据库会话由 `JdbcSessionTests` 单独覆盖; E2E 和 CI 的 E2E 任务使用 JDBC 会话, 不需要 Redis.
 
 ## ADR-018 不引入消息队列, 用数据库任务表
 

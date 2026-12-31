@@ -196,6 +196,17 @@ src/test/java/com/hrmanager/auth/AuthorizationApiTests.java
   员工不能访问 admin 接口
   HR 不能访问角色和菜单管理
   管理员可以访问全部 admin 接口
+  所有 admin 接口都声明了合法的叶子菜单权限
+
+src/test/java/com/hrmanager/common/MenusTest.java
+  菜单树分组和叶子结构
+  按权限过滤菜单并去掉空分组
+  只有分组编码不会解锁子菜单
+
+src/test/java/com/hrmanager/config/DemoDataInitializerTests.java
+  小规模演示数据: 员工, 多层部门, 考勤批次和记录, 签名, 处罚, 通知
+  全员/部门/个人通知, 禁用模板, 文件登记
+  重复执行保持幂等
 
 src/test/java/com/hrmanager/attendance/AttendanceApiTests.java
   管理员查看批次和明细
@@ -268,6 +279,7 @@ src/test/java/com/hrmanager/admin/UserRuleApiTests.java
 
 src/test/java/com/hrmanager/admin/RoleRuleApiTests.java
   角色编码和名称必填, 权限默认空
+  分组和未知菜单权限被拒绝
   更新, 停用, 不存在拒绝
   停用角色不授予权限
 

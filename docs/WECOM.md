@@ -26,11 +26,11 @@
 
 UserID 到员工的映射见第 4 节; 登录不校验密码.
 
-需求说明书要求企微工作台员工自助、企微身份登录和企微侧电子签名, 本期未实现:
+需求说明书要求企微工作台员工自助、企微身份登录和企微侧电子签名, 当前未实现:
 
 ```text
 企微工作台入口配置 (把手机页挂到工作台)
-企微 H5 员工页面
+H5 消息通知、个人中心和修改密码页面
 企微侧电子签名和签字过程回溯
 ```
 
@@ -161,21 +161,13 @@ export HRMS_WECOM_SECRET=...
 
 ## 7. 异步和降级
 
-线程池:
+使用数据库任务表 `wecom_task`, 不使用进程内线程池 (ADR-018):
 
-```text
-core=2
-max=4
-queue=500
-reject=CallerRunsPolicy
-```
-
-说明:
-
-- 企业微信发送慢不会阻塞正常请求, 除非队列满
-- 队列满时退化为调用线程执行
+- `MessageService.send` 在同一个事务里写 `sys_message` 和 `wecom_task`; 业务回滚时任务也不存在
+- 每个应用实例的 `WeComTaskWorker` 定时认领任务并顺序发送, 多实例用 `FOR UPDATE SKIP LOCKED` 不重复处理
+- 发送失败按退避重试, 用尽或永久错误进入 DEAD; 最终结果写 `wecom_message_log`
 - 企业微信不可用时只影响推送, 不影响站内消息
-- 不自动无限重试, 避免雪崩
+- 吞吐上限取决于 `batch-size` 和 `poll-interval-ms`; 当前是每人一次调用, 没有合并接收人
 
 生产建议:
 
@@ -301,9 +293,9 @@ AuthorizationApiTests
 - 大批量通知走队列或批量接口
 
 
-## 13. 企业微信内嵌视图规划 (未实现)
+## 13. 企业微信 H5 与内嵌视图
 
-当前只做消息推送, 没有把 HR 页面放进企业微信.
+员工 H5 已实现考勤列表, 考勤明细和手写签字; 企微工作台入口, H5 消息/个人中心/修改密码页面和企微 PC 管理页仍未做.
 
 如果后续要做, 不要把 PC 管理后台原样搬进去.
 
@@ -342,19 +334,20 @@ web/src/
   shared/
     api.js                Axios 基础实例和超时常量
     attendance.js         考勤状态, 时间格式和列 helper
+    SignatureCanvas.jsx   手写签名画布
 ```
 
 共享:
 
 - Axios 基础实例和超时常量
 - 考勤状态, 时间格式和列 helper
+- 手写签名画布 (Pointer Events + DPR 适配)
 
 分开:
 
 - 管理端和 H5 的页面, 布局, 样式
 - 管理端使用 AntD, H5 使用轻量组件和自己的提示
 - 管理端的内部文案和常量不进入 H5 构建
-- 签字交互
 - 移动端安全区处理
 
 ### 13.3 手机端布局
@@ -401,35 +394,26 @@ web/src/
 
 ### 13.6 OAuth 登录
 
-企业微信 H5 不应再让员工输入工号和密码.
-
-规划流程:
+企业微信 H5 已支持网页授权免密登录, 流程:
 
 ```text
 企业微信打开 H5
+  -> GET /api/external/auth/wecom-entry 获取授权地址
   -> 跳转企业微信 OAuth
   -> 回调携带 code
+  -> POST /api/external/auth/wecom-login (oauth=true)
   -> 后端用 code 换 userid
-  -> 查 sys_user.wecom_user_id
+  -> 查 sys_user.wecom_user_id (或工号回退)
   -> 建立会话
-```
-
-需要新增:
-
-```text
-/api/external/auth/wecom/authorize
-/api/external/auth/wecom/callback
 ```
 
 注意:
 
 - code 只能用一次
-- state 要校验, 防止 CSRF
+- OAuth state 参数校验尚未实现
 - 换到的 userid 必须能在 sys_user 中匹配
 - 匹配不到要给出明确错误
 - 不要把 corp secret 下发到前端
-
-当前没有实现 OAuth.
 
 ### 13.7 测试规划
 
@@ -454,8 +438,8 @@ desktop wecom 800x900
 
 ```text
 阶段 1  已完成  企业微信应用消息
-阶段 2  未实现  企业微信 H5, OAuth, 我的考勤, 消息, 个人中心
-阶段 3  未实现  企业微信内签字, JS-SDK 图片, 电子签名
+阶段 2  部分完成  企业微信 H5, OAuth, 我的考勤, 手写签字; 消息, 个人中心, 修改密码待做
+阶段 3  未实现  企微侧电子签名 (JS-SDK 图片), 签字过程回溯
 ```
 
 电子签名是独立能力, 不和消息推送绑在一起.
@@ -464,7 +448,7 @@ desktop wecom 800x900
 
 ```text
 企业微信先当通知通道
-H5 视图是后续独立阶段
+员工 H5 已承载考勤确认, 扩展页面按需补齐
 横屏和竖屏用响应式加独立 Shell, 不是复制两套系统
 管理后台保持 PC 不变
 ```
