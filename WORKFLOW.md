@@ -129,18 +129,20 @@ tests
 ## 7. CI/CD
 
 ```text
-.github/workflows/ci.yml        push / PR / 手动触发
-.github/workflows/release.yml   v* tag 自动发布
+.github/workflows/ci.yml              push / PR / 手动触发
+.github/workflows/release.yml         v* tag 自动发布
+.github/workflows/backend-test.yml    后端 verify, 上传报告和 jar
+.github/workflows/frontend-test.yml   前端测试, 构建和产物
+.github/workflows/e2e.yml             Playwright E2E
 .github/pull_request_template.md
 ```
 
-CI 包含:
+CI 和 Release 共用同一套测试 workflow:
 
-- 后端 JDK 8: `mvn -B -ntp test`, 上传 surefire 和 JaCoCo 报告
-- 前端 Node 20: `npm ci`, `npm test`, `npm run build`
-- 校验 `src/main/resources/static` 和 `web/dist` 没有被 git 跟踪
-- e2e job 安装 Playwright Chromium 后执行 `npm run e2e`
-- package job 下载前端产物后执行 `mvn -DskipTests package`, 上传 jar
+- backend-test: JDK 8, MySQL 8 service, `bash scripts/storage.sh`, `mvn -B -ntp verify`, 上传 surefire, JaCoCo 和 jar
+- frontend-test: Node 20, `npm ci`, `npm test`, `npm run build`, 上传 `web/dist`
+- e2e: MySQL 8 service, `bash scripts/storage.sh`, Playwright Chromium 跑 `npm run e2e`
+- Release: 复用上面三个 workflow, 下载 jar 和 `web/dist`, 生成版本化产物和校验文件
 - 同一分支新的 push 会取消旧的 CI 运行
 
 Release 见 [docs/RELEASE.md](docs/RELEASE.md).

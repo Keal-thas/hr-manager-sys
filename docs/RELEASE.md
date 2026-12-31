@@ -44,14 +44,13 @@ git push origin v1.0.0
 
 流程:
 
-1. 检出代码
-2. 安装前端依赖, 执行 `npm test` 和 `npm run build`
-3. 安装 Playwright Chromium, 执行 `npm run e2e`
-4. 使用 JDK 8 执行 `mvn -B -ntp verify`
-5. 复制 jar 为 `hr-manager-sys-<tag>.jar`
-6. 生成 sha256 校验文件
-7. 把 `web/dist` 打包为 `hr-manager-web-<tag>.tar.gz` 并生成校验文件
-8. 创建 GitHub Release, 附加 jar, 前端压缩包和它们的校验文件
+1. 分别复用 `backend-test.yml`, `frontend-test.yml`, `e2e.yml` 完成测试和构建
+2. 后端 workflow 上传 jar, 前端 workflow 上传 `web/dist`
+3. publish job 检出代码并下载两个产物
+4. 复制 jar 为 `hr-manager-sys-<tag>.jar`
+5. 生成 sha256 校验文件
+6. 把 `web/dist` 打包为 `hr-manager-web-<tag>.tar.gz` 并生成校验文件
+7. 创建 GitHub Release, 附加 jar, 前端压缩包和它们的校验文件
 
 自动 Release 发布两个产物: 只含接口的可执行 jar, 和前端静态文件压缩包 (解压到 Nginx 的静态目录). 公有 Release 仓库的加密源码压缩包仍然手动维护.
 

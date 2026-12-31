@@ -480,18 +480,13 @@ class SomeControllerTest {
 
 ## 7. CI
 
-`.github/workflows/ci.yml`:
+`.github/workflows/ci.yml` 和 `.github/workflows/release.yml` 共用:
 
-- 后端 JDK 8: `mvn -B -ntp test`, 上传 surefire 和 JaCoCo 报告; job 起 MySQL 8 service 容器, 用 `scripts/storage.sh` 起对象存储
-- 前端 Node 20: `npm ci`, `npm test`, `npm run build`
-- 校验 `src/main/resources/static` 和 `web/dist` 没有被 git 跟踪
-- package job 下载前端产物后打包 jar 并上传
-- e2e job 安装 Playwright Chromium 后执行 `npm run e2e`, 失败时上传报告
+- `.github/workflows/backend-test.yml`: JDK 8, MySQL 8 service, `scripts/storage.sh`, `mvn -B -ntp verify`, 上传 surefire, JaCoCo 和 jar
+- `.github/workflows/frontend-test.yml`: Node 20, `npm ci`, `npm test`, `npm run build`, 校验生成产物未被跟踪, 上传 `web/dist`
+- `.github/workflows/e2e.yml`: MySQL 8 service, Playwright Chromium, `npm run e2e`, 失败时上传报告
 
-`.github/workflows/release.yml`:
-
-- 推送 `v*` tag 时先构建前端, 再执行完整校验
-- 把版本化 jar 和 sha256 附加到 GitHub Release
+CI 在 `push` / PR / 手动触发时运行上述测试和代码质量报告. Release 在推送 `v*` tag 时复用同一套测试, 然后下载 jar 和 `web/dist`, 生成版本化产物和 sha256 并发布 GitHub Release.
 
 PR 必须等 CI 通过.
 
