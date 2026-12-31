@@ -32,7 +32,7 @@ mysql -h"$HRMS_DB_HOST" -P"$HRMS_DB_PORT" -u"$HRMS_DB_USERNAME" ${HRMS_DB_PASSWO
   -e "DROP DATABASE IF EXISTS \`$HRMS_DB_NAME\`;"
 
 echo "[e2e] packaging backend"
-mvn -B -ntp -q -DskipTests package
+mvn -B -ntp -q -DskipTests clean package
 
 echo "[e2e] starting backend on http://127.0.0.1:18080"
 exec java -jar target/hr-manager-sys-0.0.1-SNAPSHOT.jar \

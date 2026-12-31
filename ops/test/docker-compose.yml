@@ -41,7 +41,8 @@ services:
 
   backend-test:
     <<: *java
-    command: mvn -B -ntp verify
+    # target 是数据卷挂载点, mvn clean 无法删除挂载目录本身, 先清空卷内文件再 verify
+    command: sh -c "find /src/target -mindepth 1 -maxdepth 1 -exec rm -rf {} + && mvn -B -ntp verify"
     environment:
       <<: *app-env
       HRMS_TEST_DB_HOST: mysql
@@ -67,7 +68,8 @@ services:
   backend:
     <<: *java
     command: >
-      sh -c "mvn -B -ntp -q -DskipTests package
+      sh -c "find /src/target -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+      && mvn -B -ntp -q -DskipTests package
       && java -jar target/hr-manager-sys-0.0.1-SNAPSHOT.jar
       --spring.profiles.active=e2e --server.port=18080"
     environment:

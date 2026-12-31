@@ -42,7 +42,7 @@ services:
       - target:/src/target
       - maven-repo:/root/.m2
     # 和生产者一样先打包再 java -jar, 保证本地和生产启动方式一致
-    command: sh -c "mvn -B -ntp -DskipTests package && java -jar target/hr-manager-sys-0.0.1-SNAPSHOT.jar"
+    command: sh -c "find /src/target -mindepth 1 -maxdepth 1 -exec rm -rf {} + && mvn -B -ntp -DskipTests package && java -jar target/hr-manager-sys-0.0.1-SNAPSHOT.jar"
     environment:
       <<: *app-env
       SPRING_PROFILES_ACTIVE: local
