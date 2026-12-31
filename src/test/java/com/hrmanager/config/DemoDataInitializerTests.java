@@ -1,5 +1,6 @@
 package com.hrmanager.config;
 
+import com.hrmanager.config.seed.DemoDataInitializer;
 import com.hrmanager.attendance.entity.AttendanceRecord;
 import com.hrmanager.attendance.entity.AttendanceStatus;
 import com.hrmanager.attendance.mapper.AttendanceBatchMapper;

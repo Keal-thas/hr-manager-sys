@@ -28,8 +28,8 @@
 | notice | 通知, 模板, 站内消息 |
 | integration | 企业微信 client, token 缓存, 异步推送, 发送日志; 对象存储; 导入导出记录 |
 | dashboard | 首页聚合统计 |
-| common | ApiResponse, 异常, 拦截器, 菜单 |
-| config | DataInitializer, DemoDataInitializer, MyBatis Plus, PasswordEncoder |
+| common | ApiResponse, 异常, 拦截器, 菜单, 权限注解 |
+| config | DataInitializer, `config.seed` 演示数据生成, MyBatis Plus, PasswordEncoder |
 
 依赖方向是单向的, 不允许成环. 右边依赖左边:
 
