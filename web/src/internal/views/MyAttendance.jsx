@@ -3,6 +3,7 @@ import {
   Alert, Button, Card, Checkbox, Descriptions, Empty, InputNumber, Modal, Select, Space, Table, message
 } from 'antd';
 import api from '../api';
+import SignatureCanvas from '../../shared/SignatureCanvas';
 import CodeTag from '../components/CodeTag';
 import { attendanceStatus, formatTime } from '../labels';
 import { fieldRows, tableColumn, useAttendanceColumns } from '../attendanceColumns';
@@ -22,8 +23,7 @@ export default function MyAttendance() {
   const [agreed, setAgreed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [hasInk, setHasInk] = useState(false);
-  const canvasRef = useRef(null);
-  const drawing = useRef(false);
+  const signatureRef = useRef(null);
   const columns = useAttendanceColumns();
   const [detail, setDetail] = useState(null);
 
@@ -61,53 +61,7 @@ export default function MyAttendance() {
     setAgreed(false);
     setHasInk(false);
     setOpen(true);
-    setTimeout(() => clearCanvas(), 50);
-  };
-
-  const clearCanvas = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    setHasInk(false);
-  };
-
-  const point = (event) => {
-    const canvas = canvasRef.current;
-    const rect = canvas.getBoundingClientRect();
-    const source = event.touches ? event.touches[0] : event;
-    return {
-      x: (source.clientX - rect.left) * (canvas.width / rect.width),
-      y: (source.clientY - rect.top) * (canvas.height / rect.height)
-    };
-  };
-
-  const start = (event) => {
-    event.preventDefault();
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    const { x, y } = point(event);
-    drawing.current = true;
-    setHasInk(true);
-    ctx.strokeStyle = '#111827';
-    ctx.lineWidth = 2.5;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-  };
-
-  const move = (event) => {
-    if (!drawing.current) return;
-    event.preventDefault();
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    const { x, y } = point(event);
-    ctx.lineTo(x, y);
-    ctx.stroke();
-  };
-
-  const end = () => {
-    drawing.current = false;
+    setTimeout(() => signatureRef.current?.clear(), 50);
   };
 
   const submitSign = async () => {
@@ -119,7 +73,7 @@ export default function MyAttendance() {
       message.warning('请先签名');
       return;
     }
-    const signatureImage = canvasRef.current.toDataURL('image/png');
+    const signatureImage = signatureRef.current.toDataURL();
     setSaving(true);
     try {
       await api.post('/external/my/attendance/confirm', { signatureImage, agree: true }, { params: { batchId: current.batchId } });
@@ -275,21 +229,15 @@ export default function MyAttendance() {
           我已阅读并同意考勤内容
         </Checkbox>
         <div style={{ marginTop: 12, marginBottom: 8 }}>请在下方签名：</div>
-        <canvas
-          ref={canvasRef}
-          width={620}
-          height={180}
+        <SignatureCanvas
+          ref={signatureRef}
           className="signature-canvas"
-          data-testid="signature-canvas"
-          onMouseDown={start}
-          onMouseMove={move}
-          onMouseUp={end}
-          onMouseLeave={end}
-          onTouchStart={start}
-          onTouchMove={move}
-          onTouchEnd={end}
+          testId="signature-canvas"
+          fallbackWidth={620}
+          fallbackHeight={180}
+          onInkChange={setHasInk}
         />
-        <Button size="small" style={{ marginTop: 8 }} onClick={clearCanvas}>清除签名</Button>
+        <Button size="small" style={{ marginTop: 8 }} onClick={() => signatureRef.current?.clear()}>清除签名</Button>
       </Modal>
     </div>
   );

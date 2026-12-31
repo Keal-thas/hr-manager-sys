@@ -63,9 +63,10 @@ web/
       mobile.css
       api.js                     轻量提示 + shared/api
       attendanceColumns.js       手机页列查询 hook
-    shared/                      两端共用的纯逻辑, 不依赖 UI 库
+    shared/                      两端共用的纯逻辑和轻量组件, 不依赖 AntD
       api.js                     Axios 基础实例和超时常量
       attendance.js              考勤状态, 时间格式, 列 helper
+      SignatureCanvas.jsx       手写签名画布 (Pointer Events + DPR 适配)
   e2e/
     01-auth.spec.js
     02-employee-attendance.spec.js
@@ -279,7 +280,6 @@ web/src/shared/      两端共用的纯逻辑和 Axios 基础实例
 PC 企业微信     最大宽度 720-900, 居中, 卡片
 管理后台        保持现有侧栏和宽表
 ```
-```
 
 断点:
 
@@ -312,6 +312,6 @@ E2E 规划:
 
 页面 URI 是显式指定的: 管理端 `/internal/` 对应 `web/dist/internal/index.html`, 员工手机页 `/external/` 对应 `web/dist/external/mobile.html`. 两次构建分别输出静态资源到 `/internal/assets/**` 和 `/external/assets/**`, 对外网关只暴露 `/external/` 和 `/external/assets/**`. Nginx 不做 SPA 兜底, 其他前端路径返回 404.
 
-`web/mobile.html` 是第二个页面入口, 代码在 `web/src/external/`, 给员工在企业微信里看考勤和签字用. 它不依赖 Ant Design, 只使用 `shared/` 里的纯逻辑和自己的轻量 API 封装; 管理端代码在 `web/src/internal/`.
+`web/mobile.html` 是第二个页面入口, 代码在 `web/src/external/`, 给员工在企业微信里看考勤和签字用. 它不依赖 Ant Design, 只使用 `shared/` 里的纯逻辑, 共享签名组件和自己的轻量 API 封装; 管理端代码在 `web/src/internal/`.
 
 打开流程 (`Entry.jsx`): 已有会话直接进; 带着企微的 `code` 跳回来就 `POST /api/external/auth/wecom-login`; 都没有就取 `GET /api/external/auth/wecom-entry` 的授权地址跳转. 默认企业微信登录失败直接失败; 后端开关 `HRMS_WECOM_EXTERNAL_PASSWORD_LOGIN_ENABLED` 打开时, 前端通过 `GET /api/external/auth/login-options` 得知后显示工号密码登录, 调用 `POST /api/external/auth/password-login`. 登录细节见 [WECOM.md](WECOM.md).
