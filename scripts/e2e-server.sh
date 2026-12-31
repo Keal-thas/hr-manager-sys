@@ -31,7 +31,10 @@ echo "[e2e] resetting e2e schema"
 mysql -h"$HRMS_DB_HOST" -P"$HRMS_DB_PORT" -u"$HRMS_DB_USERNAME" ${HRMS_DB_PASSWORD:+-p"$HRMS_DB_PASSWORD"} \
   -e "DROP DATABASE IF EXISTS \`$HRMS_DB_NAME\`;"
 
+echo "[e2e] packaging backend"
+mvn -B -ntp -q -DskipTests package
+
 echo "[e2e] starting backend on http://127.0.0.1:18080"
-exec mvn -B -ntp -q -DskipTests spring-boot:run \
-  -Dspring-boot.run.profiles=e2e \
-  -Dspring-boot.run.arguments=--server.port=18080
+exec java -jar target/hr-manager-sys-0.0.1-SNAPSHOT.jar \
+  --spring.profiles.active=e2e \
+  --server.port=18080

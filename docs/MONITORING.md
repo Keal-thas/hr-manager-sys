@@ -155,7 +155,8 @@ druid_connections_destroy
 ## 5. 本地验证
 
 ```bash
-SPRING_PROFILES_ACTIVE=local mvn spring-boot:run
+mvn -DskipTests package
+java -jar target/hr-manager-sys-0.0.1-SNAPSHOT.jar --spring.profiles.active=local
 curl http://localhost:8080/actuator/health
 curl http://localhost:8080/actuator/prometheus | grep http_server_requests
 ```

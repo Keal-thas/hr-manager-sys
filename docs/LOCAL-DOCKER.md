@@ -46,7 +46,7 @@ bash scripts/docker-local.sh purge          # 数据和依赖缓存全部删除 
 
 1. 检查 `3306/8080/9000/9001/5173` 端口都空闲, 没有在跑的相关容器.
 2. `bash scripts/docker-local.sh purge`, 确认没有残留的容器和数据卷.
-3. `bash scripts/docker-local.sh up`. MySQL 和对象存储先起, 后端在容器里 `mvn spring-boot:run`, 通过健康检查后再起前端.
+3. `bash scripts/docker-local.sh up`. MySQL 和对象存储先起, 后端在容器里先 `mvn package` 再 `java -jar` 启动, 通过健康检查后再起前端.
 4. 第一次从 Maven 中央仓库下载依赖, 只有约 100 KB/s, 等了 9 分钟还没下完. 停掉后, 把测试环境已经缓存的依赖复制进来 (只复用下载缓存, 数据仍然是全新的):
 
    ```bash

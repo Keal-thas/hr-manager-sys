@@ -67,9 +67,9 @@ services:
   backend:
     <<: *java
     command: >
-      mvn -B -ntp -q -DskipTests spring-boot:run
-      -Dspring-boot.run.profiles=e2e
-      -Dspring-boot.run.arguments=--server.port=18080
+      sh -c "mvn -B -ntp -q -DskipTests package
+      && java -jar target/hr-manager-sys-0.0.1-SNAPSHOT.jar
+      --spring.profiles.active=e2e --server.port=18080"
     environment:
       <<: *app-env
       HRMS_DB_HOST: mysql
