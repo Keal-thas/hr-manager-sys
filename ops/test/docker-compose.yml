@@ -76,6 +76,7 @@ services:
       <<: *app-env
       HRMS_DB_HOST: mysql
       HRMS_DB_PASSWORD: root
+      HRMS_LOG_LEVEL: warn
       HRMS_WEB_DIR: file:/src/web/dist/
     depends_on:
       mysql:

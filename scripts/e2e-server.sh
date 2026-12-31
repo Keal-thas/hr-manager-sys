@@ -14,6 +14,7 @@ if [ ! -f web/dist/internal/index.html ]; then
 fi
 # 后端只提供接口; E2E 让它顺便从 web/dist 提供页面, 省去单独的静态服务器
 export HRMS_WEB_DIR="file:$(pwd)/web/dist/"
+export HRMS_LOG_LEVEL="${HRMS_LOG_LEVEL:-warn}"
 
 if ! command -v mysql >/dev/null 2>&1; then
   echo "[e2e] mysql client not found, cannot reset e2e schema; install the MySQL client"

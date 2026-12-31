@@ -1,6 +1,4 @@
-server:
-  port: 18080
-
+# E2E 运行参数由启动脚本/compose 传入 --server.port=18080; 这里只保留隔离配置.
 spring:
   config:
     import: "optional:file:ops/storage/.env[.properties]"
@@ -22,13 +20,3 @@ hrms:
     corp-id: ""
     agent-id: ""
     secret: ""
-
-logging:
-  level:
-    com.hrmanager: warn
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,prometheus

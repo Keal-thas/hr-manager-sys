@@ -111,7 +111,7 @@ Grafana: `http://127.0.0.1:3000` (密码见 `ops/monitoring/.env`), Prometheus: 
 |---|---|---|
 | `local` | `src/main/resources/application-local.yml` | 本地开发, 必须显式指定 `SPRING_PROFILES_ACTIVE=local` |
 | `prod` | `src/main/resources/application-prod.yml` | 生产部署, 关闭 Swagger 和种子数据, 使用 `hr_manager` 库 |
-| `e2e` | `src/main/resources/application-e2e.yml` | E2E 测试, 端口 18080, `hr_e2e` 库, `hr-e2e` 桶, 打开 H5 密码登录开关 |
+| `e2e` | `src/main/resources/application-e2e.yml` | E2E 测试, `hr_e2e` 库, `hr-e2e` 桶, 打开 H5 密码登录开关; 端口 18080 由启动脚本/compose 传入 |
 | `test` | `src/test/resources/application-test.yml` | 后端单元/接口测试, 临时库 `hr_test_<random>` |
 
 公共配置在 `application.yml`; 所有环境启动都必须显式指定 profile, 不存在默认 profile. 本地 Docker 开发环境由 `ops/local/docker-compose.yml` 显式设置 `SPRING_PROFILES_ACTIVE=local`.

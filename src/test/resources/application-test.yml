@@ -20,12 +20,6 @@ hrms:
     agent-id: ""
     secret: ""
 
-management:
-  metrics:
-    export:
-      prometheus:
-        enabled: true
-
 logging:
   level:
     com.hrmanager: warn
