@@ -78,10 +78,10 @@ public class DemoDataInitializer implements CommandLineRunner {
     private static final int FIRST_EMPLOYEE_NO = 20001;
     private static final String PASSWORD = "Emp123456";
 
-    @Value("${hrms.seed.demo-employees:5000}")
+    @Value("${hrms.seed.demo-employees:20000}")
     private int employees;
 
-    @Value("${hrms.seed.demo-months:12}")
+    @Value("${hrms.seed.demo-months:24}")
     private int months;
 
     /** 部门路径, 路径中每级都使用同一套按名称和上级查找的逻辑, 已存在的部门直接复用. */
@@ -242,7 +242,6 @@ public class DemoDataInitializer implements CommandLineRunner {
         for (AttendanceBatch batch : batches) {
             YearMonth month = YearMonth.of(batch.getBatchYear(), batch.getBatchMonth());
             boolean latest = month.equals(current);
-            boolean recent = latest || month.equals(current.minusMonths(1));
             Set<String> existing = recordMapper.selectList(Wrappers.<AttendanceRecord>lambdaQuery()
                             .select(AttendanceRecord::getEmployeeNo)
                             .eq(AttendanceRecord::getBatchId, batch.getId()))
@@ -255,7 +254,7 @@ public class DemoDataInitializer implements CommandLineRunner {
                 if (!latest && chance(1)) {
                     continue;
                 }
-                record(batch, month, latest, recent, user, departmentNames.get(user.getDepartmentId()));
+                record(batch, month, latest, user, departmentNames.get(user.getDepartmentId()));
             }
         }
     }
@@ -280,7 +279,7 @@ public class DemoDataInitializer implements CommandLineRunner {
         return batch;
     }
 
-    private void record(AttendanceBatch batch, YearMonth month, boolean latest, boolean recent, SysUser user,
+    private void record(AttendanceBatch batch, YearMonth month, boolean latest, SysUser user,
                         String departmentName) throws IOException {
         LocalDateTime publishedAt = publishTime(month);
         int roll = random.nextInt(100);
@@ -300,8 +299,8 @@ public class DemoDataInitializer implements CommandLineRunner {
                 attendanceData(month, user, departmentName, penalty)));
         record.setAgree(status == AttendanceStatus.CONFIRMED);
         if (status == AttendanceStatus.CONFIRMED) {
-            // 最近两个月保留签名图片; 更早历史只随机保留少量, 避免演示数据生成太多对象存储文件
-            if (recent || chance(3)) {
+            // 最新月份保留签名图片; 更早历史只随机保留少量, 避免演示数据生成太多对象存储文件
+            if (latest || chance(1)) {
                 record.setSignatureKey(signatureStorage.save(signature(), "image/png"));
             }
             record.setSignatureTime(notAfterNow(publishedAt.plusHours(between(1, 72))));
