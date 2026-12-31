@@ -14,6 +14,8 @@ export default defineConfig({
   ],
   use: {
     baseURL,
+    // 后端和业务统一按北京时间; 避免 CI/容器在 UTC 跨日或跨年时前端用错日期
+    timezoneId: 'Asia/Shanghai',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: {
