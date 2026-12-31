@@ -5,7 +5,6 @@ spring:
     import: "optional:file:ops/storage/.env[.properties]"
   datasource:
     url: "jdbc:mysql://${HRMS_DB_HOST:localhost}:${HRMS_DB_PORT:3306}/${HRMS_DB_NAME:hr_dev}?${hrms.db.url-params}&createDatabaseIfNotExist=true"
-    driver-class-name: com.mysql.cj.jdbc.Driver
     username: ${HRMS_DB_USERNAME:root}
     password: ${HRMS_DB_PASSWORD:}
 

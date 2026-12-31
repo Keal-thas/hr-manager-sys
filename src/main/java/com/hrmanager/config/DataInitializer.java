@@ -1,6 +1,7 @@
 package com.hrmanager.config;
 
 import com.hrmanager.attendance.excel.AttendanceField;
+import com.hrmanager.common.Menus;
 import com.hrmanager.notice.entity.NoticeTarget;
 import com.hrmanager.notice.entity.MessageType;
 import com.hrmanager.dept.entity.DepartmentStatus;
@@ -44,7 +45,7 @@ import java.util.Map;
 @Component
 @Order(1)
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix = "hrms.seed", name = "enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(prefix = "hrms.seed", name = "enabled", havingValue = "true")
 public class DataInitializer implements CommandLineRunner {
 
     private final SysRoleMapper roleMapper;
@@ -66,12 +67,13 @@ public class DataInitializer implements CommandLineRunner {
             return;
         }
 
-        SysRole adminRole = role("ADMIN", "系统管理员",
-                "dashboard,my-attendance,my-messages,profile,admin-attendance,admin-notice,admin-template,admin-dept,admin-role,admin-user,admin-transfer");
-        SysRole hrRole = role("HR", "人事专员",
-                "dashboard,my-attendance,my-messages,profile,admin-attendance,admin-notice,admin-template,admin-dept,admin-user");
-        SysRole employeeRole = role("EMPLOYEE", "普通员工",
-                "dashboard,my-attendance,my-messages,profile");
+        SysRole adminRole = role("ADMIN", "系统管理员", String.join(",", Menus.leafCodes()));
+        SysRole hrRole = role("HR", "人事专员", Menus.join(
+                Menus.DASHBOARD, Menus.MY_ATTENDANCE, Menus.MY_MESSAGES, Menus.PROFILE,
+                Menus.ADMIN_ATTENDANCE, Menus.ADMIN_NOTICE, Menus.ADMIN_TEMPLATE,
+                Menus.ADMIN_DEPT, Menus.ADMIN_USER));
+        SysRole employeeRole = role("EMPLOYEE", "普通员工", Menus.join(
+                Menus.DASHBOARD, Menus.MY_ATTENDANCE, Menus.MY_MESSAGES, Menus.PROFILE));
 
         SysDepartment it = department("0000000000", "信息科技部", null, 1);
         SysDepartment hr = department("0100000000", "人力资源部", null, 1);
@@ -183,7 +185,7 @@ public class DataInitializer implements CommandLineRunner {
         record.setDataJson(objectMapper.writeValueAsString(sampleData(user, departmentName)));
         record.setAgree(confirmed);
         if (confirmed) {
-            record.setSignatureKey(signatureStorage.saveDataUrl("data:image/png;base64,iVBORw0KGgo="));
+            record.setSignatureKey(signatureStorage.saveDataUrl("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="));
             record.setSignatureTime(LocalDateTime.now());
         }
         recordMapper.insert(record);

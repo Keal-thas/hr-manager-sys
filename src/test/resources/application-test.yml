@@ -4,16 +4,6 @@ spring:
   # MockMvc 测试用 MockHttpSession 带登录态, 用不了数据库会话; 数据库会话由 JdbcSessionTests 覆盖
   session:
     store-type: none
-  datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    druid:
-      exception-sorter-class-name: com.hrmanager.config.LenientMySqlExceptionSorter
-  flyway:
-    enabled: true
-    locations: classpath:db/migration/mysql
-    baseline-on-migrate: true
-    baseline-version: 0
-    validate-on-migrate: true
 
 hrms:
   seed:

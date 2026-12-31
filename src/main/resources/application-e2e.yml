@@ -6,17 +6,8 @@ spring:
     import: "optional:file:ops/storage/.env[.properties]"
   datasource:
     url: "jdbc:mysql://${HRMS_DB_HOST:localhost}:${HRMS_DB_PORT:3306}/${HRMS_DB_NAME:hr_e2e}?${hrms.db.url-params}&createDatabaseIfNotExist=true"
-    driver-class-name: com.mysql.cj.jdbc.Driver
     username: ${HRMS_DB_USERNAME:root}
     password: ${HRMS_DB_PASSWORD:}
-    druid:
-      exception-sorter-class-name: com.hrmanager.config.LenientMySqlExceptionSorter
-  flyway:
-    enabled: true
-    locations: classpath:db/migration/mysql
-    baseline-on-migrate: true
-    baseline-version: 0
-    validate-on-migrate: true
 
 hrms:
   seed:
