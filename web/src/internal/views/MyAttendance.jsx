@@ -13,9 +13,10 @@ const now = new Date();
 // 需求文档中查询结果列表展示的字段
 const HISTORY_FIELDS = ['应出勤天数', '实际出勤天数', '工作日缺勤天数', '本月年休天数', '已调休天数', '病假天数', '工伤假天数'];
 
-export default function MyAttendance() {
-  const year = now.getFullYear();
-  const month = now.getMonth() + 1;
+export default function MyAttendance({ session }) {
+  const [year, setYear] = useState(now.getFullYear());
+  const [month, setMonth] = useState(now.getMonth() + 1);
+  const monthSelectable = Boolean(session?.attendanceMonthSelectable);
   const [current, setCurrent] = useState(null);
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -92,11 +93,19 @@ export default function MyAttendance() {
       <Card size="small" style={{ marginBottom: 16 }}>
         <Space wrap>
           <span>考勤年份</span>
-          <InputNumber value={year} disabled style={{ width: 100 }} />
+          <InputNumber
+            value={year}
+            disabled={!monthSelectable}
+            min={2000}
+            max={2100}
+            onChange={(value) => { if (value) setYear(value); }}
+            style={{ width: 100 }}
+          />
           <span>考勤月份</span>
           <Select
             value={month}
-            disabled
+            disabled={!monthSelectable}
+            onChange={setMonth}
             style={{ width: 100 }}
             options={Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: `${i + 1} 月` }))}
           />

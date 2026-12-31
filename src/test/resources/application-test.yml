@@ -6,15 +6,16 @@ spring:
     store-type: none
 
 hrms:
+  feature:
+    # 测试不读取本地 ops/storage/.env 里的企业微信配置, 保持测试结果稳定
+    wecom-enabled: false
+    external-password-login-enabled: false
   seed:
     enabled: true
   storage:
     # 与生产走同一套 S3 实现, 单独的桶
     bucket: hr-test
   wecom:
-    # 测试不读取本地 ops/storage/.env 里的企业微信配置, 保持测试结果稳定
-    enabled: false
-    external-password-login-enabled: false
     corp-id: ""
     agent-id: ""
     secret: ""

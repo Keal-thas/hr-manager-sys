@@ -116,6 +116,11 @@ logging:
     level: "%5p [%X{trace_id:-}]"
 
 hrms:
+  feature:
+    # 业务功能开关, 默认全部关闭; 环境变量使用 HRMS_ 前缀
+    wecom-enabled: ${HRMS_WECOM_ENABLED:false}
+    external-password-login-enabled: ${HRMS_WECOM_EXTERNAL_PASSWORD_LOGIN_ENABLED:false}
+    attendance-month-selectable: ${HRMS_ATTENDANCE_MONTH_SELECTABLE:false}
   db:
     # 所有环境共用的连接参数 (超时, 字符集, 严格模式, 会话时区 +08:00); 各环境只改库名
     url-params: "connectTimeout=${HRMS_DB_CONNECT_TIMEOUT_MS:3000}&socketTimeout=${HRMS_DB_SOCKET_TIMEOUT_MS:30000}&useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&sessionVariables=sql_mode='STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION',time_zone='%2B08:00'&connectionTimeZone=Asia/Shanghai&forceConnectionTimeZoneToSession=true"
@@ -142,9 +147,6 @@ hrms:
     demo-employees: ${HRMS_SEED_DEMO_EMPLOYEES:20000}
     demo-months: ${HRMS_SEED_DEMO_MONTHS:24}
   wecom:
-    enabled: ${HRMS_WECOM_ENABLED:false}
-    # 外网 H5 工号密码登录开关; 默认关闭, 仅测试或应急时临时开启
-    external-password-login-enabled: ${HRMS_WECOM_EXTERNAL_PASSWORD_LOGIN_ENABLED:false}
     corp-id: ${HRMS_WECOM_CORP_ID:}
     agent-id: ${HRMS_WECOM_AGENT_ID:}
     secret: ${HRMS_WECOM_SECRET:}

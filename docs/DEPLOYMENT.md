@@ -24,7 +24,8 @@
 | `HRMS_DB_HOST` `HRMS_DB_PORT` `HRMS_DB_NAME` `HRMS_DB_USERNAME` `HRMS_DB_PASSWORD` | MySQL 连接 |
 | `HRMS_S3_ENDPOINT` `HRMS_S3_ACCESS_KEY` `HRMS_S3_SECRET_KEY` `HRMS_S3_BUCKET` `HRMS_S3_REGION` | 对象存储, 缺密钥时应用拒绝启动 |
 | `HRMS_LOG_DIR` | 日志目录, 默认 `logs` |
-| `HRMS_WECOM_ENABLED` | 企微消息开关, 默认 false |
+| `HRMS_WECOM_ENABLED` | 企微消息开关, 默认 false; 对应 `hrms.feature.wecom-enabled` |
+| `HRMS_ATTENDANCE_MONTH_SELECTABLE` | 员工端我的考勤是否可选年月, 默认 false; 对应 `hrms.feature.attendance-month-selectable` |
 | `HRMS_IMAGE_REGISTRY` | 镜像前缀, 如 `harbor.example.com/proxy/` |
 
 ## 3. 多实例部署

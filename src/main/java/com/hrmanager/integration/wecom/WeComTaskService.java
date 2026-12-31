@@ -2,6 +2,7 @@ package com.hrmanager.integration.wecom;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hrmanager.common.PageResult;
+import com.hrmanager.common.FeatureProperties;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hrmanager.common.RequestLogFilter;
 import lombok.RequiredArgsConstructor;
@@ -27,13 +28,14 @@ public class WeComTaskService {
     private static final int CLEANUP_BATCH = 1000;
 
     private final WeComProperties properties;
+    private final FeatureProperties features;
     private final WeComTaskMapper taskMapper;
     private final WeComMessageLogMapper logMapper;
 
     /** 在调用方的事务里写入一条待发任务. 企微没有启用时什么都不做. */
     @Transactional
     public void enqueue(Long userId, String scene, String title, String content) {
-        if (userId == null || !properties.isReady()) {
+        if (userId == null || !properties.isReady(features.isWecomEnabled())) {
             return;
         }
         WeComTask task = new WeComTask();

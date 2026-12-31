@@ -12,7 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Transactional
-@TestPropertySource(properties = "hrms.wecom.external-password-login-enabled=true")
+@TestPropertySource(properties = "hrms.feature.external-password-login-enabled=true")
 class ExternalPasswordLoginApiTests extends AbstractApiTest {
 
     @Test

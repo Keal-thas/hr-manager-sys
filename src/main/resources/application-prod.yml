@@ -13,8 +13,6 @@ springdoc:
 hrms:
   seed:
     enabled: false
-  wecom:
-    enabled: ${HRMS_WECOM_ENABLED:false}
 
 server:
   # 前面有反向代理时, 取 X-Forwarded-For 作为客户端 IP (只信任内网地址的代理), 日志里的 ip 才是真实来源

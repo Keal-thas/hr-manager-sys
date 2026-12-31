@@ -100,7 +100,6 @@ class WeComNotifierTest {
 
     private WeComProperties properties(boolean fallback) {
         WeComProperties properties = new WeComProperties();
-        properties.setEnabled(true);
         properties.setCorpId("corp");
         properties.setAgentId("1000002");
         properties.setSecret("secret");

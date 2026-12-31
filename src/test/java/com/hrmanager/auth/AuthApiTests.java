@@ -39,6 +39,7 @@ class AuthApiTests extends AbstractApiTest {
                 .andExpect(jsonPath("$.code").value(0))
                 .andExpect(jsonPath("$.data.user.employeeNo").value("10001"))
                 .andExpect(jsonPath("$.data.mustChangePassword").value(false))
+                .andExpect(jsonPath("$.data.attendanceMonthSelectable").value(false))
                 .andExpect(jsonPath("$.data.menus").isArray());
     }
 

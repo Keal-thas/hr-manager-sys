@@ -2,6 +2,7 @@ package com.hrmanager.integration.wecom;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hrmanager.common.FeatureProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -20,12 +21,13 @@ public class WeComClient {
     private final RestTemplate weComRestTemplate;
     private final ObjectMapper objectMapper;
     private final WeComProperties properties;
+    private final FeatureProperties features;
 
     private volatile String accessToken;
     private volatile long expiresAt;
 
     public void sendText(String toUser, String content) {
-        if (!properties.isReady()) {
+        if (!isReady()) {
             throw new WeComException("企业微信未启用或未配置");
         }
         if (!StringUtils.hasText(toUser)) {
@@ -53,7 +55,7 @@ public class WeComClient {
     }
 
     private String userIdOf(String path, String code) {
-        if (!properties.isReady()) {
+        if (!isReady()) {
             throw new WeComException("企业微信未启用或未配置");
         }
         try {
@@ -159,6 +161,10 @@ public class WeComClient {
         } catch (NumberFormatException ex) {
             throw new WeComException("企业微信 AgentId 必须是数字");
         }
+    }
+
+    private boolean isReady() {
+        return properties.isReady(features.isWecomEnabled());
     }
 
     private void invalidateToken() {

@@ -116,6 +116,14 @@ Grafana: `http://127.0.0.1:3000` (密码见 `ops/monitoring/.env`), Prometheus: 
 
 公共配置在 `application.yml`; 所有环境启动都必须显式指定 profile, 不存在默认 profile. 本地 Docker 开发环境由 `ops/local/docker-compose.yml` 显式设置 `SPRING_PROFILES_ACTIVE=local`.
 
+业务功能开关统一放在 `hrms.feature`:
+
+| 配置 | 环境变量 | 默认 | 用途 |
+|---|---|---|---|
+| `hrms.feature.wecom-enabled` | `HRMS_WECOM_ENABLED` | `false` | 企业微信应用消息推送 |
+| `hrms.feature.external-password-login-enabled` | `HRMS_WECOM_EXTERNAL_PASSWORD_LOGIN_ENABLED` | `false` | 外网 H5 工号密码登录 |
+| `hrms.feature.attendance-month-selectable` | `HRMS_ATTENDANCE_MONTH_SELECTABLE` | `false` | 员工端我的考勤选择年月查询 |
+
 ## 前端开发
 
 前端源码在 `web/`, 构建产物输出到 `web/dist/`, 已被 git 忽略. 前端和后端在同一个仓库, 但分开构建, 分开部署 (ADR-020).

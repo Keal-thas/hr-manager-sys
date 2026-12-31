@@ -91,7 +91,7 @@ export default function App() {
       case 'dashboard':
         return <Dashboard session={session} />;
       case 'my-attendance':
-        return <MyAttendance />;
+        return <MyAttendance session={session} />;
       case 'my-messages':
         return <MyMessages />;
       case 'profile':

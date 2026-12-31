@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import com.hrmanager.common.ApiResponse;
+import com.hrmanager.common.FeatureProperties;
 import com.hrmanager.common.PageResult;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,15 +25,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class WeComController {
 
     private final WeComProperties properties;
+    private final FeatureProperties features;
     private final WeComTaskService taskService;
 
     @Operation(summary = "接入状态")
     @GetMapping("/status")
     public ApiResponse<WeComStatus> status() {
         WeComStatus data = new WeComStatus();
-        data.setEnabled(properties.isEnabled());
+        data.setEnabled(features.isWecomEnabled());
         data.setConfigured(properties.isConfigured());
-        data.setReady(properties.isReady());
+        data.setReady(properties.isReady(features.isWecomEnabled()));
         data.setAgentId(properties.getAgentId());
         data.setUseEmployeeNoFallback(properties.isUseEmployeeNoFallback());
         data.setPendingTasks(taskService.count(WeComTaskStatus.PENDING));

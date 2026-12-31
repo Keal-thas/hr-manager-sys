@@ -1,6 +1,7 @@
 package com.hrmanager.integration.wecom;
 
 import com.hrmanager.common.RequestLogFilter;
+import com.hrmanager.common.FeatureProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
@@ -22,12 +23,13 @@ public class WeComTaskWorker {
     private static final int LEASE_MARGIN_SECONDS = 30;
 
     private final WeComProperties properties;
+    private final FeatureProperties features;
     private final WeComTaskService taskService;
     private final WeComNotifier notifier;
 
     @Scheduled(fixedDelayString = "${hrms.wecom.task.poll-interval-ms:2000}")
     public void deliverDue() {
-        if (!properties.isReady()) {
+        if (!properties.isReady(features.isWecomEnabled())) {
             return;
         }
         // 企微变慢时一批可能发不完就超过租约, 别的实例会接手同一批; 所以留出余量提前停手,

@@ -1,6 +1,7 @@
 package com.hrmanager.integration.wecom;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hrmanager.common.FeatureProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -25,12 +26,13 @@ class WeComClientTest {
         RestTemplate restTemplate = new RestTemplate();
         server = MockRestServiceServer.bindTo(restTemplate).build();
         WeComProperties properties = new WeComProperties();
-        properties.setEnabled(true);
         properties.setCorpId("corp");
         properties.setAgentId("1000002");
         properties.setSecret("secret");
         properties.setBaseUrl("https://qyapi.weixin.qq.com");
-        client = new WeComClient(restTemplate, new ObjectMapper(), properties);
+        FeatureProperties features = new FeatureProperties();
+        features.setWecomEnabled(true);
+        client = new WeComClient(restTemplate, new ObjectMapper(), properties, features);
     }
 
     @Test

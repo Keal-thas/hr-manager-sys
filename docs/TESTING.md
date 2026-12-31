@@ -208,6 +208,9 @@ src/test/java/com/hrmanager/config/DemoDataInitializerTests.java
   全员/部门/个人通知, 禁用模板, 文件登记
   重复执行保持幂等
 
+src/test/java/com/hrmanager/attendance/AttendanceMonthSelectableApiTests.java
+  业务开关 attendance-month-selectable 通过当前用户信息返回给前端
+
 src/test/java/com/hrmanager/attendance/AttendanceApiTests.java
   管理员查看批次和明细
   考勤模板, 异常模板, 导出下载

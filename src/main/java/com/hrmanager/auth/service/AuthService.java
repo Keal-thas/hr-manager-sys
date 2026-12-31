@@ -2,6 +2,7 @@ package com.hrmanager.auth.service;
 
 import com.hrmanager.user.service.UserService;
 import com.hrmanager.common.EnableStatus;
+import com.hrmanager.common.FeatureProperties;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hrmanager.auth.dto.CurrentUser;
 import com.hrmanager.auth.dto.LoginResult;
@@ -38,6 +39,7 @@ public class AuthService {
     private final RoleService roleService;
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
+    private final FeatureProperties features;
 
     /** 失败计数和锁定要在抛出 BusinessException 后仍然提交, 所以不回滚. */
     @Transactional(noRollbackFor = BusinessException.class)
@@ -133,6 +135,7 @@ public class AuthService {
         target.setUser(userService.brief(user));
         target.setPermissions(permissions);
         target.setMustChangePassword(Boolean.TRUE.equals(user.getMustChangePassword()));
+        target.setAttendanceMonthSelectable(features.isAttendanceMonthSelectable());
         target.setMenus(Menus.forPermissions(permissions));
     }
 

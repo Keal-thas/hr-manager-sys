@@ -20,7 +20,7 @@
 外网工号密码登录开关:
 
 - 默认关闭: 企业微信登录失败或未启用时直接失败, H5 不显示密码登录表单.
-- 打开方式: 后端配置 `hrms.wecom.external-password-login-enabled=true` 或环境变量 `HRMS_WECOM_EXTERNAL_PASSWORD_LOGIN_ENABLED=true`, 重启后端生效.
+- 打开方式: 统一业务开关 `hrms.feature.external-password-login-enabled=true` 或环境变量 `HRMS_WECOM_EXTERNAL_PASSWORD_LOGIN_ENABLED=true`, 重启后端生效.
 - 打开后: H5 通过 `GET /api/external/auth/login-options` 读到开关, 显示工号密码登录并调用 `POST /api/external/auth/password-login`; 该接口使用和管理端登录相同的 5 次错误锁定 15 分钟策略.
 - 仅用于测试或突发应急, 用完关闭; 本机 `docker-local.sh` 已默认打开.
 
@@ -83,9 +83,10 @@ H5 消息通知、个人中心和修改密码页面
 
 ```yaml
 hrms:
-  wecom:
-    enabled: ${HRMS_WECOM_ENABLED:false}
+  feature:
+    wecom-enabled: ${HRMS_WECOM_ENABLED:false}
     external-password-login-enabled: ${HRMS_WECOM_EXTERNAL_PASSWORD_LOGIN_ENABLED:false}
+  wecom:
     corp-id: ${HRMS_WECOM_CORP_ID:}
     agent-id: ${HRMS_WECOM_AGENT_ID:}
     secret: ${HRMS_WECOM_SECRET:}
@@ -95,6 +96,8 @@ hrms:
     use-employee-no-fallback: true
     max-content-length: 2000
 ```
+
+业务行为开关统一在 `hrms.feature` 下, 企业微信连接参数在 `hrms.wecom` 下.
 
 生产环境使用环境变量:
 
@@ -279,7 +282,7 @@ AuthorizationApiTests
 后端集成测试在 MySQL 上校验 Flyway 创建 wecom_user_id, wecom_message_log 和 wecom_task, 并验证任务队列的认领, 重试, 死信和租约恢复 (`WeComTaskServiceTests`).
 ```
 
-本地默认 `hrms.wecom.enabled=false`, 不会请求真实企业微信.
+本地默认 `hrms.feature.wecom-enabled=false`, 不会请求真实企业微信.
 
 ## 12. 生产检查
 
