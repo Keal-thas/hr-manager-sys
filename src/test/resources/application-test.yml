@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: "optional:file:ops/storage/.env[.properties]"
   # MockMvc 测试用 MockHttpSession 带登录态, 用不了数据库会话; 数据库会话由 JdbcSessionTests 覆盖
   session:
     store-type: none
@@ -14,6 +16,8 @@ spring:
     validate-on-migrate: true
 
 hrms:
+  seed:
+    enabled: true
   storage:
     # 与生产走同一套 S3 实现, 单独的桶
     bucket: hr-test

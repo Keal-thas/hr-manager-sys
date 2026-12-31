@@ -155,7 +155,7 @@ druid_connections_destroy
 ## 5. 本地验证
 
 ```bash
-mvn spring-boot:run
+SPRING_PROFILES_ACTIVE=local mvn spring-boot:run
 curl http://localhost:8080/actuator/health
 curl http://localhost:8080/actuator/prometheus | grep http_server_requests
 ```

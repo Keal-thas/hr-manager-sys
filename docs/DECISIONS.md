@@ -123,7 +123,7 @@
 决策:
 
 - 增加 `hrms.seed.enabled`.
-- 默认开启, `application-prod.yml` 关闭.
+- `application.yml` 默认关闭; `local`, `e2e`, `test` profile 显式开启; `application-prod.yml` 关闭.
 - 批量模拟数据另用 `hrms.seed.demo` (默认关闭, `prod` profile 下不加载), 基础种子保持精简供测试依赖.
 
 后果:

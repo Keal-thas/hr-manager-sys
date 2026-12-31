@@ -54,17 +54,17 @@ bash scripts/storage.sh
 
 后端 jar 只提供接口, 不包含页面. 前端单独构建 (产物在 `web/dist`, 不提交到 git), 部署方式见 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-开发模式:
+启动时必须指定 Spring profile, 本地开发用 `local`:
 
 ```bash
-mvn spring-boot:run
+SPRING_PROFILES_ACTIVE=local mvn spring-boot:run
 ```
 
 或者打包运行:
 
 ```bash
 mvn -DskipTests package
-java -jar target/hr-manager-sys-0.0.1-SNAPSHOT.jar
+java -jar target/hr-manager-sys-0.0.1-SNAPSHOT.jar --spring.profiles.active=local
 ```
 
 访问:
@@ -115,12 +115,12 @@ Grafana: `http://127.0.0.1:3000` (密码见 `ops/monitoring/.env`), Prometheus: 
 
 | profile | 配置文件 | 用途 |
 |---|---|---|
-| `local` | `src/main/resources/application-local.yml` | 本地开发, 未显式指定 profile 时默认启用 |
+| `local` | `src/main/resources/application-local.yml` | 本地开发, 必须显式指定 `SPRING_PROFILES_ACTIVE=local` |
 | `prod` | `src/main/resources/application-prod.yml` | 生产部署, 关闭 Swagger 和种子数据, 使用 `hr_manager` 库 |
 | `e2e` | `src/main/resources/application-e2e.yml` | E2E 测试, 端口 18080, `hr_e2e` 库, `hr-e2e` 桶, 打开 H5 密码登录开关 |
 | `test` | `src/test/resources/application-test.yml` | 后端单元/接口测试, 临时库 `hr_test_<random>` |
 
-公共配置在 `application.yml`; 本地 Docker 开发环境由 `ops/local/docker-compose.yml` 显式设置 `SPRING_PROFILES_ACTIVE=local`.
+公共配置在 `application.yml`; 所有环境启动都必须显式指定 profile, 不存在默认 profile. 本地 Docker 开发环境由 `ops/local/docker-compose.yml` 显式设置 `SPRING_PROFILES_ACTIVE=local`.
 
 ## 前端开发
 
@@ -183,7 +183,7 @@ Flyway 会在启动时自动执行 `db/migration/mysql` 下的迁移, 不再手�
 基础种子数据 (账号, 部门和少量业务数据) 在空库启动时写入. 需要大批量模拟数据时开启 `hrms.seed.demo`, 用 Datafaker 追加约 500 名员工 (工号 20001 起, 密码同普通员工演示账号), 近 6 个月考勤, 处罚和通知, 只生成一次, 已有数据保留:
 
 ```bash
-HRMS_SEED_DEMO=true mvn spring-boot:run
+SPRING_PROFILES_ACTIVE=local HRMS_SEED_DEMO=true mvn spring-boot:run
 ```
 
 `prod` profile 默认关闭演示数据:

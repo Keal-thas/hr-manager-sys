@@ -2,6 +2,8 @@ server:
   port: 18080
 
 spring:
+  config:
+    import: "optional:file:ops/storage/.env[.properties]"
   datasource:
     url: "jdbc:mysql://${HRMS_DB_HOST:localhost}:${HRMS_DB_PORT:3306}/${HRMS_DB_NAME:hr_e2e}?${hrms.db.url-params}&createDatabaseIfNotExist=true"
     driver-class-name: com.mysql.cj.jdbc.Driver
@@ -17,6 +19,8 @@ spring:
     validate-on-migrate: true
 
 hrms:
+  seed:
+    enabled: true
   storage:
     bucket: hr-e2e
   wecom:
