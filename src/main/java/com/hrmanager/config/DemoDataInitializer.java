@@ -78,7 +78,7 @@ public class DemoDataInitializer implements CommandLineRunner {
     private static final int FIRST_EMPLOYEE_NO = 20001;
     private static final String PASSWORD = "Emp123456";
 
-    @Value("${hrms.seed.demo-employees:2000}")
+    @Value("${hrms.seed.demo-employees:5000}")
     private int employees;
 
     @Value("${hrms.seed.demo-months:12}")

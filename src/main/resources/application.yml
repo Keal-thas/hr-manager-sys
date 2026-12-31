@@ -138,7 +138,7 @@ hrms:
     enabled: false
     # 批量模拟数据, 仅本地演示使用
     demo: ${HRMS_SEED_DEMO:false}
-    demo-employees: ${HRMS_SEED_DEMO_EMPLOYEES:2000}
+    demo-employees: ${HRMS_SEED_DEMO_EMPLOYEES:5000}
     demo-months: ${HRMS_SEED_DEMO_MONTHS:12}
   wecom:
     enabled: ${HRMS_WECOM_ENABLED:false}
