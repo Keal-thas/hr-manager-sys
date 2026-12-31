@@ -34,6 +34,23 @@ test.describe('登录与会话', () => {
     }
   });
 
+  test('人事专员只看到有权限的菜单树分组', async ({ page }) => {
+    await login(page, '10002', 'Hr123456');
+
+    await expect(page.getByTestId('menu-dashboard')).toBeVisible();
+    await expect(page.getByTestId('menu-group-my')).toBeVisible();
+    await expect(page.getByTestId('menu-my-attendance')).toBeVisible();
+    await expect(page.getByTestId('menu-admin-attendance')).toBeVisible();
+    await expect(page.getByTestId('menu-group-notice')).toBeVisible();
+    await expect(page.getByTestId('menu-admin-notice')).toBeVisible();
+    await expect(page.getByTestId('menu-admin-template')).toBeVisible();
+    await expect(page.getByTestId('menu-group-system')).toBeVisible();
+    await expect(page.getByTestId('menu-admin-dept')).toBeVisible();
+    await expect(page.getByTestId('menu-admin-user')).toBeVisible();
+    await expect(page.getByTestId('menu-admin-role')).toHaveCount(0);
+    await expect(page.getByTestId('menu-admin-transfer')).toHaveCount(0);
+  });
+
   test('退出登录后会话失效并回到登录页', async ({ page }) => {
     await login(page, '10001', 'Admin1234');
     await page.getByRole('button', { name: '退出' }).click();

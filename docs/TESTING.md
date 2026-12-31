@@ -324,6 +324,7 @@ web/e2e/01-auth.spec.js
   未登录只能看到登录页
   错误密码不进入系统
   管理员登录后看到全部菜单和首页统计
+  人事专员只看到有权限的菜单树分组
   退出后 /api/external/auth/me 返回 401
 
 web/e2e/02-employee-attendance.spec.js

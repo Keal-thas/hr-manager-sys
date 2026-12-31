@@ -34,6 +34,7 @@ import com.hrmanager.user.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.datafaker.Faker;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
@@ -60,6 +61,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 本地演示用的批量模拟数据, 在基础种子之后执行. 只生成一次; 固定随机种子, 结果可复现.
@@ -72,20 +75,41 @@ import java.util.Random;
 @ConditionalOnProperty(prefix = "hrms.seed", name = "demo", havingValue = "true")
 public class DemoDataInitializer implements CommandLineRunner {
 
-    private static final int EMPLOYEES = 500;
-    private static final int MONTHS = 6;
     private static final int FIRST_EMPLOYEE_NO = 20001;
     private static final String PASSWORD = "Emp123456";
 
-    /** 一级部门及其下级, 已存在的同名部门直接复用. */
+    @Value("${hrms.seed.demo-employees:2000}")
+    private int employees;
+
+    @Value("${hrms.seed.demo-months:12}")
+    private int months;
+
+    /** 部门路径, 路径中每级都使用同一套按名称和上级查找的逻辑, 已存在的部门直接复用. */
     private static final String[][] DEPARTMENTS = {
-            {"信息科技部", "研发中心", "运维组", "数据组"},
-            {"人力资源部", "人事服务组", "招聘组", "薪酬组"},
-            {"财务部", "会计组", "资金组"},
-            {"生产制造部", "一车间", "二车间", "设备组"},
-            {"品质部", "来料检验组", "过程检验组"},
-            {"采购部", "物料采购组", "供应商管理组"},
-            {"市场部", "国内业务组", "海外业务组"}
+            {"信息科技部", "研发中心", "后端组"},
+            {"信息科技部", "研发中心", "前端组"},
+            {"信息科技部", "研发中心", "测试组"},
+            {"信息科技部", "研发中心", "平台组", "基础架构小组", "网络小组"},
+            {"信息科技部", "研发中心", "平台组", "中间件小组"},
+            {"信息科技部", "运维组"},
+            {"信息科技部", "数据组"},
+            {"信息科技部", "安全组"},
+            {"人力资源部", "人事服务组"},
+            {"人力资源部", "招聘组"},
+            {"人力资源部", "薪酬组"},
+            {"财务部", "会计组"},
+            {"财务部", "资金组"},
+            {"生产制造部", "一车间", "装配组"},
+            {"生产制造部", "二车间", "涂装组"},
+            {"生产制造部", "设备组"},
+            {"品质部", "来料检验组"},
+            {"品质部", "过程检验组"},
+            {"采购部", "物料采购组"},
+            {"采购部", "供应商管理组"},
+            {"市场部", "国内业务组"},
+            {"市场部", "海外业务组"},
+            {"行政部", "后勤组"},
+            {"行政部", "食堂组"}
     };
 
     /** 惩罚种类, 处罚等级, 处罚层级, 文件制度, 条例条款, 原因, 绩效奖点数 */
@@ -105,7 +129,11 @@ public class DemoDataInitializer implements CommandLineRunner {
             {"信息安全培训通知", "全体员工需在月底前完成线上培训。"},
             {"高温作业防护提醒", "高温时段注意补水和轮换休息。"},
             {"食堂营业时间调整", "自下周起晚餐供应时间延长半小时。"},
-            {"班车线路变更通知", "部分班车站点有调整, 请留意最新线路。"}
+            {"班车线路变更通知", "部分班车站点有调整, 请留意最新线路。"},
+            {"年度评优通知", "请各部门于月底前提交年度优秀员工推荐名单。"},
+            {"系统维护通知", "本周日晚间进行系统维护, 期间暂停使用。"},
+            {"员工满意度调查", "请在本周内完成年度员工满意度问卷。"},
+            {"安全生产月活动", "本月开展安全生产培训和应急演练。"}
     };
 
     private final SysUserMapper userMapper;
@@ -147,17 +175,18 @@ public class DemoDataInitializer implements CommandLineRunner {
         createAttendance(users, publisherId);
         createNotices(users, publisherId);
         log.info("demo data created: {} employees ({}-{}), {} months of attendance, password={}",
-                EMPLOYEES, FIRST_EMPLOYEE_NO, FIRST_EMPLOYEE_NO + EMPLOYEES - 1, MONTHS, PASSWORD);
+                employees, FIRST_EMPLOYEE_NO, FIRST_EMPLOYEE_NO + employees - 1, months, PASSWORD);
     }
 
-    /** 返回叶子部门 id, 员工分配到这些部门. */
+    /** 按路径创建或复用部门, 返回每条路径最末级叶子部门 id. */
     private List<Long> createDepartments() {
         List<Long> leaves = new ArrayList<>();
-        for (String[] group : DEPARTMENTS) {
-            SysDepartment root = department(null, group[0]);
-            for (int i = 1; i < group.length; i++) {
-                leaves.add(department(root.getId(), group[i]).getId());
+        for (String[] chain : DEPARTMENTS) {
+            Long parentId = null;
+            for (String name : chain) {
+                parentId = department(parentId, name).getId();
             }
+            leaves.add(parentId);
         }
         return leaves;
     }
@@ -181,7 +210,7 @@ public class DemoDataInitializer implements CommandLineRunner {
     private void createEmployees(Long roleId, List<Long> departmentIds) {
         // BCrypt 较慢, 演示账号共用一次加密结果
         String password = passwordEncoder.encode(PASSWORD);
-        for (int i = 0; i < EMPLOYEES; i++) {
+        for (int i = 0; i < employees; i++) {
             String employeeNo = String.valueOf(FIRST_EMPLOYEE_NO + i);
             SysUser user = new SysUser();
             user.setEmployeeNo(employeeNo);
@@ -193,9 +222,9 @@ public class DemoDataInitializer implements CommandLineRunner {
             user.setPhone(faker.phoneNumber().cellPhone());
             user.setEmail(employeeNo + "@example.com");
             user.setStatus(chance(3) ? EnableStatus.DISABLED : EnableStatus.ACTIVE);
-            user.setMustChangePassword(false);
+            user.setMustChangePassword(chance(1));
             user.setFailedAttempts(0);
-            LocalDateTime createdAt = LocalDateTime.now().minusDays(between(MONTHS * 31, 1500));
+            LocalDateTime createdAt = LocalDateTime.now().minusDays(between(months * 31, 1500));
             user.setCreatedAt(createdAt);
             user.setUpdatedAt(createdAt);
             userMapper.insert(user);
@@ -206,20 +235,27 @@ public class DemoDataInitializer implements CommandLineRunner {
         Map<Long, String> departmentNames = departmentService.nameMap();
         YearMonth current = YearMonth.now();
         List<AttendanceBatch> batches = new ArrayList<>();
-        for (int back = MONTHS - 1; back >= 0; back--) {
+        for (int back = months - 1; back >= 0; back--) {
             batches.add(batch(current.minusMonths(back), publisherId));
         }
 
         for (AttendanceBatch batch : batches) {
             YearMonth month = YearMonth.of(batch.getBatchYear(), batch.getBatchMonth());
             boolean latest = month.equals(current);
+            boolean recent = latest || month.equals(current.minusMonths(1));
+            Set<String> existing = recordMapper.selectList(Wrappers.<AttendanceRecord>lambdaQuery()
+                            .select(AttendanceRecord::getEmployeeNo)
+                            .eq(AttendanceRecord::getBatchId, batch.getId()))
+                    .stream().map(AttendanceRecord::getEmployeeNo).collect(Collectors.toSet());
             for (SysUser user : users) {
-                if (recordMapper.selectCount(Wrappers.<AttendanceRecord>lambdaQuery()
-                        .eq(AttendanceRecord::getBatchId, batch.getId())
-                        .eq(AttendanceRecord::getUserId, user.getId())) > 0) {
+                if (existing.contains(user.getEmployeeNo())) {
                     continue;
                 }
-                record(batch, month, latest, user, departmentNames.get(user.getDepartmentId()));
+                // 少量历史月份故意缺记录, 模拟真实数据中的空缺
+                if (!latest && chance(1)) {
+                    continue;
+                }
+                record(batch, month, latest, recent, user, departmentNames.get(user.getDepartmentId()));
             }
         }
     }
@@ -244,8 +280,8 @@ public class DemoDataInitializer implements CommandLineRunner {
         return batch;
     }
 
-    private void record(AttendanceBatch batch, YearMonth month, boolean latest, SysUser user, String departmentName)
-            throws IOException {
+    private void record(AttendanceBatch batch, YearMonth month, boolean latest, boolean recent, SysUser user,
+                        String departmentName) throws IOException {
         LocalDateTime publishedAt = publishTime(month);
         int roll = random.nextInt(100);
         // 历史月份大多已确认, 最新月份三种状态都有
@@ -264,7 +300,10 @@ public class DemoDataInitializer implements CommandLineRunner {
                 attendanceData(month, user, departmentName, penalty)));
         record.setAgree(status == AttendanceStatus.CONFIRMED);
         if (status == AttendanceStatus.CONFIRMED) {
-            record.setSignatureKey(signatureStorage.save(signature(), "image/png"));
+            // 最近两个月保留签名图片; 更早历史只随机保留少量, 避免演示数据生成太多对象存储文件
+            if (recent || chance(3)) {
+                record.setSignatureKey(signatureStorage.save(signature(), "image/png"));
+            }
             record.setSignatureTime(notAfterNow(publishedAt.plusHours(between(1, 72))));
         }
         record.setCreatedAt(publishedAt);
@@ -386,9 +425,48 @@ public class DemoDataInitializer implements CommandLineRunner {
             NoticeTemplate template = new NoticeTemplate();
             template.setTitle(NOTICES[i][0] + "模板");
             template.setContent(NOTICES[i][1]);
-            template.setStatus(EnableStatus.ACTIVE);
+            template.setStatus(i % 4 == 3 ? EnableStatus.DISABLED : EnableStatus.ACTIVE);
             template.setCreatedAt(createdAt);
             templateMapper.insert(template);
+        }
+        createTargetedNotices(users, publisherId);
+    }
+
+    /** 增加部门通知和个人通知, 让通知目标类型和收件人范围也有覆盖. */
+    private void createTargetedNotices(List<SysUser> users, Long publisherId) {
+        if (users.isEmpty()) {
+            return;
+        }
+        SysUser single = users.get(users.size() - 1);
+        createNotice("个人通知: 信息补充", "请及时更新个人联系方式。", NoticeTarget.USER,
+                String.valueOf(single.getId()), Arrays.asList(single), publisherId, LocalDateTime.now().minusDays(3));
+        Map<Long, List<SysUser>> byDepartment = users.stream()
+                .filter(user -> user.getDepartmentId() != null)
+                .collect(Collectors.groupingBy(SysUser::getDepartmentId));
+        Map.Entry<Long, List<SysUser>> department = byDepartment.entrySet().stream()
+                .filter(entry -> entry.getValue().size() > 1)
+                .findFirst()
+                .orElse(null);
+        if (department != null) {
+            createNotice("部门通知: 考勤核对", "请本部门员工在本周内完成考勤核对。", NoticeTarget.DEPT,
+                    String.valueOf(department.getKey()), department.getValue(), publisherId,
+                    LocalDateTime.now().minusDays(5));
+        }
+    }
+
+    private void createNotice(String title, String content, NoticeTarget targetType, String targetIds,
+                              List<SysUser> recipients, Long publisherId, LocalDateTime createdAt) {
+        MessageNotice notice = new MessageNotice();
+        notice.setTitle(title);
+        notice.setContent(content);
+        notice.setTargetType(targetType);
+        notice.setTargetIds(targetIds);
+        notice.setPublisherId(publisherId);
+        notice.setStatus(PublishStatus.PUBLISHED);
+        notice.setCreatedAt(createdAt);
+        noticeMapper.insert(notice);
+        for (SysUser user : recipients) {
+            message(user.getId(), MessageType.NOTICE, title, content, notice.getId(), chance(50), createdAt);
         }
     }
 

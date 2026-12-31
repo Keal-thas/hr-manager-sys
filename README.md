@@ -57,7 +57,7 @@ bash scripts/storage.sh
 启动时必须指定 Spring profile, 本地开发用 `local`:
 
 ```bash
-mvn -DskipTests package
+mvn clean -DskipTests package
 java -jar target/hr-manager-sys-0.0.1-SNAPSHOT.jar --spring.profiles.active=local
 ```
 
@@ -158,7 +158,7 @@ npm run e2e
 3. 打包后端 (jar 只含接口) 和构建前端 (`web/dist`):
 
 ```bash
-mvn -DskipTests package
+mvn clean -DskipTests package
 cd web && npm ci && npm run build && cd ..
 ```
 
@@ -174,10 +174,10 @@ Flyway 会在启动时自动执行 `db/migration/mysql` 下的迁移, 不再手�
 
 企业微信推送通过 `WECOM_*` 环境变量配置, 默认关闭. 详见 [docs/WECOM.md](docs/WECOM.md).
 
-基础种子数据 (账号, 部门和少量业务数据) 在空库启动时写入. 需要大批量模拟数据时开启 `hrms.seed.demo`, 用 Datafaker 追加约 500 名员工 (工号 20001 起, 密码同普通员工演示账号), 近 6 个月考勤, 处罚和通知, 只生成一次, 已有数据保留:
+基础种子数据 (账号, 部门和少量业务数据) 在空库启动时写入. 需要大批量模拟数据时开启 `hrms.seed.demo`, 用 Datafaker 追加约 2000 名员工 (工号 20001 起, 密码同普通员工演示账号), 近 12 个月考勤, 多层部门, 处罚, 通知和模板, 只生成一次, 已有数据保留. 可用 `HRMS_SEED_DEMO_EMPLOYEES` 和 `HRMS_SEED_DEMO_MONTHS` 调整员工数和月份数:
 
 ```bash
-mvn -DskipTests package
+mvn clean -DskipTests package
 HRMS_SEED_DEMO=true java -jar target/hr-manager-sys-0.0.1-SNAPSHOT.jar --spring.profiles.active=local
 ```
 
