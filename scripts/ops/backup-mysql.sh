@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# 备份 MySQL 到压缩文件, 并删除过期备份. 建议用 cron 每天执行.
-# 连接信息沿用应用的环境变量: HRMS_DB_HOST HRMS_DB_PORT HRMS_DB_NAME HRMS_DB_USERNAME HRMS_DB_PASSWORD
-# 可选: HRMS_BACKUP_DIR (默认 backups), HRMS_BACKUP_RETENTION_DAYS (默认 14)
+# 作用: 用 mysqldump 备份 MySQL 为 .sql.gz, 并删除过期备份.
+# 用法: HRMS_DB_PASSWORD=... bash scripts/ops/backup-mysql.sh
+# 说明: 连接信息沿用 HRMS_DB_HOST/PORT/NAME/USERNAME/PASSWORD;
+#       可选 HRMS_BACKUP_DIR (默认 backups), HRMS_BACKUP_RETENTION_DAYS (默认 14).
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."

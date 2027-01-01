@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 作用: git push 前跑前端测试/构建, 生成产物检查, 后端 mvn verify.
+# 用法: 由 git push 自动调用; 安装方式见 scripts/git/install-hooks.sh.
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"

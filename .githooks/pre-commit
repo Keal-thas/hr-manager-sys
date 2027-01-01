@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 作用: git commit 前检查禁止文件, 大文件, 疑似密钥, LF 换行, 空白, 并尝试 Maven 编译.
+# 用法: 由 git commit 自动调用; 安装方式见 scripts/git/install-hooks.sh.
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"

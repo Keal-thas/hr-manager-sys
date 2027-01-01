@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# 检查已跟踪的文本文件是否都是 LF. 发现 CRLF 或混合换行就报错.
-# 由 pre-commit, scripts/test/check.sh 和 CI 调用.
-# 修复: 转成 LF 后 git add --renormalize .
+# 作用: 检查已跟踪的文本文件是否都是 LF 换行, 发现 CRLF 或混合换行就报错.
+# 用法: bash scripts/git/check-eol.sh
+# 说明: 由 pre-commit, scripts/test/check.sh 和 CI 调用; 修复后执行 git add --renormalize .
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# 在 Docker 里跑全量测试: 后端 verify, 前端单测和构建, E2E. 结束后删掉容器, 缓存数据卷保留.
-# 只跑一部分: bash scripts/test/docker-test.sh backend-test (或 web-test, e2e; e2e 需要先跑过 web-test)
+# 作用: 在 Docker Compose 里跑后端 verify, 前端单测/构建和 E2E; 结束后删除容器.
+# 用法: bash scripts/test/docker-test.sh [backend-test|web-test|e2e ...]
+# 说明: 不带参数按 backend-test -> web-test -> e2e 全跑; 数据卷缓存保留;
+#       只跑 e2e 前需要先跑过 web-test 生成 web/dist.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."

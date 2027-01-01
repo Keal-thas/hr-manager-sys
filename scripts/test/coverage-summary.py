@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""Summarize JaCoCo coverage as Markdown.
-
-Usage: python3 scripts/test/coverage-summary.py [jacoco.csv]
-CI appends the output to the job summary; locally it prints to stdout.
-Report only: never fails the build.
+"""作用: 把 JaCoCo CSV 汇总成 Markdown 表. CI 写入 job summary, 本地打印到终端.
+用法: python3 scripts/test/coverage-summary.py [jacoco.csv]
+说明: 只生成报告, 不会因为覆盖率低让构建失败.
 """
 import csv
 import os

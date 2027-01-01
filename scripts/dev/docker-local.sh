@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# 在 Docker 里启动本机完整环境 (MySQL, 对象存储, 后端, 前端). 只需要 Docker.
-#   bash scripts/dev/docker-local.sh up      启动并等到可用 (首次要下载依赖, 约几分钟)
-#   bash scripts/dev/docker-local.sh down    停止并删除容器, 数据保留
-#   bash scripts/dev/docker-local.sh clean   连数据一起删 (从空库重来), 依赖缓存保留
-#   bash scripts/dev/docker-local.sh purge   删得更彻底: 数据和依赖缓存全部删除 (clean room)
-#   bash scripts/dev/docker-local.sh logs [服务名]
+# 作用: 在 Docker 里启动本地完整环境 (MySQL, 对象存储, 后端, 前端). 只需要 Docker.
+# 用法: bash scripts/dev/docker-local.sh up|down|clean|purge|logs [服务名]
+#   up      启动并等到后端和前端都可用
+#   down    停止并删除容器, 数据保留
+#   clean   连数据一起删, 依赖缓存保留
+#   purge   数据和依赖缓存全部删除
+#   logs    查看某个服务的实时日志
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."

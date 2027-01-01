@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 作用: 沙箱容器启动脚本: 克隆/刷新仓库, 必要时构建前端和 jar, 然后运行应用和 opencode 服务.
+# 用法: 由容器 ENTRYPOINT 自动执行, 不需要手动调用.
 set -Eeuo pipefail
 
 GIT_URL="https://github.com/Keal-thas/hr-manager-sys.git"

@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# 作用: 为宿主机 Playwright 启动 E2E 后端 (e2e profile, 端口 18080).
+# 用法: 通常由 web/playwright.config.js 的 webServer 自动调用; 不手工执行.
+# 说明: 需要宿主机 JDK 8, Maven, MySQL 8 客户端和可连接的 MySQL, S3;
+#       会 DROP 并重建测试库 hr_e2e, 启动前会先打包后端 jar.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."

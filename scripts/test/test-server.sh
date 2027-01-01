@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# 运行自动化测试的入口 (Linux 测试服务器和 macOS 都可用). 只依赖 Docker, 不需要本机 JDK, Node, MySQL 或浏览器.
-# 用法: bash scripts/test/test-server.sh
-# 只跑一部分: bash scripts/test/test-server.sh backend-test (或 web-test, e2e)
-# 可放进 cron 或 systemd timer; 使用 mkdir 原子锁防止上一次测试没结束时重复启动.
+# 作用: 测试服务器的自动化测试入口, 调用 docker-test.sh, 并加日志和防重入锁.
+# 用法: bash scripts/test/test-server.sh [backend-test|web-test|e2e ...]
+# 说明: 只依赖 Docker (Linux/macOS 可用); 用 mkdir 原子锁防止重复运行;
+#       日志写到 logs/test-server-*.log, 自动清理 60 天前日志; 可放进 cron/systemd timer.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."

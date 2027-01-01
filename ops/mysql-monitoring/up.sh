@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# 启动主体监控 (Prometheus + Grafana), 再叠加 MySQL 监控 mysqld-exporter. 停止用 bash scripts/ops/ops.sh down.
+# 作用: 启动主体监控 (Prometheus + Grafana), 再叠加 MySQL 监控 mysqld-exporter.
+# 用法: bash ops/mysql-monitoring/up.sh
+# 说明: 需要 ops/mysql-monitoring/mysqld-exporter.cnf; 需要 Docker; 停止用 bash scripts/ops/ops.sh down.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."

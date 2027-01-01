@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""Summarize Checkstyle, PMD, CPD and SpotBugs reports as Markdown.
-
-Run first: mvn -Pquality compile checkstyle:checkstyle pmd:pmd pmd:cpd spotbugs:spotbugs
-Usage: python3 scripts/test/quality-summary.py
-Report only: never fails the build.
+"""作用: 把 Checkstyle / PMD / CPD / SpotBugs 报告汇总成 Markdown.
+用法: python3 scripts/test/quality-summary.py
+说明: 先执行 mvn -Pquality compile checkstyle:checkstyle pmd:pmd pmd:cpd spotbugs:spotbugs; 只出报告, 不阻断构建.
 """
 import os
 import sys

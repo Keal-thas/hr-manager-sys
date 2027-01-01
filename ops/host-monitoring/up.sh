@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# 启动主体监控 (Prometheus + Grafana), 再叠加宿主机监控 node-exporter. 停止用 bash scripts/ops/ops.sh down.
+# 作用: 启动主体监控 (Prometheus + Grafana), 再叠加宿主机监控 node-exporter.
+# 用法: bash ops/host-monitoring/up.sh
+# 说明: 需要 Docker; 停止用 bash scripts/ops/ops.sh down; 如果 MySQL 监控已启动会保留其配置.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."

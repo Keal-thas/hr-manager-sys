@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# 一条命令管理本机基础设施: 对象存储 + 监控.
-#   bash scripts/ops/ops.sh up      启动 (日志采集用 COMPOSE_PROFILES=logs; 宿主机监控见 ops/host-monitoring; MySQL 监控见 ops/mysql-monitoring)
-#   bash scripts/ops/ops.sh down    停止并删除容器, 数据卷保留
-#   bash scripts/ops/ops.sh status  查看运行状态
-# 容器不会自动重启, 机器或 Docker 重启后需要重新 up.
+# 作用: 一条命令管理本机基础设施 (对象存储 + 监控).
+# 用法: bash scripts/ops/ops.sh up|down|status
+#   up      启动对象存储和监控; 日志采集可加 COMPOSE_PROFILES=logs
+#   down    停止并删除容器, 数据卷保留
+#   status  查看 hr- 开头的容器状态
+# 说明: 容器不会自动重启, 机器或 Docker 重启后需要重新 up.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."

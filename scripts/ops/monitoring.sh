@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# 启动内网监控 (Prometheus + Grafana) 并等待可用.
-# 首次运行生成 ops/monitoring/.env (随机 Grafana 密码, 不入库).
+# 作用: 启动内网监控 Prometheus + Grafana, 并等待 Prometheus 就绪.
+# 用法: bash scripts/ops/monitoring.sh
+# 说明: 首次运行会生成 ops/monitoring/.env (随机 Grafana 密码, 不入库); 需要 Docker.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."

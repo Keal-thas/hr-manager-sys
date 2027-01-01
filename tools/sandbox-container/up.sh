@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 作用: 构建并启动 agent 沙箱和 MySQL 容器.
+# 用法: 先在 tools/sandbox-container/.env 填写配置, 再执行 bash tools/sandbox-container/up.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 

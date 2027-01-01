@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# 启动本地对象存储并等待可用. 开发, 测试, E2E 和 CI 共用.
+# 作用: 启动本地 S3 对象存储 silo 容器并等待可用; 开发, 测试, E2E 和 CI 共用.
+# 用法: bash scripts/ops/storage.sh
+# 说明: 已设置 HRMS_S3_ENDPOINT 时直接跳过; 首次生成 ops/storage/.env; 需要 Docker.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
