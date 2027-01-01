@@ -232,7 +232,7 @@ npx playwright install chromium
 或者一键安装并运行:
 
 ```bash
-E2E_INSTALL_BROWSER=1 bash scripts/agent-check.sh full
+E2E_INSTALL_BROWSER=1 bash scripts/test/agent-check.sh full
 ```
 
 E2E 使用 `application-e2e.yml`:

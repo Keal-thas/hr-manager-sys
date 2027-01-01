@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # 运行自动化测试的入口 (Linux 测试服务器和 macOS 都可用). 只依赖 Docker, 不需要本机 JDK, Node, MySQL 或浏览器.
-# 用法: bash scripts/test-server.sh
-# 只跑一部分: bash scripts/test-server.sh backend-test (或 web-test, e2e)
+# 用法: bash scripts/test/test-server.sh
+# 只跑一部分: bash scripts/test/test-server.sh backend-test (或 web-test, e2e)
 # 可放进 cron 或 systemd timer; 使用 mkdir 原子锁防止上一次测试没结束时重复启动.
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 mkdir -p logs
 # 自清理: 只保留最近 60 天的测试入口日志, 不依赖额外的 cron
@@ -28,7 +28,7 @@ echo "$$" > "$lock_dir/pid"
 trap 'rm -rf "$lock_dir"' EXIT
 
 echo "[test-server] start $(date '+%Y-%m-%d %H:%M:%S') log=$log_file"
-if bash scripts/docker-test.sh "$@" 2>&1 | tee -a "$log_file"; then
+if bash scripts/test/docker-test.sh "$@" 2>&1 | tee -a "$log_file"; then
   echo "[test-server] passed $(date '+%Y-%m-%d %H:%M:%S')" | tee -a "$log_file"
 else
   status=$?

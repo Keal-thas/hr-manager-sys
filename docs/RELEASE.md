@@ -19,7 +19,7 @@ https://github.com/Keal-thas/hr-manager-sys-release
 ## 2. 发布前检查
 
 ```bash
-bash scripts/agent-check.sh full
+bash scripts/test/agent-check.sh full
 ```
 
 `full` 包含前端测试/构建, 后端 verify 和 Playwright E2E.

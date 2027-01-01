@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 if [ ! -d web/node_modules ]; then
   echo "web/node_modules not found, run: cd web && npm ci"
@@ -9,7 +9,7 @@ if [ ! -d web/node_modules ]; then
 fi
 
 echo "[check] line endings"
-bash scripts/check-eol.sh
+bash scripts/git/check-eol.sh
 
 echo "[check] frontend tests"
 (cd web && npm test)
@@ -26,7 +26,7 @@ if [ -n "$tracked" ]; then
 fi
 
 echo "[check] object storage"
-bash scripts/storage.sh
+bash scripts/ops/storage.sh
 
 echo "[check] backend tests and coverage"
 mvn -B -ntp verify

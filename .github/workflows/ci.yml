@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - run: bash scripts/check-eol.sh
+      - run: bash scripts/git/check-eol.sh
 
   backend:
     uses: ./.github/workflows/backend-test.yml
@@ -42,7 +42,7 @@ jobs:
         run: mvn -B -ntp -Pquality compile checkstyle:checkstyle pmd:pmd pmd:cpd spotbugs:spotbugs
       - name: Quality summary
         if: always()
-        run: python3 scripts/quality-summary.py >> "$GITHUB_STEP_SUMMARY"
+        run: python3 scripts/test/quality-summary.py >> "$GITHUB_STEP_SUMMARY"
       - name: Upload quality reports
         if: always()
         uses: actions/upload-artifact@v7

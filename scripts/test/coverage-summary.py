@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Summarize JaCoCo coverage as Markdown.
 
-Usage: python3 scripts/coverage-summary.py [jacoco.csv]
+Usage: python3 scripts/test/coverage-summary.py [jacoco.csv]
 CI appends the output to the job summary; locally it prints to stdout.
 Report only: never fails the build.
 """

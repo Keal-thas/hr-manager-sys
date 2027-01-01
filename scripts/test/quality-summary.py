@@ -2,7 +2,7 @@
 """Summarize Checkstyle, PMD, CPD and SpotBugs reports as Markdown.
 
 Run first: mvn -Pquality compile checkstyle:checkstyle pmd:pmd pmd:cpd spotbugs:spotbugs
-Usage: python3 scripts/quality-summary.py
+Usage: python3 scripts/test/quality-summary.py
 Report only: never fails the build.
 """
 import os

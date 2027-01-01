@@ -33,7 +33,7 @@ if git diff --cached -U0 | grep -E 'gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20
 fi
 
 echo "[pre-commit] line endings"
-bash scripts/check-eol.sh
+bash scripts/git/check-eol.sh
 
 echo "[pre-commit] whitespace check"
 git diff --cached --check

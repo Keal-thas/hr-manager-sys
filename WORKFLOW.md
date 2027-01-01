@@ -19,7 +19,7 @@ MySQL 8
 ```bash
 git clone <repo>
 cd hr-manager-sys
-bash scripts/install-hooks.sh
+bash scripts/git/install-hooks.sh
 cd web && npm ci && cd ..
 ```
 
@@ -36,7 +36,7 @@ mvn -q -DskipTests compile
 推送前:
 
 ```bash
-bash scripts/check.sh
+bash scripts/test/check.sh
 ```
 
 `check.sh` 会执行:
@@ -51,9 +51,9 @@ bash scripts/check.sh
 分档检查:
 
 ```bash
-bash scripts/agent-check.sh quick      # 编译 + 前端单测
-bash scripts/agent-check.sh standard   # check.sh
-bash scripts/agent-check.sh full       # check.sh + E2E
+bash scripts/test/agent-check.sh quick      # 编译 + 前端单测
+bash scripts/test/agent-check.sh standard   # check.sh
+bash scripts/test/agent-check.sh full       # check.sh + E2E
 ```
 
 E2E:
@@ -139,9 +139,9 @@ tests
 
 CI 和 Release 共用同一套测试 workflow:
 
-- backend-test: JDK 8, MySQL 8 service, `bash scripts/storage.sh`, `mvn -B -ntp verify`, 上传 surefire, JaCoCo 和 jar
+- backend-test: JDK 8, MySQL 8 service, `bash scripts/ops/storage.sh`, `mvn -B -ntp verify`, 上传 surefire, JaCoCo 和 jar
 - frontend-test: Node 20, `npm ci`, `npm test`, `npm run build`, 上传 `web/dist`
-- e2e: MySQL 8 service, `bash scripts/storage.sh`, Playwright Chromium 跑 `npm run e2e`
+- e2e: MySQL 8 service, `bash scripts/ops/storage.sh`, Playwright Chromium 跑 `npm run e2e`
 - Release: 复用上面三个 workflow, 下载 jar 和 `web/dist`, 生成版本化产物和校验文件
 - 同一分支新的 push 会取消旧的 CI 运行
 

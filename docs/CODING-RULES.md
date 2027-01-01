@@ -13,7 +13,7 @@
 - 任何远程调用 (数据库, 对象存储, 企微, 新增的外部依赖) 都必须有显式超时, 不依赖默认值, 并登记到 `docs/TIMEOUTS.md`. 批量事务用 `TransactionTimeouts.BATCH_SECONDS`.
 - 项目自定义的环境变量一律加 `HRMS_` 前缀 (如 `HRMS_DB_HOST`), 在 yml 里写成 `${HRMS_XXX:默认值}`, 避免和同一台机器上其他程序的通用变量名 (`DB_HOST`, `LOG_DIR`) 撞车. Spring 自带的 `SPRING_PROFILES_ACTIVE`, `SERVER_ADDRESS` 保持原名. 项目自己的配置项统一放在 `hrms.*` 下 (如 `hrms.storage.bucket`), Spring 宽松绑定映射出的环境变量也是 `HRMS_` 开头, 不会产生通用名字.
 - 时间统一 `LocalDateTime`. `created_at` 和 `updated_at` 由 `TimestampMetaObjectHandler` 自动维护, 实体字段加 `@TableField(fill = ...)`, 业务代码不要手写; 用 `lambdaUpdate().set(...)` 这类不带实体的更新不会触发自动填充, 需要自己 set `updated_at`.
-- 文本文件换行统一 LF (`.gitattributes` 的 `eol=lf`, `.editorconfig` 的 `end_of_line = lf`); `scripts/check-eol.sh` 在 pre-commit, pre-push 和 CI 里检查, 发现 CRLF 会失败. 用脚本或 Python 改文件时不要把换行改掉.
+- 文本文件换行统一 LF (`.gitattributes` 的 `eol=lf`, `.editorconfig` 的 `end_of_line = lf`); `scripts/git/check-eol.sh` 在 pre-commit, pre-push 和 CI 里检查, 发现 CRLF 会失败. 用脚本或 Python 改文件时不要把换行改掉.
 - 不打印密码, token, 密钥.
 - 日志用 `@Slf4j` 和占位符 `{}`, 不拼字符串. 写操作的审计由 `RequestLogFilter` 统一记录, 业务代码不要重复记; 只有登录, 锁定这类过滤器看不到结果细节的事件才在 Service 里补一行. 级别: 预期的业务失败 WARN, 系统错误 ERROR 并带异常.
 - 日志默认是 JSON (本地可设 `HRMS_LOG_FORMAT=text` 看文本), 不要在消息里自己拼 JSON 或堆栈; 需要查询的信息放进 MDC (如 `trace_id`) 而不是写成特殊格式的文本.

@@ -7,13 +7,13 @@
 Linux 上只需要 Docker, 不用装 JDK, Node, MySQL 或浏览器:
 
 ```bash
-bash scripts/docker-test.sh
+bash scripts/test/docker-test.sh
 ```
 
-依次跑后端 `mvn verify`, 前端单测和构建, E2E, 结束后删掉容器; 依赖缓存留在数据卷里, 第二次快很多. 也可以只跑一步, 如 `bash scripts/docker-test.sh backend-test`. 环境定义见 `ops/test/docker-compose.yml`.
+依次跑后端 `mvn verify`, 前端单测和构建, E2E, 结束后删掉容器; 依赖缓存留在数据卷里, 第二次快很多. 也可以只跑一步, 如 `bash scripts/test/docker-test.sh backend-test`. 环境定义见 `ops/test/docker-compose.yml`.
 
 - 以 Linux 为准. `web/test-results` 等报告文件归 root 所有.
-- 换行符和产物是否误入库的检查在宿主机做 (`scripts/check.sh`, CI).
+- 换行符和产物是否误入库的检查在宿主机做 (`scripts/test/check.sh`, CI).
 
 ### 在 Linux 测试服务器上运行自动化测试
 
@@ -47,10 +47,10 @@ docker compose version
 
 ```bash
 cd /opt/hr-manager-sys
-bash scripts/test-server.sh
+bash scripts/test/test-server.sh
 ```
 
-脚本内部调用 `scripts/docker-test.sh`, 依次执行:
+脚本内部调用 `scripts/test/docker-test.sh`, 依次执行:
 
 ```text
 backend-test  mvn verify (MockMvc 接口测试 + JaCoCo)
@@ -61,9 +61,9 @@ e2e           Playwright Chromium 执行浏览器 E2E
 也可以只跑某一步:
 
 ```bash
-bash scripts/test-server.sh backend-test
-bash scripts/test-server.sh web-test
-bash scripts/test-server.sh e2e
+bash scripts/test/test-server.sh backend-test
+bash scripts/test/test-server.sh web-test
+bash scripts/test/test-server.sh e2e
 ```
 
 `e2e` 使用 `web-test` 产出的 `web/dist`, 单独跑 `e2e` 前需要先跑过 `web-test`.
@@ -73,10 +73,10 @@ bash scripts/test-server.sh e2e
 测试服务器可以用 cron 定时检查 master:
 
 ```cron
-*/30 * * * * cd /opt/hr-manager-sys && git pull --ff-only >> logs/test-server-git.log 2>&1 && bash scripts/test-server.sh >> /var/log/hr-test-server.log 2>&1
+*/30 * * * * cd /opt/hr-manager-sys && git pull --ff-only >> logs/test-server-git.log 2>&1 && bash scripts/test/test-server.sh >> /var/log/hr-test-server.log 2>&1
 ```
 
-也可以使用 systemd timer. `scripts/test-server.sh` 使用 `mkdir` 原子锁, 上一轮没结束时不会重复启动; 每次启动时也会自动删除 `logs/test-server-*.log` 中 60 天前的旧日志, 不需要额外配置日志清理任务.
+也可以使用 systemd timer. `scripts/test/test-server.sh` 使用 `mkdir` 原子锁, 上一轮没结束时不会重复启动; 每次启动时也会自动删除 `logs/test-server-*.log` 中 60 天前的旧日志, 不需要额外配置日志清理任务.
 
 ### 日志和报告
 
@@ -169,7 +169,7 @@ Harbor 和镜像站只解决镜像. Maven 和 npm 依赖第一次仍要联网下
 手工冒烟      发布前浏览器和接口检查
 ```
 
-后端集成测试和 E2E 连接真实的 S3 对象存储 (桶 `hr-test`, `hr-e2e`), 运行前执行 `bash scripts/storage.sh`; `scripts/check.sh` 和 `scripts/e2e-server.sh` 会自动执行.
+后端集成测试和 E2E 连接真实的 S3 对象存储 (桶 `hr-test`, `hr-e2e`), 运行前执行 `bash scripts/ops/storage.sh`; `scripts/test/check.sh` 和 `scripts/test/e2e-server.sh` 会自动执行.
 
 后端集成测试需要本机 MySQL 8, 每次运行创建临时 schema `hr_test_<runId>` 并清理超过 6 小时的历史残留, 启动时 Flyway 执行 `db/migration/mysql` 并运行 `DataInitializer`. 连接参数默认 `localhost:3306` 的 `root` 空密码, 可用 `HRMS_TEST_DB_HOST` / `HRMS_TEST_DB_PORT` / `HRMS_TEST_DB_USER` / `HRMS_TEST_DB_PASSWORD` 覆盖.
 
@@ -365,10 +365,10 @@ E2E 使用:
 ```text
 web/playwright.config.js
 src/main/resources/application-e2e.yml
-scripts/e2e-server.sh
+scripts/test/e2e-server.sh
 ```
 
-默认端口 `18080`, 连接本机 MySQL 8 的 `hr_e2e` 库, `scripts/e2e-server.sh` 每次启动会重置该库并写入种子数据.
+默认端口 `18080`, 连接本机 MySQL 8 的 `hr_e2e` 库, `scripts/test/e2e-server.sh` 每次启动会重置该库并写入种子数据.
 本机先执行 `npx playwright install chromium`. CI 使用 `npx playwright install --with-deps chromium`.
 
 ## 4. 运行
@@ -405,7 +405,7 @@ npm run e2e
 一键检查:
 
 ```bash
-bash scripts/check.sh
+bash scripts/test/check.sh
 ```
 
 `check.sh` 会先跑前端测试和构建, 再检查 `src/main/resources/static` 和 `web/dist` 没有被 git 跟踪, 最后跑 `mvn verify`.
@@ -413,9 +413,9 @@ bash scripts/check.sh
 分档检查:
 
 ```bash
-bash scripts/agent-check.sh quick
-bash scripts/agent-check.sh standard
-bash scripts/agent-check.sh full
+bash scripts/test/agent-check.sh quick
+bash scripts/test/agent-check.sh standard
+bash scripts/test/agent-check.sh full
 ```
 
 `full` 会额外执行 Playwright E2E.
@@ -426,7 +426,7 @@ bash scripts/agent-check.sh full
 target/site/jacoco/index.html   人看, 逐类逐行标红绿黄
 target/site/jacoco/jacoco.csv   逐类数字
 target/site/jacoco/jacoco.xml   给外部平台读
-python3 scripts/coverage-summary.py   按模块汇总成 Markdown 表
+python3 scripts/test/coverage-summary.py   按模块汇总成 Markdown 表
 ```
 
 `mvn test` 自动生成. `target/` 不入库. CI 每次运行把汇总写进该次运行的 Summary 页, 并上传 `jacoco-report` 产物 (保留 30 天), 想看某次的明细去对应运行页下载.
@@ -435,7 +435,7 @@ python3 scripts/coverage-summary.py   按模块汇总成 Markdown 表
 
 ```bash
 mvn -Pquality compile checkstyle:checkstyle pmd:pmd pmd:cpd spotbugs:spotbugs
-python3 scripts/quality-summary.py
+python3 scripts/test/quality-summary.py
 ```
 
 规则在 `config/checkstyle.xml`, `config/pmd-ruleset.xml`, `config/spotbugs-exclude.xml`. CI 有独立的 `quality` job, 汇总写进运行的 Summary 页, 原始 XML 作为 `quality-report` 产物保留 30 天. 该 job 失败不影响整体结果.
@@ -482,7 +482,7 @@ class SomeControllerTest {
 
 `.github/workflows/ci.yml` 和 `.github/workflows/release.yml` 共用:
 
-- `.github/workflows/backend-test.yml`: JDK 8, MySQL 8 service, `scripts/storage.sh`, `mvn -B -ntp verify`, 上传 surefire, JaCoCo 和 jar
+- `.github/workflows/backend-test.yml`: JDK 8, MySQL 8 service, `scripts/ops/storage.sh`, `mvn -B -ntp verify`, 上传 surefire, JaCoCo 和 jar
 - `.github/workflows/frontend-test.yml`: Node 20, `npm ci`, `npm test`, `npm run build`, 校验生成产物未被跟踪, 上传 `web/dist`
 - `.github/workflows/e2e.yml`: MySQL 8 service, Playwright Chromium, `npm run e2e`, 失败时上传报告
 

@@ -1,5 +1,5 @@
 # 本机完整环境: MySQL, 对象存储, 后端, 前端开发服务器. 只需要 Docker, 不依赖宿主机的 JDK, Node, MySQL.
-# 用 scripts/docker-local.sh 启动和清理, 说明见 docs/LOCAL-DOCKER.md.
+# 用 scripts/dev/docker-local.sh 启动和清理, 说明见 docs/LOCAL-DOCKER.md.
 # 端口只绑本机. 账号密码是本地开发用的固定值, 不要用于任何共享环境.
 name: hr-local
 

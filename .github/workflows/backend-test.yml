@@ -29,7 +29,7 @@ jobs:
           java-version: '8'
           cache: maven
       - name: Start object storage
-        run: bash scripts/storage.sh
+        run: bash scripts/ops/storage.sh
       - name: Verify
         run: mvn -B -ntp verify
         env:
@@ -46,7 +46,7 @@ jobs:
           retention-days: 7
       - name: Coverage summary
         if: always()
-        run: python3 scripts/coverage-summary.py >> "$GITHUB_STEP_SUMMARY"
+        run: python3 scripts/test/coverage-summary.py >> "$GITHUB_STEP_SUMMARY"
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v7

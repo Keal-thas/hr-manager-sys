@@ -174,7 +174,7 @@ curl -s http://localhost:8080/actuator/prometheus | grep hr_business || echo "no
 启动:
 
 ```bash
-bash scripts/monitoring.sh
+bash scripts/ops/monitoring.sh
 ```
 
 脚本首次运行生成 `ops/monitoring/.env` (随机 Grafana 密码, 不入库), 启动后等待就绪. 访问:
@@ -268,7 +268,7 @@ grep '"level":"ERROR"' logs/hr-manager.log | jq .
 
 **文件**: prod 写到 `${HRMS_LOG_DIR:logs}/hr-manager.log`, 按 100MB 和天滚动, 归档为 `.log.gz`, 保留 30 天, 总量上限 5GB. 采集只读当前的 `hr-manager.log`. 控制台输出同样是 JSON; 用 Docker 运行时记得给容器日志设上限 (`max-size`), 否则会写满磁盘.
 
-**日志集中 (可选)**: `COMPOSE_PROFILES=logs bash scripts/monitoring.sh` 启动 Loki 和 Alloy. Alloy 读取 `HRMS_LOG_DIR` (默认仓库根目录的 `logs`) 下的 `*.log`, 推给 Loki, 保留 30 天; Grafana 里选 Loki 数据源, 查询示例:
+**日志集中 (可选)**: `COMPOSE_PROFILES=logs bash scripts/ops/monitoring.sh` 启动 Loki 和 Alloy. Alloy 读取 `HRMS_LOG_DIR` (默认仓库根目录的 `logs`) 下的 `*.log`, 推给 Loki, 保留 30 天; Grafana 里选 Loki 数据源, 查询示例:
 
 ```text
 {app="hr-manager-sys", level="ERROR"}

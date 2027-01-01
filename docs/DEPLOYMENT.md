@@ -15,7 +15,7 @@
 | Loki + Alloy | 容器 | 可选 | 日志集中, `COMPOSE_PROFILES=logs` |
 | 反向代理 / 负载均衡 | Nginx 等 | 是 | 提供前端静态文件, `/api` 转发到至少两台应用, HTTPS, 屏蔽 `/actuator/**`. 示例 `ops/nginx/hr-manager.conf.example` |
 
-本机一条命令起对象存储和监控: `bash scripts/ops.sh up|down|status`. 容器都不自动重启.
+本机一条命令起对象存储和监控: `bash scripts/ops/ops.sh up|down|status`. 容器都不自动重启.
 
 ## 2. 环境变量
 
@@ -58,10 +58,10 @@
 
 ```bash
 # 备份, 沿用应用的 DB_* 环境变量; 默认写到 backups/, 保留 14 天
-bash scripts/backup-mysql.sh
+bash scripts/ops/backup-mysql.sh
 
 # cron 示例: 每天 02:30
-30 2 * * * cd /opt/hr-manager-sys && HRMS_DB_PASSWORD=... bash scripts/backup-mysql.sh >> /var/log/hr-backup.log 2>&1
+30 2 * * * cd /opt/hr-manager-sys && HRMS_DB_PASSWORD=... bash scripts/ops/backup-mysql.sh >> /var/log/hr-backup.log 2>&1
 
 # 恢复到新库
 gunzip -c backups/hr_manager-20261210-023000.sql.gz | mysql -h <host> -u <user> -p <库名>

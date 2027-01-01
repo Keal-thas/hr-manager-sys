@@ -40,14 +40,14 @@
 
 ## 快速启动
 
-只想在本机跑起来看看: 只需要 Docker, `bash scripts/docker-local.sh up`, 见 [docs/LOCAL-DOCKER.md](docs/LOCAL-DOCKER.md). 下面是用本机 JDK 和 MySQL 的方式.
+只想在本机跑起来看看: 只需要 Docker, `bash scripts/dev/docker-local.sh up`, 见 [docs/LOCAL-DOCKER.md](docs/LOCAL-DOCKER.md). 下面是用本机 JDK 和 MySQL 的方式.
 
 依赖本机 MySQL 8. 默认连接 `localhost:3306`, 用户 `root`, 密码为空; 可通过 `HRMS_DB_HOST` / `HRMS_DB_PORT` / `HRMS_DB_NAME` / `HRMS_DB_USERNAME` / `HRMS_DB_PASSWORD` 覆盖. 开发库名 `hr_dev` 会在首次启动时自动创建.
 
 还依赖 S3 协议对象存储, 本地用容器启动 (需要 Docker). 首次执行会生成密钥文件 `ops/storage/.env` (应用和容器共用, 不入库):
 
 ```bash
-bash scripts/storage.sh
+bash scripts/ops/storage.sh
 ```
 
 应用需在仓库根目录启动才会读取该文件, 否则用环境变量传入.
@@ -89,7 +89,7 @@ http://localhost:8080/actuator/prometheus
 本地 Prometheus + Grafana:
 
 ```bash
-bash scripts/monitoring.sh
+bash scripts/ops/monitoring.sh
 ```
 
 Grafana: `http://127.0.0.1:3000` (密码见 `ops/monitoring/.env`), Prometheus: `http://127.0.0.1:9090`. 指标存 Prometheus 硬盘, 默认保留 90 天; 全部自建, 不依赖云服务.
@@ -182,7 +182,7 @@ Flyway 会在启动时自动执行 `db/migration/mysql` 下的迁移, 不再手�
 
 企业微信推送通过 `WECOM_*` 环境变量配置, 默认关闭. 详见 [docs/WECOM.md](docs/WECOM.md).
 
-基础种子数据 (账号, 部门和少量业务数据) 在空库启动时写入. 需要大批量模拟数据时开启 `hrms.seed.demo`, 用 Datafaker 追加约 20000 名员工 (工号 20001 到 40000, 密码同普通员工演示账号), 近 24 个月考勤, 多层部门, 处罚, 通知和模板, 只生成一次, 已有数据保留. 已有开发库如果之前按较小规模生成过, 不会自动补齐新增员工或月份, 需要重新生成时先执行 `bash scripts/docker-local.sh clean`. 可用 `HRMS_SEED_DEMO_EMPLOYEES` 和 `HRMS_SEED_DEMO_MONTHS` 调整员工数和月份数:
+基础种子数据 (账号, 部门和少量业务数据) 在空库启动时写入. 需要大批量模拟数据时开启 `hrms.seed.demo`, 用 Datafaker 追加约 20000 名员工 (工号 20001 到 40000, 密码同普通员工演示账号), 近 24 个月考勤, 多层部门, 处罚, 通知和模板, 只生成一次, 已有数据保留. 已有开发库如果之前按较小规模生成过, 不会自动补齐新增员工或月份, 需要重新生成时先执行 `bash scripts/dev/docker-local.sh clean`. 可用 `HRMS_SEED_DEMO_EMPLOYEES` 和 `HRMS_SEED_DEMO_MONTHS` 调整员工数和月份数:
 
 ```bash
 mvn clean -DskipTests package
@@ -279,7 +279,7 @@ ops/storage/          本地对象存储
 首次设置:
 
 ```bash
-bash scripts/install-hooks.sh
+bash scripts/git/install-hooks.sh
 cd web && npm ci && cd ..
 ```
 
@@ -292,7 +292,7 @@ mvn -q -DskipTests compile
 推送前:
 
 ```bash
-bash scripts/check.sh
+bash scripts/test/check.sh
 ```
 
 `check.sh` 会依次执行前端 `npm test`, 前端构建, 检查 `src/main/resources/static` 和 `web/dist` 没有被 git 跟踪, 最后执行后端 `mvn verify`.
@@ -301,7 +301,7 @@ CI 在 `.github/workflows/ci.yml`, 打 `v*` tag 时由 `.github/workflows/releas
 
 ## 测试
 
-推荐在 Docker 里跑全量测试, 不依赖本机环境: `bash scripts/docker-test.sh`, 见 [docs/TESTING.md](docs/TESTING.md). 在 Linux 测试服务器上建议用 `bash scripts/test-server.sh`, 同样只需要 Docker, 并带有日志和防重复运行锁, 详见 `docs/TESTING.md`. 下面是用本机环境运行的方式.
+推荐在 Docker 里跑全量测试, 不依赖本机环境: `bash scripts/test/docker-test.sh`, 见 [docs/TESTING.md](docs/TESTING.md). 在 Linux 测试服务器上建议用 `bash scripts/test/test-server.sh`, 同样只需要 Docker, 并带有日志和防重复运行锁, 详见 `docs/TESTING.md`. 下面是用本机环境运行的方式.
 
 后端:
 
@@ -339,12 +339,12 @@ npm run e2e
 三档 agent 检查:
 
 ```bash
-bash scripts/agent-check.sh quick
-bash scripts/agent-check.sh standard
-bash scripts/agent-check.sh full
+bash scripts/test/agent-check.sh quick
+bash scripts/test/agent-check.sh standard
+bash scripts/test/agent-check.sh full
 ```
 
-集成测试需要本机 MySQL 8 和对象存储 (`bash scripts/storage.sh`), 每次运行自动创建临时 schema (`hr_test_<runId>`), Flyway 执行 `db/migration/mysql` 并写入种子数据. 连接参数可用 `HRMS_TEST_DB_HOST` / `HRMS_TEST_DB_PORT` / `HRMS_TEST_DB_USER` / `HRMS_TEST_DB_PASSWORD` 覆盖, 默认 `localhost:3306` 的 `root` 空密码.
+集成测试需要本机 MySQL 8 和对象存储 (`bash scripts/ops/storage.sh`), 每次运行自动创建临时 schema (`hr_test_<runId>`), Flyway 执行 `db/migration/mysql` 并写入种子数据. 连接参数可用 `HRMS_TEST_DB_HOST` / `HRMS_TEST_DB_PORT` / `HRMS_TEST_DB_USER` / `HRMS_TEST_DB_PASSWORD` 覆盖, 默认 `localhost:3306` 的 `root` 空密码.
 
 ## 公有 Release
 

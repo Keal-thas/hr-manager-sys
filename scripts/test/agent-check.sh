@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 mode="${1:-standard}"
 
@@ -19,16 +19,16 @@ case "$mode" in
     ;;
   standard)
     echo "[agent-check] standard checks"
-    bash scripts/check.sh
+    bash scripts/test/check.sh
     ;;
   full)
     echo "[agent-check] full checks"
-    bash scripts/check.sh
+    bash scripts/test/check.sh
     echo "[agent-check] e2e"
-    bash scripts/e2e.sh
+    bash scripts/test/e2e.sh
     ;;
   *)
-    echo "usage: bash scripts/agent-check.sh [quick|standard|full]"
+    echo "usage: bash scripts/test/agent-check.sh [quick|standard|full]"
     exit 1
     ;;
 esac

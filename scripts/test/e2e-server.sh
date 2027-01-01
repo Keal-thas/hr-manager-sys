@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 if [ ! -d web/node_modules ]; then
   echo "web/node_modules not found, run: cd web && npm ci"
@@ -26,7 +26,7 @@ fi
 : "${HRMS_DB_NAME:=hr_e2e}"
 : "${HRMS_DB_USERNAME:=root}"
 : "${HRMS_DB_PASSWORD:=}"
-bash scripts/storage.sh
+bash scripts/ops/storage.sh
 
 echo "[e2e] resetting e2e schema"
 mysql -h"$HRMS_DB_HOST" -P"$HRMS_DB_PORT" -u"$HRMS_DB_USERNAME" ${HRMS_DB_PASSWORD:+-p"$HRMS_DB_PASSWORD"} \

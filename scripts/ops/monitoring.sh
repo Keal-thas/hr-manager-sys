@@ -3,7 +3,7 @@
 # 首次运行生成 ops/monitoring/.env (随机 Grafana 密码, 不入库).
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 env_file=ops/monitoring/.env
 if [ ! -f "$env_file" ]; then

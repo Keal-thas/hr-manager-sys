@@ -16,7 +16,7 @@
 bash ops/host-monitoring/up.sh
 ```
 
-停止用 `bash scripts/ops.sh down`, 或者:
+停止用 `bash scripts/ops/ops.sh down`, 或者:
 
 ```bash
 docker compose -f ops/monitoring/docker-compose.yml -f ops/host-monitoring/docker-compose.yml down --remove-orphans

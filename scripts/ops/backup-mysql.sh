@@ -4,7 +4,7 @@
 # 可选: HRMS_BACKUP_DIR (默认 backups), HRMS_BACKUP_RETENTION_DAYS (默认 14)
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 host=${HRMS_DB_HOST:-localhost}
 port=${HRMS_DB_PORT:-3306}

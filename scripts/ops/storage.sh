@@ -2,7 +2,7 @@
 # 启动本地对象存储并等待可用. 开发, 测试, E2E 和 CI 共用.
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 if [ -n "${HRMS_S3_ENDPOINT:-}" ]; then
   echo "[storage] HRMS_S3_ENDPOINT 已设置, 使用外部对象存储"

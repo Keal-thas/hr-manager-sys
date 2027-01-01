@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # 一条命令管理本机基础设施: 对象存储 + 监控.
-#   bash scripts/ops.sh up      启动 (日志采集用 COMPOSE_PROFILES=logs; 宿主机监控见 ops/host-monitoring; MySQL 监控见 ops/mysql-monitoring)
-#   bash scripts/ops.sh down    停止并删除容器, 数据卷保留
-#   bash scripts/ops.sh status  查看运行状态
+#   bash scripts/ops/ops.sh up      启动 (日志采集用 COMPOSE_PROFILES=logs; 宿主机监控见 ops/host-monitoring; MySQL 监控见 ops/mysql-monitoring)
+#   bash scripts/ops/ops.sh down    停止并删除容器, 数据卷保留
+#   bash scripts/ops/ops.sh status  查看运行状态
 # 容器不会自动重启, 机器或 Docker 重启后需要重新 up.
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 compose_down() {
   local dir=$1
@@ -22,8 +22,8 @@ compose_down() {
 
 case "${1:-}" in
   up)
-    bash scripts/storage.sh
-    bash scripts/monitoring.sh
+    bash scripts/ops/storage.sh
+    bash scripts/ops/monitoring.sh
     ;;
   down)
     compose_down ops/monitoring
@@ -33,7 +33,7 @@ case "${1:-}" in
     docker ps --filter name=hr- --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
     ;;
   *)
-    echo "用法: bash scripts/ops.sh up|down|status" >&2
+    echo "用法: bash scripts/ops/ops.sh up|down|status" >&2
     exit 2
     ;;
 esac

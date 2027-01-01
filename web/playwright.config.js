@@ -36,7 +36,7 @@ export default defineConfig({
     }
   ],
   webServer: process.env.E2E_BASE_URL ? undefined : {
-    command: 'bash ../scripts/e2e-server.sh',
+    command: 'bash ../scripts/test/e2e-server.sh',
     url: `${baseURL}/api/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 240000,

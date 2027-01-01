@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# 启动主体监控 (Prometheus + Grafana), 再叠加宿主机监控 node-exporter. 停止用 bash scripts/ops.sh down.
+# 启动主体监控 (Prometheus + Grafana), 再叠加宿主机监控 node-exporter. 停止用 bash scripts/ops/ops.sh down.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 
-bash scripts/monitoring.sh
+bash scripts/ops/monitoring.sh
 
 files=(-f ops/monitoring/docker-compose.yml -f ops/host-monitoring/docker-compose.yml)
 # 如果 MySQL 监控已经启动, 保留它的 overlay, 避免重建 Prometheus 时丢掉 mysql 配置
