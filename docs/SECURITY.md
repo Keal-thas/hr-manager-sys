@@ -110,14 +110,14 @@
 风险:
 
 - `/actuator/prometheus` 会暴露应用名, 接口路径, JVM, 数据库连接池等运行信息
-- `/actuator/health` 在 `show-details: always` 时会返回组件细节
+- `/actuator/health` 在 `show-details: always` 时会返回组件细节; 当前所有环境保持一致, 均显示组件细节
 
 生产要求:
 
 - 仅内网可达即可, 内网所有人可以访问
 - Actuator 与业务共用 8080, 对外网关必须屏蔽 `/actuator/**`
 - 不要把 Actuator 暴露到公网
-- 生产配置已将 `management.endpoint.health.show-details` 设为 `never`
+- 生产环境健康检查同样显示组件细节, 因为只允许内网访问; 如果内网可见范围需要收紧, 再改成 `never`
 
 ## 10. 生产检查清单
 

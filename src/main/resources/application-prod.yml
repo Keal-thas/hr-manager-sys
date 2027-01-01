@@ -19,7 +19,3 @@ server:
   forward-headers-strategy: native
 
 # Actuator 与业务共用 8080; 对用户入口的反向代理必须屏蔽 /actuator/**
-management:
-  endpoint:
-    health:
-      show-details: never
