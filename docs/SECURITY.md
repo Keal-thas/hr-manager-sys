@@ -121,7 +121,7 @@
 
 ## 10. 生产检查清单
 
-- 关闭或限制 Swagger UI
+- Swagger UI 仅内网可访问, 对外网关屏蔽 `/swagger-ui*` 和 `/v3/api-docs*`
 - 限制 Actuator 暴露面, 只允许内网访问, 对外网关屏蔽
 - 使用 HTTPS
 - 修改默认账号密码

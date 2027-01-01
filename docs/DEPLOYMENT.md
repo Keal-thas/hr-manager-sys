@@ -112,7 +112,7 @@ gunzip -c backups/hr_manager-20261210-023000.sql.gz | mysql -h <host> -u <user> 
 | `/internal/`, `/internal/assets/**` | 管理端页面和静态资源 (`web/dist/internal/`) | 是 | **否** |
 | `/external/`, `/external/assets/**` | 员工手机页和静态资源 (`web/dist/external/`) | 是 | 是 |
 | `/actuator/**` (与业务共用 8080) | 监控 | 内网所有人可访问 | **否**, 对外网关屏蔽 |
-| 接口文档 (springdoc) | 开发用, prod 已关闭 | 否 | **否** |
+| 接口文档 (springdoc) | 所有环境开启, 生产仅内网使用 | 是 | **否**, 对外网关屏蔽 |
 | 对象存储, MySQL | 数据 | 只对应用服务器 | **否**. 签名图片走接口, 不发预签名链接 |
 
 对外网关 (独立的 Nginx 站点或独立域名) 的做法:

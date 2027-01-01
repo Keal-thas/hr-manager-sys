@@ -74,7 +74,7 @@ http://localhost:8080/swagger-ui.html
 http://localhost:8080/v3/api-docs
 ```
 
-文档为 OpenAPI 3, 由 springdoc 根据代码生成, YAML 版本在 `/v3/api-docs.yaml`. 生产环境默认关闭.
+文档为 OpenAPI 3, 由 springdoc 根据代码生成, YAML 版本在 `/v3/api-docs.yaml`. 所有环境都开启, 生产仅内网使用; 对外网关应屏蔽 `/swagger-ui*` 和 `/v3/api-docs*`.
 
 在 Swagger UI 里先调用登录接口, 之后浏览器自动携带会话 Cookie. 新增接口时补 `@Operation` 说明, 出入参用类型化的类, 字段加 `@Schema`.
 
@@ -110,7 +110,7 @@ Grafana: `http://127.0.0.1:3000` (密码见 `ops/monitoring/.env`), Prometheus: 
 | profile | 配置文件 | 用途 |
 |---|---|---|
 | `local` | `src/main/resources/application-local.yml` | 本地开发, 必须显式指定 `SPRING_PROFILES_ACTIVE=local` |
-| `prod` | `src/main/resources/application-prod.yml` | 生产部署, 关闭 Swagger 和种子数据, 使用 `hr_manager` 库 |
+| `prod` | `src/main/resources/application-prod.yml` | 生产部署, 关闭种子数据, 使用 `hr_manager` 库; 接口文档仅内网访问 |
 | `e2e` | `src/main/resources/application-e2e.yml` | E2E 测试, `hr_e2e` 库, `hr-e2e` 桶, 打开 H5 密码登录开关; 端口 18080 由启动脚本/compose 传入 |
 | `test` | `src/test/resources/application-test.yml` | 后端单元/接口测试, 临时库 `hr_test_<random>` |
 

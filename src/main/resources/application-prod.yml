@@ -4,18 +4,8 @@ spring:
     username: ${HRMS_DB_USERNAME}
     password: ${HRMS_DB_PASSWORD}
 
-springdoc:
-  api-docs:
-    enabled: false
-  swagger-ui:
-    enabled: false
-
 hrms:
   seed:
     enabled: false
 
-server:
-  # 前面有反向代理时, 取 X-Forwarded-For 作为客户端 IP (只信任内网地址的代理), 日志里的 ip 才是真实来源
-  forward-headers-strategy: native
-
-# Actuator 与业务共用 8080; 对用户入口的反向代理必须屏蔽 /actuator/**
+# Actuator 与业务共用 8080; 对外网关必须屏蔽 /actuator/**

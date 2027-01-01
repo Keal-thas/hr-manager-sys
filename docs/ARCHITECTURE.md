@@ -81,7 +81,7 @@ Actuator 暴露 `/actuator/health`, `/actuator/metrics`, `/actuator/prometheus`.
 生产: MySQL 8 + S3 对象存储 + jar, Flyway 启动时执行 db/migration/mysql, Nginx 可选
 ```
 
-生产建议: 关闭或限制 Swagger, HTTPS, 会话已存数据库, 不需要粘性会话.
+生产建议: Swagger 仅内网访问, 对外网关屏蔽, HTTPS, 会话已存数据库, 不需要粘性会话.
 
 ## 非目标
 
