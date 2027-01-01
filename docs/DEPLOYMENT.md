@@ -1,21 +1,73 @@
 # 部署与运维
 
-生产环境是纯内网, 镜像从内网 Harbor 拉取. 本文是上线前的检查清单和待决策事项; 监控细节见 [MONITORING.md](MONITORING.md).
+生产环境是纯内网, 支持两种部署方式: Docker 部署 (`ops/prod`) 和无容器部署 (jar + Nginx). 镜像和发布产物从内网 Harbor / Release 获取. 本文是上线前的检查清单和待决策事项; 监控细节见 [MONITORING.md](MONITORING.md).
 
 ## 1. 组件
 
 | 组件 | 形态 | 必需 | 说明 |
 |---|---|---|---|
-| 后端 | jar (只含接口) | 是 | prod profile, 端口 8080 (业务 + Actuator 共用) |
-| 前端 | 静态文件 (`web/dist` 或 Release 的 `hr-manager-web-<tag>.tar.gz`) | 是 | 由 Nginx 提供, 与后端分开发布, 见 ADR-020 |
-| MySQL 8 | 独立部署 | 是 | 业务数据, Flyway 自动迁移 |
-| 对象存储 | `pgsty/silo` (S3 协议) | 是 | 自建, 存签名和上传原件, 见 `ops/storage` |
+| 后端 | jar (无容器) 或 Docker 镜像 (Docker 部署) | 是 | prod profile, 端口 8080 (业务 + Actuator 共用) |
+| 前端 | 静态文件 `web/dist` 或 Docker 镜像 | 是 | 由 Nginx (宿主机或 web 容器) 提供, 与后端分开发布, 见 ADR-020 |
+| MySQL 8 | 独立部署 (无容器) 或 prod compose 内置 | 是 | 业务数据, Flyway 自动迁移 |
+| 对象存储 | `pgsty/silo` (S3 协议) | 是 | 自建, 存签名和上传原件, 见 `ops/storage` / `ops/prod` |
 | Prometheus + Grafana | 容器 | 建议 | `ops/monitoring`, 指标和看板 |
 | node-exporter, mysqld-exporter | 容器 | 可选 (低优先级) | 磁盘, 内存, MySQL 监控, 分别见 `ops/host-monitoring` 和 `ops/mysql-monitoring` |
 | Loki + Alloy | 容器 | 可选 | 日志集中, `COMPOSE_PROFILES=logs` |
 | 反向代理 / 负载均衡 | Nginx 等 | 是 | 提供前端静态文件, `/api` 转发到至少两台应用, HTTPS, 屏蔽 `/actuator/**`. 示例 `ops/nginx/hr-manager.conf.example` |
 
 本机一条命令起对象存储和监控: `bash scripts/ops/ops.sh up|down|status`. 容器都不自动重启.
+
+### 1.1 Docker 部署
+
+`ops/prod/docker-compose.yml` 是一个单机参考栈, 包含:
+
+```text
+mysql     MySQL 8, 数据卷持久化
+storage   pgsty/silo, 对象存储
+backend   Spring Boot prod 镜像, 端口 8080
+web       Nginx 镜像, 提供 web/dist 并反代 /api
+```
+
+镜像由仓库里的 Dockerfile 构建:
+
+```text
+ops/prod/backend.Dockerfile   Maven 阶段打包, JRE 8 阶段运行 jar
+ops/prod/web.Dockerfile       Node 阶段构建 web/dist, Nginx 阶段提供页面
+```
+
+首次使用:
+
+```bash
+cp ops/prod/.env.example ops/prod/.env
+# 修改 ops/prod/.env 里的数据库密码和 S3 密钥
+docker compose -f ops/prod/docker-compose.yml up -d --build
+```
+
+也可以先在 `ops/prod/.env` 把 `HRMS_BACKEND_IMAGE` / `HRMS_WEB_IMAGE` 设成 Harbor 镜像地址, 构建并推送到内网 Harbor, 再到目标机器 `pull` 和启动:
+
+```bash
+docker compose -f ops/prod/docker-compose.yml build
+docker compose -f ops/prod/docker-compose.yml push
+```
+
+说明:
+
+- `web` 默认绑定宿主机 `80`, 可用 `HRMS_HTTP_PORT` 改; `backend` 和 `mysql` 默认只绑 `127.0.0.1` 的 `8080` / `13306`, 供本机监控和备份使用.
+- Nginx 配置是 `ops/nginx/hr-manager.docker.conf`; Swagger 和 Actuator 仅内网可访问, 对外网关必须屏蔽相关路径.
+- 这是单机参考部署; 多实例/高可用部署请把 MySQL 和 S3 换成独立实例, 并在前面放负载均衡, 多个 `backend` 实例连接同一套外部服务.
+- 首次管理员按生产约定用 SQL 创建, 不启用种子数据.
+
+### 1.2 无容器部署
+
+无容器方式直接运行发布产物:
+
+```bash
+mvn clean -DskipTests package
+cd web && npm ci && npm run build && cd ..
+java -jar target/hr-manager-sys-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
+```
+
+前端把 `web/dist` 解压到 Nginx 静态目录, Nginx 配置参考 `ops/nginx/hr-manager.conf.example`; MySQL 和对象存储使用独立部署的服务. 多实例部署时启动多个 jar 实例, Nginx upstream 指向各实例的 8080.
 
 ## 2. 环境变量
 
@@ -27,6 +79,8 @@
 | `HRMS_WECOM_ENABLED` | 企微消息开关, 默认 false; 对应 `hrms.feature.wecom-enabled` |
 | `HRMS_ATTENDANCE_MONTH_SELECTABLE` | 员工端我的考勤是否可选年月, 默认 false; 对应 `hrms.feature.attendance-month-selectable` |
 | `HRMS_IMAGE_REGISTRY` | 镜像前缀, 如 `harbor.example.com/proxy/` |
+| `HRMS_HTTP_PORT` / `HRMS_BACKEND_BIND` / `HRMS_BACKEND_PORT` / `HRMS_MYSQL_PORT` | Docker 部署宿主机端口和绑定地址 |
+| `HRMS_BACKEND_IMAGE` / `HRMS_WEB_IMAGE` | Docker 部署使用的应用镜像, 默认本地构建并打 tag |
 
 ## 3. 多实例部署
 
@@ -38,11 +92,11 @@
 - 其他定时任务要加分布式锁 (数据库锁表或 ShedLock), 只让一个实例执行.
 - 监控的 `targets.yml` 列出所有实例; 每台各自采集自己的日志.
 - 滚动升级时新旧版本短暂共存, 数据库迁移要向前兼容 (先加列再改代码, 不要先删列).
-- 首次部署先执行成员初始化命令 (ADR-019), 再启动所有应用实例.
+- 首次部署用 SQL 创建第一个管理员, 后续用户通过系统管理页面创建 (不实施 ADR-019 初始化命令).
 
 ## 4. 上线检查清单
 
-- [ ] 把用到的镜像推到 Harbor: `prom/prometheus`, `grafana/grafana`, `pgsty/silo`, 以及按需的 `grafana/loki`, `grafana/alloy`, `prom/node-exporter`, `prom/mysqld-exporter`; 版本见各 compose 文件.
+- [ ] 根据部署方式准备镜像或产物: 无容器方式准备 release 的 jar + 前端 tar; Docker 方式把 `hr-manager-backend` / `hr-manager-web` 以及监控/存储镜像推到 Harbor: `prom/prometheus`, `grafana/grafana`, `pgsty/silo`, 以及按需的 `grafana/loki`, `grafana/alloy`, `prom/node-exporter`, `prom/mysqld-exporter`; 版本见各 compose 文件和 `ops/prod/.env.example`.
 - [ ] 设置 `HRMS_IMAGE_REGISTRY`, 在 `ops/monitoring/.env` 和 `ops/storage/.env`.
 - [ ] Actuator 与业务共用 8080, 仅内网可达即可; 对外网关必须屏蔽 `/actuator/**`.
 - [ ] `ops/monitoring/targets.yml` 改成应用服务器内网地址 `<host>:8080`.
@@ -50,8 +104,8 @@
 - [ ] 日志目录有足够空间 (滚动上限 5GB), Alloy 挂载同一目录.
 - [ ] MySQL 备份已加入定时任务并做过一次恢复演练 (见第 5 节).
 - [ ] 对象存储的备份方案已定 (见第 6 节待决策).
-- [ ] 前端静态文件解压到 Nginx 的静态目录 (`root`), 参考 `ops/nginx/hr-manager.conf.example`.
-- [ ] 反向代理配置 HTTPS, `/api` 只转发 8080, 超时按 [TIMEOUTS.md](TIMEOUTS.md) (读超时 300 秒, 大于批量操作的 180 秒).
+- [ ] 前端静态文件解压到 Nginx 的静态目录 (`root`) 或启动 `ops/prod` 的 web 容器; 无容器方式参考 `ops/nginx/hr-manager.conf.example`, Docker 方式使用 `ops/nginx/hr-manager.docker.conf`.
+- [ ] 反向代理配置 HTTPS, `/api` 只转发 8080, 超时按 [TIMEOUTS.md](TIMEOUTS.md) (读超时 300 秒, 大于批量操作的 180 秒); 对外网关额外屏蔽 `/actuator/**`, `/swagger-ui*`, `/v3/api-docs*`.
 - [ ] 磁盘规划: Prometheus 90 天, Loki 30 天, 备份 14 天, 都可调, 见各配置.
 
 ## 5. MySQL 备份与恢复
@@ -65,6 +119,10 @@ bash scripts/ops/backup-mysql.sh
 
 # 恢复到新库
 gunzip -c backups/hr_manager-20261210-023000.sql.gz | mysql -h <host> -u <user> -p <库名>
+
+# Docker 部署使用内置 MySQL 时, 宿主机回环端口默认 13306:
+HRMS_DB_HOST=127.0.0.1 HRMS_DB_PORT=13306 HRMS_DB_USERNAME=hr_manager HRMS_DB_PASSWORD=... \
+  bash scripts/ops/backup-mysql.sh
 ```
 
 备份文件和 MySQL 不要放在同一块磁盘, 定期拷到另一台机器.
@@ -86,7 +144,7 @@ gunzip -c backups/hr_manager-20261210-023000.sql.gz | mysql -h <host> -u <user> 
 11. **会话存储**: 已实现: 会话存数据库 (Spring Session JDBC), 不引入 Redis; 并发明显上升时再换 (ADR-017).
 12. **会话超时时间**: 倾向 30 分钟无操作过期, 最长保留 8 小时.
 13. **消息队列**: 已决定不引入, 用数据库任务表 (ADR-018); 将来拆服务或吞吐不足时再评估.
-14. **成员初始化名单格式**: 工号, 姓名, 部门, 角色, 企微账号等字段的 CSV 模板, 由 HR 提供数据 (ADR-019).
+14. **成员初始化**: 已确认不实施 ADR-019 的一次性命令; 生产用 SQL 创建第一个管理员, 后续用户通过系统管理页面创建.
 15. **企业微信小程序如何访问接口**: 小程序跑在员工手机上, 系统在纯内网. 选项: (a) 在网关对外暴露员工端接口的子集 (HTTPS, 受信任证书, 限流, 只开放 `/api/external/**` 这层员工自助接口), 管理端 `/api/internal/**` 仍只在内网; (b) 员工必须连公司 VPN 或内网 WiFi, 体验较差; (c) 企业微信提供的内网访问方案 (没有核对). 倾向 (a), 但需要网络和安全团队确认, 并确认域名, 证书, 备案要求.
 16. **负载均衡和网关的情况**: 先了解有没有负载均衡, CDN 或其他代理, 以及内外网入口能否分开, 再设计对外网关, 见 7.1.
 17. **H5 和小程序是否都要做**: 当前员工端实现为 H5 手机页, 原 `miniapp/` 原型已删除. 需求里同时出现"企微工作台员工自助小程序"和"企微 H5 员工页面 (适配手机企微和 PC 企微)". 需要向需求方确认是否还需要企微小程序.

@@ -52,7 +52,7 @@ git push origin v1.0.0
 6. 把 `web/dist` 打包为 `hr-manager-web-<tag>.tar.gz` 并生成校验文件
 7. 创建 GitHub Release, 附加 jar, 前端压缩包和它们的校验文件
 
-自动 Release 发布两个产物: 只含接口的可执行 jar, 和前端静态文件压缩包 (解压到 Nginx 的静态目录). 公有 Release 仓库的加密源码压缩包仍然手动维护.
+自动 Release 发布两个产物: 只含接口的可执行 jar, 和前端静态文件压缩包 (无容器部署). Docker 部署可以直接使用仓库里的 `ops/prod/backend.Dockerfile` 和 `ops/prod/web.Dockerfile` 构建镜像并推送到内网 Harbor, 具体步骤见 [DEPLOYMENT.md](DEPLOYMENT.md). 公有 Release 仓库的加密源码压缩包仍然手动维护.
 
 ## 4. 压缩包
 

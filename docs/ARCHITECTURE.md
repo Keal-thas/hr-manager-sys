@@ -78,7 +78,8 @@ Actuator 暴露 `/actuator/health`, `/actuator/metrics`, `/actuator/prometheus`.
 
 ```text
 开发: Spring Boot 8080 + 本机 MySQL 8 + 对象存储容器 9000 + Vite 5173 (proxy /api)
-生产: MySQL 8 + S3 对象存储 + jar, Flyway 启动时执行 db/migration/mysql, Nginx 可选
+生产无容器: MySQL 8 + S3 对象存储 + jar + Nginx; Flyway 启动时执行 db/migration/mysql
+生产 Docker: ops/prod/docker-compose.yml (MySQL + silo + backend 镜像 + web/Nginx 镜像)
 ```
 
 生产建议: Swagger 仅内网访问, 对外网关屏蔽, HTTPS, 会话已存数据库, 不需要粘性会话.

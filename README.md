@@ -159,7 +159,21 @@ npm run e2e
 
 使用 Playwright 自带的 Chromium, 首次运行前执行 `npx playwright install chromium`.
 
-## MySQL 部署
+## 部署
+
+生产支持两种部署方式, 详见 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md):
+
+- Docker 部署: `ops/prod/docker-compose.yml`, 构建 `ops/prod/backend.Dockerfile` 和 `ops/prod/web.Dockerfile` 两个镜像, 启动 MySQL, silo, backend, Nginx(web). 单机参考命令:
+
+```bash
+cp ops/prod/.env.example ops/prod/.env
+# 修改 ops/prod/.env 里的密码和密钥
+docker compose -f ops/prod/docker-compose.yml up -d --build
+```
+
+- 无容器部署: jar + 宿主机 Nginx + 独立 MySQL / 对象存储.
+
+无容器部署步骤:
 
 1. 创建数据库 `hr_manager`
 2. 设置 `HRMS_DB_HOST` / `HRMS_DB_PORT` / `HRMS_DB_NAME` / `HRMS_DB_USERNAME` / `HRMS_DB_PASSWORD` 环境变量, 以及对象存储的 `HRMS_S3_ENDPOINT` / `HRMS_S3_ACCESS_KEY` / `HRMS_S3_SECRET_KEY`
@@ -197,7 +211,7 @@ hrms:
     enabled: false
 ```
 
-首次部署需要自行创建管理员账号或临时开启种子数据.
+首次部署用 SQL 创建第一个管理员账号, 后续用户通过系统管理页面创建.
 
 ## 文件存储
 
@@ -250,8 +264,9 @@ web/e2e/              Playwright E2E
 ops/monitoring/       Prometheus, Grafana, 告警规则, 日志采集 (可选)
 ops/host-monitoring/     宿主机监控 node-exporter (可选, 低优先级)
 ops/mysql-monitoring/    MySQL 监控 mysqld-exporter (可选, 低优先级)
+ops/prod/             Docker 生产部署 compose 和应用 Dockerfile
 ops/test/             Docker 里跑全量测试
-ops/nginx/            反向代理配置示例
+ops/nginx/            反向代理配置示例 (宿主机和 Docker 两套)
 ops/storage/          本地对象存储
 .github/workflows/   CI 和 Release
 ```
