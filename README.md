@@ -40,32 +40,56 @@
 
 ## 快速启动
 
-只想在本机跑起来看看: 只需要 Docker, 执行 `docker compose -f ops/local/docker-compose.yml up -d`, 见 [docs/LOCAL-DOCKER.md](docs/LOCAL-DOCKER.md). 下面是用本机 JDK 和 MySQL 的方式.
+本地开发有两种方式, 都是 `local` profile:
+
+### 方式一: 有 Docker
+
+只需要 Docker, 执行:
+
+```bash
+docker compose -f ops/local/docker-compose.yml up -d
+docker compose -f ops/local/docker-compose.yml logs -f backend
+```
+
+启动 MySQL, silo, backend, Vite 四个容器, 访问 `http://localhost:5173/internal/` 和 `http://localhost:5173/external/`. 详见 [docs/LOCAL-DOCKER.md](docs/LOCAL-DOCKER.md).
+
+### 方式二: 无 Docker
+
+应用, 数据库和前端直接跑在宿主机, 需要 JDK 8, Maven 3.9+, Node 20+, MySQL 8 和 S3 协议对象存储. 详见 [docs/LOCAL-NATIVE.md](docs/LOCAL-NATIVE.md).
 
 依赖本机 MySQL 8. 默认连接 `localhost:3306`, 用户 `root`, 密码为空; 可通过 `HRMS_DB_HOST` / `HRMS_DB_PORT` / `HRMS_DB_NAME` / `HRMS_DB_USERNAME` / `HRMS_DB_PASSWORD` 覆盖. 开发库名 `hr_dev` 会在首次启动时自动创建.
 
-还依赖 S3 协议对象存储, 本地用容器启动 (需要 Docker). 首次执行会生成密钥文件 `ops/storage/.env` (应用和容器共用, 不入库):
+如果使用仓库自带的本地 silo, 首次执行会生成密钥文件 `ops/storage/.env` (应用和容器共用, 不入库); 这一步需要 Docker:
 
 ```bash
 bash scripts/ops/storage.sh
 ```
 
-应用需在仓库根目录启动才会读取该文件, 否则用环境变量传入.
+已有外部 S3 时直接通过 `HRMS_S3_*` 环境变量传入, 不需要启动 silo 容器.
 
-后端 jar 只提供接口, 不包含页面. 前端单独构建 (产物在 `web/dist`, 不提交到 git), 部署方式见 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-
-启动时必须指定 Spring profile, 本地开发用 `local`:
+启动后端 (必须指定 Spring profile, 本地开发用 `local`):
 
 ```bash
 mvn clean -DskipTests package
 java -jar target/hr-manager-sys-0.0.1-SNAPSHOT.jar --spring.profiles.active=local
 ```
 
+另开终端启动前端:
+
+```bash
+cd web
+npm ci
+npm run dev
+```
+
 访问:
 
 ```text
-http://localhost:8080
+http://localhost:5173/internal/
+http://localhost:5173/external/
 ```
+
+后端接口在 `http://localhost:8080`; 后端 jar 只提供接口, 不包含页面. 前端单独构建的产物在 `web/dist`, 不提交到 git, 部署方式见 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 接口文档:
 
