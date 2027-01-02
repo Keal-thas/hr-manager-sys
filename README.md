@@ -40,7 +40,7 @@
 
 ## 快速启动
 
-只想在本机跑起来看看: 只需要 Docker, `bash scripts/dev/docker-local.sh up`, 见 [docs/LOCAL-DOCKER.md](docs/LOCAL-DOCKER.md). 下面是用本机 JDK 和 MySQL 的方式.
+只想在本机跑起来看看: 只需要 Docker, 执行 `docker compose -f ops/local/docker-compose.yml up -d`, 见 [docs/LOCAL-DOCKER.md](docs/LOCAL-DOCKER.md). 下面是用本机 JDK 和 MySQL 的方式.
 
 依赖本机 MySQL 8. 默认连接 `localhost:3306`, 用户 `root`, 密码为空; 可通过 `HRMS_DB_HOST` / `HRMS_DB_PORT` / `HRMS_DB_NAME` / `HRMS_DB_USERNAME` / `HRMS_DB_PASSWORD` 覆盖. 开发库名 `hr_dev` 会在首次启动时自动创建.
 
@@ -196,7 +196,7 @@ Flyway 会在启动时自动执行 `db/migration/mysql` 下的迁移, 不再手�
 
 企业微信推送通过 `WECOM_*` 环境变量配置, 默认关闭. 详见 [docs/WECOM.md](docs/WECOM.md).
 
-基础种子数据 (账号, 部门和少量业务数据) 在空库启动时写入. 需要大批量模拟数据时开启 `hrms.seed.demo`, 用 Datafaker 追加约 20000 名员工 (工号 20001 到 40000, 密码同普通员工演示账号), 近 24 个月考勤, 多层部门, 处罚, 通知和模板, 只生成一次, 已有数据保留. 已有开发库如果之前按较小规模生成过, 不会自动补齐新增员工或月份, 需要重新生成时先执行 `bash scripts/dev/docker-local.sh clean`. 可用 `HRMS_SEED_DEMO_EMPLOYEES` 和 `HRMS_SEED_DEMO_MONTHS` 调整员工数和月份数:
+基础种子数据 (账号, 部门和少量业务数据) 在空库启动时写入. 需要大批量模拟数据时开启 `hrms.seed.demo`, 用 Datafaker 追加约 20000 名员工 (工号 20001 到 40000, 密码同普通员工演示账号), 近 24 个月考勤, 多层部门, 处罚, 通知和模板, 只生成一次, 已有数据保留. 已有开发库如果之前按较小规模生成过, 不会自动补齐新增员工或月份, 需要重新生成时先执行 `docker compose -f ops/local/docker-compose.yml down` 并删除 `hr-local_mysql-data` 和 `hr-local_storage-data` 数据卷 (见 [docs/LOCAL-DOCKER.md](docs/LOCAL-DOCKER.md)). 可用 `HRMS_SEED_DEMO_EMPLOYEES` 和 `HRMS_SEED_DEMO_MONTHS` 调整员工数和月份数:
 
 ```bash
 mvn clean -DskipTests package

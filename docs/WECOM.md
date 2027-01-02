@@ -22,7 +22,7 @@
 - 默认关闭: 企业微信登录失败或未启用时直接失败, H5 不显示密码登录表单.
 - 打开方式: 统一业务开关 `hrms.feature.external-password-login-enabled=true` 或环境变量 `HRMS_WECOM_EXTERNAL_PASSWORD_LOGIN_ENABLED=true`, 重启后端生效.
 - 打开后: H5 通过 `GET /api/external/auth/login-options` 读到开关, 显示工号密码登录并调用 `POST /api/external/auth/password-login`; 该接口使用和管理端登录相同的 5 次错误锁定 15 分钟策略.
-- 仅用于测试或突发应急, 用完关闭; 本机 `docker-local.sh` 已默认打开.
+- 仅用于测试或突发应急, 用完关闭; 本机 `ops/local/docker-compose.yml` 已默认打开.
 
 UserID 到员工的映射见第 4 节; 登录不校验密码.
 
